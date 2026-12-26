@@ -50,6 +50,10 @@ tests/run.sh pictures             # a picture of each view and each form, in tes
 - **Another version of a package:** change `package.json`. `web/build.sh --update` makes the lock file of the page, and `tests/run.sh`
   builds its image again.
 
+  Dependabot does this one time a month, with pull requests for `next`. The one for `web/` needs a hand: take its branch, run
+  `bash web/build.sh`, and commit `desktop/plugin.js` and `THIRD_PARTY.txt`. Dependabot does not see the image of Node in
+  `web/container.sh`.
+
 **A new version** has a part in [CHANGES.md](../CHANGES.md). A change of [API.md](../API.md), of [the host](host.md) or of
 [a tool](mcp.md) that can stop a program of another person gets a line there that begins with **Breaks**.
 
@@ -99,6 +103,9 @@ version with the mistake.
 2. The same for tags with the name `v*`: *Restrict updates* and *Restrict deletions*.
 3. **Your account** needs a passkey or a second factor. Who has your account can write to all users.
 4. **Settings, Actions, General**: the token of the jobs can only read, and each run for a person from outside waits for your approval.
+5. **Settings, Advanced Security**: *Private vulnerability reporting*, *Dependabot alerts*, *Secret Protection* with *Push protection*, and
+   *CodeQL analysis* with the default setup. *Dependabot security updates* stay off: their pull requests go to `main`, and that is a
+   version for all users. After an alert, repair it in `next` and make a version.
 
 ## What it needs
 

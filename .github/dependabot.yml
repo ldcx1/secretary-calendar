@@ -1,0 +1,64 @@
+# New versions of the packages, one time a month, as pull requests for the branch "next". GitHub reads this file only in "main".
+#
+# A version must be out for a week before it comes here: most bad ones are found by then. The pull request for web/ is red until
+# you build the page. docs/development.md says how, in "Another version of a package".
+version: 2
+
+multi-ecosystem-groups:
+  # Playwright is a package and an image, and the two must have the same version. So all of tests/ is one pull request.
+  tests:
+    schedule:
+      interval: monthly
+    target-branch: next
+
+updates:
+  - package-ecosystem: npm
+    directory: /tests
+    patterns: ["*"]
+    multi-ecosystem-group: tests
+    cooldown:
+      default-days: 7
+
+  - package-ecosystem: docker
+    directory: /tests
+    patterns: ["*"]
+    multi-ecosystem-group: tests
+    cooldown:
+      default-days: 7
+    ignore:
+      # The browsers in the image of Playwright are made for this Ubuntu.
+      - dependency-name: ubuntu
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+
+  - package-ecosystem: npm
+    directory: /web
+    target-branch: next
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
+    groups:
+      page:
+        patterns: ["*"]
+
+  - package-ecosystem: npm
+    directory: /website
+    target-branch: next
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
+    groups:
+      website:
+        patterns: ["*"]
+
+  - package-ecosystem: github-actions
+    directory: /
+    target-branch: next
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
+    groups:
+      actions:
+        patterns: ["*"]

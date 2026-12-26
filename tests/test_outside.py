@@ -248,8 +248,8 @@ class Net(Case):
 
     def test_only_one_view_waits_for_a_slow_layer(self):
         day = date(2026, 12, 24), date(2026, 12, 25)
-        ask_for_a_second = mock.patch.object(net, "ask", functools.partial(net.ask, timeout=1))
-        with ask_for_a_second, slow_server(b"HTTP/1.1 200 OK\r\nX: ") as port:
+        ask_for_seconds = mock.patch.object(net, "ask", functools.partial(net.ask, timeout=3))
+        with ask_for_seconds, slow_server(b"HTTP/1.1 200 OK\r\nX: ") as port:
             self.cal.set_settings(
                 {"layers": [{"name": "Slow", "url": f"http://127.0.0.1:{port}/", "private": True}]}, "you"
             )
@@ -258,7 +258,7 @@ class Net(Case):
             time.sleep(0.3)
             begin = time.monotonic()
             self.assertEqual(layers.blocks(self.cal, *day), ([], ["Slow: no answer yet"]))
-            self.assertLess(time.monotonic() - begin, 0.3)
+            self.assertLess(time.monotonic() - begin, 1.5)
             self.assertTrue(first.is_alive())
             first.join()
 

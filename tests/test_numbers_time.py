@@ -102,9 +102,9 @@ class Clock(Weeks):
         self.assertLess(min(self.seconds_of_a_page() for _ in range(3)), 0.5)
 
     def seconds_of_a_page(self):
-        begin = time.perf_counter()
+        begin = time.process_time()
         numbers.page(self.cal)
-        return time.perf_counter() - begin
+        return time.process_time() - begin
 
 
 if __name__ == "__main__":

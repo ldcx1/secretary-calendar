@@ -22,12 +22,23 @@ const picturesOf = page =>
     })),
   )
 
-test('it says what it is, and works without a script', { tag: '@everywhere' }, async ({ page }) => {
+test('it says what it is', { tag: '@everywhere' }, async ({ page }) => {
   await page.goto('')
   await expect(page).toHaveTitle('Secretary Calendar')
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(/^You were going to write a novel/)
-  await expect(page.locator('script')).toHaveCount(0)
   await expect(page.getByRole('link', { name: 'Take it for a spin' }).first()).toBeInViewport()
+})
+
+test.describe('without a script', () => {
+  test.use({ javaScriptEnabled: false })
+
+  test('all is there but the button for light and dark', async ({ page }) => {
+    await page.goto('')
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+    await expect(page.getByRole('img', { name: 'A week' })).toBeVisible()
+    await expect(page.getByRole('link', { name: 'Take it for a spin' }).first()).toBeVisible()
+    await expect(page.getByRole('button')).toHaveCount(0)
+  })
 })
 
 test('each link leads somewhere', async ({ page, request, site }) => {

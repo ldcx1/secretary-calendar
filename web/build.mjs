@@ -39,7 +39,7 @@ const buildPlugin = () =>
       minify: true,
       target: TARGET,
       // An older target replaces light-dark() by a trick that needs `color-scheme` in this style. Inside Hermes, Hermes
-      // sets it.
+      // sets it, and in the demo the button of website/look/switch.js.
       cssTarget: 'esnext',
       lib: { entry: 'src/plugin.jsx', formats: ['es'], fileName: () => 'plugin.js' },
       rollupOptions: { external: ['@hermes/plugin-sdk', 'react', 'react/jsx-runtime'] },
@@ -51,7 +51,13 @@ const buildAlonePage = () =>
     ...COMMON,
     base: './', // A proxy can put a path before the page.
     plugins: [notePackages('the page without Hermes')],
-    build: { chunkSizeWarningLimit: LARGEST_FILE_KB, outDir: 'dist', emptyOutDir: true, target: TARGET },
+    build: {
+      chunkSizeWarningLimit: LARGEST_FILE_KB,
+      outDir: 'dist',
+      emptyOutDir: true,
+      target: TARGET,
+      cssTarget: ['chrome123', 'firefox120', 'safari17.5'], // the first ones that know light-dark()
+    },
   })
 
 const licenseOf = name => {

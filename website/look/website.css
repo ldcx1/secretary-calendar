@@ -83,6 +83,30 @@ footer {
 .hero {
   padding: clamp(40px, 7vh, 72px) 0 44px;
 }
+/* The button for light and dark: switch.js */
+.look {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid transparent; /* An edge for the high contrast of the system. */
+  border-radius: 50%;
+  background: var(--fill);
+  color: var(--ink2);
+  cursor: pointer;
+}
+.look svg {
+  width: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
 .name {
   display: grid;
   justify-items: center;
@@ -136,7 +160,8 @@ footer {
   scale: 0.97;
 }
 @media (hover: hover) {
-  .button:hover {
+  .button:hover,
+  .look:hover {
     background: var(--fill-2);
   }
   .button.main:hover {

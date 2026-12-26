@@ -38,6 +38,7 @@ address the server must send `404.html`.
 | Where | What |
 |---|---|
 | `website/pages/`, `website/look/` | The pages and their look. The colours come from `web/src/style/look.css` |
+| `website/look/switch.js` | The button for light and dark, on the page and in the demo |
 | `website/demo/` | `page.js` gives the page a door to `worker.js`, and `demo.py` answers there in place of the server |
 | `website/pack.py`, `website/unused.txt` | What the demo needs of Python, as small as it can be |
 | `website/pictures/` | Pictures of the real page |

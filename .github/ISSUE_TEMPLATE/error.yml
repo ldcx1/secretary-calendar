@@ -1,0 +1,32 @@
+name: An error
+description: Something does not do what it should
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Everybody can read this. Please add no real entries of your calendar, no `data.db`, no key and no token.
+        Is it about security? Then do not write it here: open **Security** and press **Report a vulnerability**.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you do, what did you see, and what should it be? A picture helps.
+    validations:
+      required: true
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where does the calendar run?
+      options:
+        - In Hermes
+        - Without Hermes
+        - The demo on the website
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      description: Of the calendar, of Hermes and of the browser
+      placeholder: Calendar 0.1.0, Hermes 1.0.8, Firefox 145 on a phone
