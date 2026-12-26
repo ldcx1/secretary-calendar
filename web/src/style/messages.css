@@ -1,0 +1,89 @@
+/* messages.jsx gives the messages their place. */
+.wd .toasts {
+  position: absolute;
+  z-index: 60;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+  justify-items: center;
+  pointer-events: none;
+  width: max-content;
+  max-width: calc(100% - 2 * var(--g));
+}
+.wd .toasts p {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 10px 20px;
+  border-radius: 99px;
+  background: light-dark(#1d1d1f, #f5f5f7);
+  color: light-dark(#fff, #1d1d1f);
+  font-size: 14px;
+  font-weight: 500;
+  pointer-events: auto;
+  box-shadow: var(--shadow-3);
+  animation: wd-pop var(--spring);
+  max-width: min(440px, 100%);
+}
+.wd .toasts p:not(.bad, .long) span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.wd .toasts p:is(.bad, .long) {
+  border-radius: 18px;
+}
+.wd .toasts button {
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.wd .bad:is(p):not(.info) {
+  color: var(--bad);
+}
+.wd .toasts p.bad {
+  background: light-dark(#a3222a, #ffb3b6);
+  color: light-dark(#fff, #2a0a0c);
+}
+.wd section.first {
+  border-radius: 18px;
+  padding: 14px 14px 10px;
+  display: grid;
+  gap: 6px;
+  background: var(--paper);
+  box-shadow: var(--shadow-1);
+}
+.wd .first h3 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0;
+  min-height: 0;
+}
+.wd .first ol {
+  display: grid;
+  gap: 2px;
+  margin-inline: -6px;
+}
+/* On a page without the panel they stand above the calendar. */
+.wd .body.calendar:has(> .first) {
+  flex-direction: column;
+}
+.wd:not(.phone) .body > .first ol {
+  grid-template-columns: 1fr 1fr;
+}
+.wd .first li button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 9px 8px;
+  border-radius: 12px;
+}
+.wd .first li button:hover {
+  background: var(--fill);
+}
+.wd .first li button.done {
+  color: var(--ink3);
+  text-decoration: line-through;
+}

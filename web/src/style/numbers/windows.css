@@ -1,0 +1,303 @@
+.wd .dialog.behind {
+  width: min(560px, 100%);
+}
+.wd .dialog table.small {
+  margin: 0;
+  width: 100%;
+  font-variant-numeric: tabular-nums;
+}
+.wd .dialog table.small th {
+  font-weight: 400;
+}
+.wd .dialog table.small td {
+  text-align: end;
+  padding-right: 0;
+  font-weight: 600;
+}
+.wd .dialog table.small tr:last-child > * {
+  border: 0;
+}
+.wd .behind-rows {
+  display: grid;
+  border-radius: 16px;
+  background: var(--fill-1);
+  overflow: hidden;
+}
+.wd .behind-rows li + li {
+  border-top: var(--hair) solid var(--line);
+}
+.wd .behind-rows li > button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 10px 14px;
+}
+.wd .behind-rows li > button:hover {
+  background: var(--fill-1);
+}
+.wd .behind-rows li > button > span {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+}
+.wd .behind-rows b {
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+.wd .behind-rows small {
+  color: var(--ink2);
+}
+.wd .behind-rows em {
+  flex: none;
+  font-style: normal;
+  font-size: 13.5px;
+  color: var(--ink2);
+  font-variant-numeric: tabular-nums;
+}
+.wd .behind-rows .with {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 0 14px 12px 35px;
+}
+
+.wd .dialog.story {
+  width: min(468px, 100%);
+  height: min(650px, 100%);
+  overflow: hidden;
+  background: linear-gradient(
+    light-dark(color-mix(in oklab, var(--c) 17%, #fff), color-mix(in oklab, var(--c) 27%, #1b1c21)),
+    var(--float) 66%
+  );
+  transition: background var(--fast);
+}
+.wd .story > header {
+  flex-wrap: wrap;
+  gap: 4px 6px;
+  padding: 14px 14px 0;
+}
+.wd .story > header p {
+  font-size: 14px;
+  font-weight: 500;
+}
+.wd .story > header .b.only {
+  margin-left: 0;
+}
+.wd .story > header {
+  justify-content: flex-start;
+}
+.wd .story > header .b.only {
+  background: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.09));
+}
+.wd .bars-of {
+  flex: 1 0 100%;
+  display: flex;
+  gap: 5px;
+}
+.wd .bars-of button {
+  flex: 1;
+  height: 20px;
+  position: relative;
+}
+.wd .bars-of button::before {
+  content: '';
+  position: absolute;
+  inset: 8px 0;
+  border-radius: 99px;
+  background: light-dark(rgb(0 0 0 / 0.13), rgb(255 255 255 / 0.2));
+  transition: background var(--fast);
+}
+.wd .bars-of button.on::before {
+  background: var(--ink);
+}
+.wd .story .track {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  overflow: auto hidden;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  overscroll-behavior: contain;
+}
+.wd .leaf {
+  flex: 0 0 100%;
+  min-width: 0;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  overflow-y: auto;
+  scrollbar-width: none;
+  padding: 22px 26px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.wd .leaf .kicker {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--name);
+}
+.wd .leaf h2 {
+  font-size: 26px;
+  line-height: 1.2;
+  letter-spacing: -0.028em;
+  text-wrap: balance;
+}
+.wd .leaf p {
+  font-size: 15px;
+  color: var(--ink2);
+}
+.wd .leaf .huge {
+  font-size: 68px;
+  line-height: 1;
+  font-weight: 700;
+  letter-spacing: -0.045em;
+  color: var(--ink);
+}
+.wd .leaf .huge + h2 {
+  margin-top: -6px;
+}
+.wd .seven {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 8px;
+  height: 168px;
+  margin-top: auto;
+}
+.wd .seven li b {
+  font-size: 13px;
+  line-height: 20px;
+  font-variant-numeric: tabular-nums;
+}
+.wd .seven li {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+}
+.wd .seven li i {
+  width: 24px;
+  max-height: 126px;
+  flex: none;
+  background: var(--c);
+  border-radius: 6px 6px 0 0;
+  min-height: 2px;
+}
+.wd .seven li em {
+  font-style: normal;
+  font-size: 13px;
+  line-height: 22px;
+  color: var(--ink2);
+}
+.wd .leaf .keys-of {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 16px;
+  font-size: 13.5px;
+}
+.wd .leaf .keys-of span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.wd .leaf .wrote {
+  padding: 12px 16px;
+  border-radius: 16px;
+  background: light-dark(rgb(0 0 0 / 0.045), rgb(255 255 255 / 0.07));
+  color: var(--ink);
+}
+.wd .leaf .wrote small {
+  display: block;
+  color: color-mix(in srgb, var(--ink) 84%, transparent);
+}
+.wd .whole {
+  display: flex;
+  gap: 2px;
+  height: 34px;
+  margin: 12px 0 6px;
+}
+.wd .whole i {
+  background: var(--c);
+  min-width: 3px;
+  flex-basis: 0;
+}
+.wd .whole i:first-child {
+  border-radius: 10px 3px 3px 10px;
+}
+.wd .whole i:last-child {
+  border-radius: 3px 10px 10px 3px;
+}
+.wd .legend {
+  display: grid;
+}
+.wd .legend li,
+.wd .legend li button {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  min-height: 36px;
+  font-size: 15px;
+}
+.wd .legend li + li {
+  border-top: var(--hair) solid var(--line);
+}
+.wd .legend span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wd .legend b {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.wd .legend.go b {
+  font-weight: 400;
+  color: var(--ink2);
+  font-size: 13.5px;
+}
+.wd .one-day {
+  position: relative;
+  height: 40px;
+  margin: auto 0 34px;
+  border-radius: 13px;
+  background: light-dark(rgb(0 0 0 / 0.05), rgb(255 255 255 / 0.09));
+}
+.wd .one-day i {
+  position: absolute;
+  inset-block: 0;
+  border-radius: 9px;
+  background: var(--c);
+}
+.wd .one-day em {
+  position: absolute;
+  top: 46px;
+  font-style: normal;
+  font-size: 13px;
+  color: var(--ink2);
+  left: 0;
+}
+.wd .one-day em:nth-of-type(2) {
+  left: 50%;
+  translate: -50%;
+}
+.wd .one-day em:nth-of-type(3) {
+  left: auto;
+  right: 0;
+}
+.wd .leaf textarea {
+  background: var(--field);
+  border-radius: 16px;
+  padding: 14px 16px;
+  font-size: 16px;
+  margin-top: 6px;
+}
+.wd .leaf .with {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}

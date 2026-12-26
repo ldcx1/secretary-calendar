@@ -1,0 +1,17 @@
+name: secretary-calendar
+version: "0.1.0"
+description: >-
+  A calendar and task app inside Hermes. The background of each day shows the place where you must be, habits are blocks with a length,
+  and a planner puts habits and tasks into your free time. Agents propose changes, and you say yes or no.
+author: ldcx1
+license: MIT
+requires_hermes: ">=1.0.8"
+provides_tools:
+  - calendar_show
+  - calendar_tasks
+  - calendar_task
+  - calendar_plan
+  - calendar_change
+  - calendar_undo
+provides_hooks:
+  - pre_llm_call

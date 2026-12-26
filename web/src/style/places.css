@@ -1,0 +1,121 @@
+.wd .days {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+.wd .days button {
+  flex: 1 0 34px;
+  max-width: 50px;
+  height: 46px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  font-weight: 600;
+  font-size: 15px;
+  line-height: 1.2;
+  background: var(--fill);
+}
+.wd .days small {
+  font-size: 12px;
+}
+.wd .days.small button {
+  height: 32px;
+  font-size: 13px;
+}
+.wd .days button[aria-pressed='true'] {
+  background: var(--solid);
+  color: var(--on-solid);
+}
+.wd .days button[aria-pressed='true'] small {
+  color: inherit;
+}
+.wd .parts {
+  display: grid;
+  gap: 10px;
+}
+.wd .parts .link {
+  justify-self: start;
+}
+.wd .places {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+  gap: 8px;
+}
+.wd input[type='file'] {
+  font: inherit;
+  color: var(--ink2);
+  max-width: 100%;
+}
+.wd input[type='file']::file-selector-button {
+  font: inherit;
+  font-weight: 500;
+  color: var(--ink);
+  background: var(--fill);
+  border: 0;
+  border-radius: 99px;
+  height: 34px;
+  padding: 0 16px;
+  margin-right: 12px;
+  cursor: pointer;
+}
+.wd .place {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 13px;
+  border-radius: 14px;
+  font-size: 14px;
+  font-weight: 500;
+  background: light-dark(
+    color-mix(in oklab, var(--c, var(--ink3)) 13%, var(--paper)),
+    color-mix(in oklab, var(--c, var(--ink3)) 22%, var(--paper))
+  );
+}
+.wd .place .ic {
+  margin-left: auto;
+}
+.wd .place[aria-checked='true'] {
+  box-shadow: inset 0 0 0 2px var(--c, var(--edge));
+  font-weight: 600;
+}
+.wd .place.chip {
+  height: 32px;
+  border-radius: 99px;
+}
+.wd .then {
+  display: grid;
+  grid-template-columns: auto 80px 1fr auto;
+  gap: 8px;
+  align-items: center;
+  font-size: 13.5px;
+}
+.wd .normal {
+  display: grid;
+  gap: 6px;
+}
+.wd .normal li {
+  border-radius: 14px;
+  background-color: var(--fill);
+}
+.wd .normal .row {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 14px;
+}
+.wd .normal .row b {
+  width: 96px;
+  font-weight: 600;
+}
+.wd .normal .row span {
+  flex: 1;
+}
+.wd .normal .row .ic {
+  color: var(--ink3);
+}
+.wd .normal .parts {
+  padding: 4px 14px 14px;
+}

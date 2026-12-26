@@ -1,0 +1,98 @@
+.wd .focus-page {
+  display: grid;
+  justify-items: center;
+  gap: 22px;
+  align-content: start;
+  padding-top: 26px;
+}
+.wd .dial {
+  position: relative;
+  width: 250px;
+  height: 250px;
+}
+.wd .dial svg {
+  width: 100%;
+  height: 100%;
+}
+.wd .dial circle {
+  fill: none;
+  stroke: var(--fill-2);
+  stroke-width: 9;
+}
+.wd .dial .run {
+  stroke: var(--accent);
+  stroke-linecap: round;
+}
+.wd .dial > div {
+  position: absolute;
+  inset: 30px;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  text-align: center;
+  gap: 2px;
+}
+.wd .dial p {
+  max-width: 160px;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+.wd .digits {
+  font-size: 52px;
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  line-height: 1.1;
+}
+.wd .under {
+  display: grid;
+  gap: 14px;
+  justify-items: center;
+  width: min(380px, 100%);
+}
+.wd .under .field {
+  width: 100%;
+}
+.wd .under > .choice {
+  justify-self: center;
+}
+.wd .center {
+  display: flex;
+  gap: 8px;
+}
+.wd .center .b {
+  height: 44px;
+  padding: 0 28px;
+  font-size: 15px;
+}
+.wd .records {
+  width: min(620px, 100%);
+}
+.wd .records h3 small {
+  white-space: nowrap;
+}
+.wd .records h3 {
+  flex-wrap: wrap;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 14px 8px;
+}
+.wd .records .entry {
+  flex-wrap: wrap;
+  align-items: center;
+}
+.wd .records .entry .at {
+  width: auto;
+}
+.wd .daybreak {
+  flex: 0 0 100%;
+  font-size: 13.5px;
+  font-weight: 600;
+  display: flex;
+  gap: 8px;
+}
+.wd .records .when {
+  margin: 8px 0;
+}

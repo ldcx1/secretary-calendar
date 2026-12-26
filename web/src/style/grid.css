@@ -1,0 +1,296 @@
+/* The grid: no lines but a hairline for each full hour. */
+.wd .fcbox {
+  --fc-classic-background: transparent;
+  --fc-classic-foreground: var(--ink);
+  --fc-classic-border: transparent;
+  --fc-classic-strong-border: transparent;
+  --fc-classic-muted-foreground: var(--ink3);
+  --fc-classic-faint-foreground: var(--ink3);
+  --fc-classic-today: transparent;
+  --fc-classic-now: var(--now);
+  --fc-classic-now-line-width: 1.5px;
+  --fc-classic-highlight: var(--accent-soft);
+  --fc-classic-background-event-opacity: 100%;
+  --fc-classic-day-header-font-size: 13px;
+  --fc-classic-slot-header-font-size: 12px;
+  --fc-classic-day-number-padding: 0;
+  --fc-classic-event-margin-inline: 3px;
+  --fc-classic-event-margin-bottom: 2px;
+  --fc-classic-popover-radius: 18px;
+  font-size: 13px;
+}
+.wd .sl.hour {
+  border-top: var(--hair) solid var(--line) !important;
+}
+.wd .sh {
+  color: var(--ink3);
+  border: 0 !important;
+}
+.wd .sh.near {
+  color: transparent;
+}
+.wd .rule {
+  border: 0 !important;
+  padding: 0 !important;
+  height: 0 !important;
+}
+.wd .nh {
+  border: 0 !important;
+  margin: 0;
+}
+.wd .v-time .sh > * {
+  position: relative;
+  top: -9px;
+}
+.wd .sh > * > * {
+  margin-inline: 0 6px;
+}
+/* The library keeps a part of the width free at the right, and in one wide day this is a gap. */
+.wd .ln .lane {
+  margin-inline: 2px 3px;
+}
+/* The line of now is behind the blocks: a line through a name looks like a thing that is done. Its dot at the edge of
+   today is in front, so it says the time also when a block covers the line. */
+.wd .ln > :has(> .nl) {
+  z-index: auto !important;
+}
+.wd .nl {
+  border: 0;
+  height: 2px;
+  translate: 0 -50%;
+  background: var(--now);
+  clip-path: inset(0 7px 0 3px);
+  z-index: 0;
+}
+.wd .nd {
+  border: 0;
+  margin: 0;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  translate: -1px -50%;
+  background: var(--now);
+  box-shadow: 0 0 0 1.5px var(--paper);
+  z-index: 4;
+}
+.wd .nt {
+  position: absolute;
+  left: 0;
+  top: 0;
+  translate: 0 -50%;
+  padding: 0 4px;
+  height: 18px;
+  line-height: 18px;
+  border-radius: 99px;
+  background: var(--now);
+  color: light-dark(#fff, #1d0a08);
+  font-size: 12px;
+  font-weight: 600;
+  z-index: 3;
+}
+.wd .hd {
+  font-weight: 500;
+  padding: 0;
+}
+.wd .hd > *,
+.wd .hd > * > * {
+  width: 100%;
+  padding: 0;
+  margin: 0;
+}
+.wd :is(.hd, .cl).pl {
+  border-inline: 3px solid transparent !important;
+  background-clip: padding-box;
+}
+.wd .v-time .hd.pl {
+  border-radius: calc(var(--r-day) + 3px) calc(var(--r-day) + 3px) 0 0;
+  background-image: linear-gradient(var(--p1), var(--p2));
+}
+.wd .v-time .cl.pl {
+  background-image: linear-gradient(var(--p2), var(--p3));
+}
+.wd .v-time :is(.hd, .cl).pl.two {
+  background-image: linear-gradient(100deg, var(--p2) 34%, var(--q2) 66%);
+}
+.wd .ln .pl {
+  margin-inline: 3px;
+  background: var(--p3);
+}
+.wd .ln .pl.end {
+  border-radius: 0 0 var(--r-day) var(--r-day);
+}
+.wd .ln .pl.next {
+  background: linear-gradient(var(--q3), var(--p3) 72px);
+}
+.wd .v-rows .cl {
+  border-block: 2px solid transparent !important;
+}
+.wd .v-rows .cl.pl {
+  border-inline-width: 2px !important;
+  border-radius: calc(var(--r-box) + 2px);
+}
+.wd .v-rows .cl:not(.pl) {
+  border-inline: 2px solid transparent !important;
+}
+
+/* The head of a day: its date, and the place where you must be */
+.wd .hi {
+  container-type: inline-size;
+}
+.wd .dh {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0;
+  width: 100%;
+  padding: 8px 8px 6px 11px;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  min-width: 0;
+  overflow: hidden;
+}
+.wd .dt {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 28px;
+  max-width: 100%;
+}
+.wd .dt .wn {
+  color: var(--ink2);
+  font-size: 13px;
+}
+.wd .dn {
+  font-weight: 600;
+  font-size: 20px;
+  letter-spacing: var(--tight);
+  word-spacing: 0.08em;
+  flex: none;
+}
+.wd .dn.today {
+  background: var(--solid);
+  color: var(--on-solid);
+  border-radius: 99px;
+  min-width: 28px;
+  height: 28px;
+  padding: 0 6px;
+  display: inline-grid;
+  place-items: center;
+  font-size: 16px;
+}
+.wd .pi {
+  display: none;
+}
+.wd .pn {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  column-gap: 5px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--name);
+  min-width: 0;
+  max-width: 100%;
+}
+.wd .pn i {
+  font-style: normal;
+  font-weight: 400;
+  color: var(--ink3);
+}
+.wd .pn b {
+  font-weight: inherit;
+  color: var(--name);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* In a narrow lane the name of the day stands above its date, and the places below each other. */
+@container (max-width: 84px) {
+  .wd .dh:not(.plain) {
+    padding-inline: 5px 0;
+  }
+  .wd .dt {
+    flex-direction: column-reverse;
+    align-items: flex-start;
+    gap: 0;
+  }
+  .wd .dh .pn i {
+    display: none;
+  }
+}
+.wd .dh:hover .pn,
+.wd .dc:hover .pn {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.wd .ct {
+  display: block;
+  width: 100%;
+  padding: 0;
+  margin: 0;
+}
+.wd .hi {
+  width: 100%;
+}
+.wd .dh.plain {
+  cursor: default;
+  color: var(--ink3);
+  padding: 6px 10px 4px;
+  font-size: 13px;
+}
+.wd .bn {
+  position: absolute;
+  right: 8px;
+  top: 7px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--name);
+}
+.wd .dc {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  min-height: 30px;
+  padding: 4px 8px 2px;
+  user-select: none;
+  touch-action: manipulation;
+  min-width: 0;
+  overflow: hidden;
+  container-type: inline-size;
+}
+.wd .dc .dn {
+  font-size: 15px;
+}
+.wd .dc .dn.today {
+  min-width: 24px;
+  height: 24px;
+  font-size: 14px;
+}
+.wd .dc .pn {
+  margin-left: auto;
+  flex-wrap: nowrap;
+  white-space: nowrap;
+  font-size: 12px;
+}
+/* "→ Home" says more than "C… → …". */
+@container (max-width: 128px) {
+  .wd .dc .pn > b:first-child:not(:last-child) {
+    display: none;
+  }
+}
+.wd .picked {
+  outline: 2px solid var(--accent);
+  outline-offset: -3px;
+  border-radius: var(--r-day);
+}
+/* Focus time that was measured: a thin quiet line at the left edge of the day. The area for the mouse is wider. */
+.wd .fo {
+  background: linear-gradient(color-mix(in oklab, var(--c) 42%, var(--paper)) 0 0) 1.5px 0 / 2px 100% no-repeat !important;
+  width: 9px !important;
+  min-width: 0;
+  margin-inline: 3px auto;
+  z-index: 2;
+  pointer-events: auto;
+}

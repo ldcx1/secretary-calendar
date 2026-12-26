@@ -1,0 +1,282 @@
+/* A colour is the one of the list, the habit or the place in the calendar. */
+.wd .c-own {
+  --c: var(--accent);
+}
+.wd .page.numbers {
+  display: grid;
+  grid-auto-rows: max-content;
+  grid-template-columns: minmax(0, 1fr) 348px;
+  gap: 18px;
+  align-content: start;
+}
+.wd .page.numbers > * {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+.wd .page.numbers > .today {
+  grid-column: 1;
+}
+.wd .page.numbers > .usual {
+  grid-column: 2;
+}
+.wd .page.numbers.starts > .today {
+  grid-column: 1 / -1;
+}
+.wd .numbers h3 {
+  font-size: 17px;
+  letter-spacing: -0.018em;
+}
+.wd .numbers h3 small {
+  margin-left: 10px;
+  font-size: 13px;
+  letter-spacing: 0;
+  color: var(--ink2);
+}
+.wd .numbers :is(.today, .usual, .closer) {
+  border-radius: var(--r-card);
+  background: var(--paper);
+  box-shadow: var(--shadow-1);
+  padding: 20px 24px;
+}
+.wd .page.numbers > .later-on {
+  max-width: 560px;
+  padding: 4px 6px;
+  font-size: 14px;
+}
+
+.wd .numbers .ready {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px 14px 22px;
+  border-radius: var(--r-card);
+  background: linear-gradient(
+    100deg,
+    color-mix(in oklab, var(--accent) 20%, var(--paper)),
+    color-mix(in oklab, var(--accent) 7%, var(--paper))
+  );
+  box-shadow: var(--shadow-1);
+}
+.wd .numbers .ready > span {
+  flex: 1;
+  display: grid;
+}
+.wd .numbers .ready b {
+  font-size: 17px;
+  letter-spacing: -0.018em;
+}
+.wd .numbers .ready small {
+  font-size: 13.5px;
+  color: var(--ink2);
+}
+.wd .numbers .ready > i {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--solid);
+  color: var(--on-solid);
+}
+.wd .numbers .ready > i .ic {
+  fill: currentColor;
+}
+.wd .numbers .ready.calm {
+  background: var(--paper);
+}
+.wd .numbers .ready.calm > i {
+  background: var(--fill);
+  color: var(--ink);
+}
+
+.wd .numbers .today {
+  display: grid;
+  gap: 6px;
+  align-content: space-between;
+}
+.wd .numbers .eyebrow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  align-items: center;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink2);
+}
+.wd .numbers .eyebrow span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.wd .numbers .say {
+  font-size: 27px;
+  line-height: 1.3;
+  font-weight: 600;
+  letter-spacing: -0.026em;
+  color: var(--ink2);
+  text-wrap: pretty;
+  max-width: 860px;
+}
+.wd .numbers .say button {
+  font-weight: 700;
+  color: var(--ink);
+  text-align: start;
+  text-decoration: underline;
+  text-decoration-color: var(--fill-2);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+  border-radius: 6px;
+}
+.wd .numbers .say button:hover {
+  text-decoration-color: var(--accent);
+}
+.wd .numbers .dayline {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  margin-top: 14px;
+}
+.wd .numbers .dayline .side-name {
+  grid-column: 1;
+  grid-row: 1;
+  margin-top: 25px;
+  font-size: 12.5px;
+  color: var(--ink2);
+}
+.wd .numbers .dayline .side-name.real {
+  margin-top: 78px;
+}
+.wd .numbers .field-of {
+  grid-column: 2;
+  grid-row: 1;
+  position: relative;
+  height: 128px;
+  border-radius: 14px;
+}
+.wd .numbers .only-plan .field-of {
+  height: 94px;
+}
+.wd .numbers .where-you {
+  position: absolute;
+  top: 0;
+  bottom: 22px;
+  background: light-dark(color-mix(in srgb, var(--c) 9%, transparent), color-mix(in srgb, var(--c) 15%, transparent));
+}
+.wd .numbers .where-you:first-child {
+  border-radius: 14px 0 0 14px;
+}
+.wd .numbers .where-you:has(+ .hour) {
+  border-radius: 0 14px 14px 0;
+}
+.wd .numbers .where-you:first-child:has(+ .hour) {
+  border-radius: 14px;
+}
+.wd .numbers .field-of .hour {
+  position: absolute;
+  bottom: 0;
+  top: 0;
+  pointer-events: none;
+}
+.wd .numbers .field-of .hour em {
+  position: absolute;
+  bottom: 0;
+  translate: -50% 0;
+  font-size: 12px;
+  line-height: 16px;
+  font-style: normal;
+  color: var(--ink2);
+  font-variant-numeric: tabular-nums;
+}
+.wd .numbers .lane {
+  position: absolute;
+  inset-inline: 0;
+}
+.wd .numbers .lane.plan {
+  top: 12px;
+  height: 48px;
+}
+.wd .numbers .lane.real {
+  top: 72px;
+  height: 24px;
+}
+.wd .numbers .lane.real::before {
+  content: '';
+  position: absolute;
+  inset: 11px 0 auto;
+  border-top: 2px dotted light-dark(rgb(0 0 0 / 0.16), rgb(255 255 255 / 0.2));
+}
+.wd .numbers .lane button {
+  position: absolute;
+  overflow: hidden;
+  border-radius: 8px;
+  transition: scale var(--fast);
+}
+.wd .numbers .lane button:hover {
+  scale: 1.03;
+  z-index: 2;
+}
+.wd .numbers .lane button:focus-visible {
+  z-index: 3;
+}
+.wd .numbers .lane.plan button {
+  background: light-dark(color-mix(in oklab, var(--c) 30%, #fff), color-mix(in oklab, var(--c) 42%, #1b1c21));
+  color: var(--name);
+  font-size: 12px;
+  line-height: 15px;
+  font-weight: 600;
+}
+.wd .numbers .lane.plan button span {
+  display: block;
+  padding: 0 6px;
+  overflow-wrap: normal;
+}
+.wd .numbers .lane.plan [data-name='long'] span {
+  visibility: hidden;
+}
+.wd .numbers .lane.plan .s-done {
+  opacity: 1;
+  background: light-dark(color-mix(in oklab, var(--c) 15%, #fff), color-mix(in oklab, var(--c) 24%, #1b1c21));
+}
+.wd .numbers .lane.real button {
+  top: 0;
+  height: 24px;
+  background: var(--c);
+  border-radius: 7px;
+  animation: wd-wide 620ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  transform-origin: left;
+}
+.wd .numbers .tick {
+  position: absolute;
+  top: 2px;
+  width: 20px;
+  height: 20px;
+  margin-left: -10px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--c);
+  color: var(--paper);
+  box-shadow: 0 0 0 2px var(--paper);
+}
+.wd .numbers .tick .ic {
+  stroke-width: 3.4;
+}
+.wd .numbers .now-line {
+  position: absolute;
+  top: -3px;
+  bottom: 19px;
+  width: 2px;
+  margin-left: -1px;
+  border-radius: 2px;
+  background: var(--ink);
+  pointer-events: none;
+}
+.wd .numbers .now-line::before {
+  content: '';
+  position: absolute;
+  top: -4px;
+  left: -3px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--ink);
+}

@@ -1,0 +1,54 @@
+.wd .whats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.wd .whats button {
+  display: flex;
+  gap: 11px;
+  padding: 13px 14px;
+  border-radius: 16px;
+  background: var(--fill);
+  align-items: flex-start;
+  transition: background var(--fast);
+}
+.wd .whats button .ic {
+  color: var(--ink3);
+}
+.wd .whats button[aria-checked='true'] {
+  box-shadow: inset 0 0 0 2px var(--accent);
+  background: var(--accent-soft);
+}
+.wd .whats button[aria-checked='true'] .ic {
+  color: var(--accent);
+}
+.wd .whats b {
+  display: block;
+  font-weight: 600;
+}
+.wd .about {
+  font-weight: 600;
+}
+.wd .work {
+  display: grid;
+}
+.wd .work li {
+  display: flex;
+  gap: 11px;
+  align-items: center;
+  padding: 10px 0;
+}
+.wd .work li + li {
+  border-top: var(--hair) solid var(--line);
+}
+.wd .work b {
+  display: block;
+  font-weight: 500;
+}
+.wd .work small {
+  display: block;
+  overflow-wrap: anywhere;
+}
+.wd .work small.bad {
+  color: var(--bad);
+}

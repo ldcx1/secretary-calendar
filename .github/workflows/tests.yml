@@ -1,0 +1,27 @@
+# All tests, for each change that somebody proposes and for each push to the two branches (docs/development.md: "next" is for
+# the work, "main" for the versions). The ones in a real Hermes need its image: run them before a version.
+#
+# The job can only read, and it knows no secret: the code of a stranger runs in it.
+name: tests
+on:
+  pull_request:
+  push:
+    branches: [main, next]
+
+permissions: {}
+
+jobs:
+  tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: test
+        run: tests/run.sh
+        env:
+          CPUS: 4
+          MEMORY: 8g

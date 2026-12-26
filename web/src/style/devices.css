@@ -1,0 +1,35 @@
+/* What a person or a device asks for: less movement, strong colours, large targets. */
+@media (prefers-reduced-motion: reduce) {
+  .wd * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+/* The system takes away each colour and shadow: a thing needs a border, and the chosen one a strong border. */
+@media (forced-colors: active) {
+  .wd :is(.ev, .fr, .rb, .b, .chip, .choice) {
+    outline: 1px solid;
+  }
+  .wd :is([popover], .pop, .sheet, .dialog, .many, .toasts p, .tabs.low, .side.low) {
+    border: 1px solid;
+  }
+  .wd :is(.hd, .cl) {
+    border-color: Canvas !important;
+  }
+  .wd :is([aria-checked='true'], [aria-current], [aria-pressed='true']) {
+    outline: 3px solid Highlight;
+  }
+}
+/* On a phone no small target stands between others: a step opens the card, and the card has large ones. */
+.wd.phone .tick {
+  pointer-events: none;
+}
+.wd.phone .unfold {
+  height: 36px;
+  padding: 0 9px 0 12px;
+}
+@media (pointer: coarse) {
+  .wd .tick {
+    pointer-events: none;
+  }
+}

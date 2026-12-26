@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; img-src 'self'; style-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'"
+    />
+    <meta name="referrer" content="no-referrer" />
+    <title>Secretary Calendar</title>
+    <meta
+      name="description"
+      content="You were going to write a novel. Then Tuesday happened. An open source calendar that finds you the hour, holds your place, and never moves a thing without asking."
+    />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#101115" media="(prefers-color-scheme: dark)" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Secretary Calendar" />
+    <meta
+      property="og:description"
+      content="You were going to write a novel. Then Tuesday happened. Here is a calendar that finds you the hour."
+    />
+    <!-- if site -->
+    <link rel="canonical" href="{{site}}" />
+    <meta property="og:url" content="{{site}}" />
+    <meta property="og:image" content="{{site}}pictures/preview-light.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="A week in Secretary Calendar" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <!-- end -->
+    <link rel="icon" href="look/icon-small.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="look/icon-180.png" />
+    <link rel="stylesheet" href="look/calendar.css" />
+    <link rel="stylesheet" href="look/website.css" />
+  </head>
+  <body>
+    <header class="hero">
+      <p class="name"><img src="look/icon.svg" alt="" width="64" height="64" />Secretary Calendar</p>
+      <h1>You were going to write a novel. <span>Then Tuesday happened.</span></h1>
+      <p class="lead">
+        Or learn the piano, or call your grandpa back. Secretary is the calendar that finds you the hour, holds your
+        place, and never moves a thing without asking.
+      </p>
+      <p class="ways">
+        <a class="button main" href="demo/">Take it for a spin</a>
+        <a class="button" href="#get">Make it yours</a>
+      </p>
+      <p class="small">
+        The demo is an invented week, so go on, move things. No sign-up, {{megabytes}} MB, and it forgets you when you
+        leave.
+      </p>
+    </header>
+
+    <main>
+      <div>
+        <a class="picture week" href="demo/" tabindex="-1" aria-label="Take it for a spin">
+          <!-- picture week: A week. Each day has the colour of its place, and habits, tasks and meetings are blocks. -->
+        </a>
+        <div class="note right">
+          <img src="look/icon.svg" alt="The secretary:" width="40" height="40" />
+          <p>A novel, a dentist and a balcony. I’ve seen worse weeks.</p>
+        </div>
+      </div>
+
+      <section>
+        <p class="chapter">Chapter one: the place</p>
+        <h2>Monday is blue. Saturday is green.</h2>
+        <p>
+          The studio, the client across town, home. Each place pours its colour over the whole day, so one glance tells
+          you what kind of day it is, and which shoes to wear.
+        </p>
+        <div class="picture">
+          <!-- picture places: Days beside each other. Each one has a soft colour and the name of its place: Studio, Client or Home. -->
+        </div>
+        <div class="note left">
+          <img src="look/icon.svg" alt="The secretary:" width="40" height="40" />
+          <p>Thursday: first the client, then home. Good shoes, then slippers.</p>
+        </div>
+      </section>
+
+      <section>
+        <p class="chapter">Chapter two: the habit</p>
+        <h2>Half past seven belongs to the novel.</h2>
+        <p>
+          Not “someday”. Monday to Friday, two hours, right there in the week like any meeting that matters. Short
+          night? Shrink it, move it or skip it, just this once. Tomorrow never finds out.
+        </p>
+        <div class="picture">
+          <!-- picture habits: The habit “Write the novel” with its card: the day, the time and the length of this one day. -->
+        </div>
+        <div class="note right">
+          <img src="look/icon.svg" alt="The secretary:" width="40" height="40" />
+          <p>One hour today instead of two. The villain can wait.</p>
+        </div>
+      </section>
+
+      <section>
+        <p class="chapter">Chapter three: the gap</p>
+        <h2>There was a free hour. It was hiding.</h2>
+        <p>
+          Press “Plan”, and the piano and that phone call you keep not making each get a real time, in the gaps between
+          everything else. No crystal ball and no AI, just plain rules. You say yes or no to every line.
+        </p>
+        <div class="picture">
+          <!-- picture plan: A list of tasks and habits with a time that is free. Each one has a yes and a no. -->
+        </div>
+        <div class="note left">
+          <img src="look/icon.svg" alt="The secretary:" width="40" height="40" />
+          <p>Found room for the piano. I haven’t told the neighbours.</p>
+        </div>
+      </section>
+
+      <section>
+        <p class="chapter">Chapter four: the mess</p>
+        <h2>We’ve all written a task like this one.</h2>
+        <p>
+          “website stuff for the bakery, texts and pictures and the form that is broken.” Hand it to an AI agent, and it
+          comes back with a clear title, three steps and an honest two hours. In pencil, always: you hold the pen. Works
+          with <a href="https://hermes-agent.nousresearch.com">Hermes Agent</a>, and with any AI that speaks MCP.
+        </p>
+        <div class="picture">
+          <!-- picture agents: A proposal of an agent: a clear title, three steps and a length for a task with a long name. -->
+        </div>
+        <div class="note right">
+          <img src="look/icon.svg" alt="The secretary:" width="40" height="40" />
+          <p>“Website stuff” isn’t a task. It’s a cry for help.</p>
+        </div>
+      </section>
+
+      <section>
+        <p class="chapter">A word about the name</p>
+        <h2>There’s a secret in every secretary.</h2>
+        <p>
+          Look closely, it’s in the word. It was the title of the one person trusted with everything. Your calendar
+          knows where you are, when you’re away, and what you keep putting off. So it lives in one file on your own
+          computer, and nothing leaves it until you say so.
+        </p>
+        <div class="note">
+          <img src="look/icon.svg" alt="The secretary:" width="40" height="40" />
+          <p>I know what you do on Thursdays. I’m not telling.</p>
+        </div>
+      </section>
+
+      <section id="get">
+        <p class="chapter">Chapter five</p>
+        <h2>The next one is yours to write.</h2>
+        <p>Free, open source, and yours to keep. No trial that ends on the day you start to like it.</p>
+        <div class="two">
+          <div>
+            <h3>With Hermes</h3>
+            <pre><code>
+              <span>hermes plugins install {{source}} <i>--enable</i></span>
+            </code></pre>
+            <p>Start Hermes again. Then open Hermes Market, Plugins, and switch it on.</p>
+          </div>
+          <div>
+            <h3>On its own</h3>
+            <pre><code>
+              <span>git clone {{source}} calendar</span>
+              <span>cd calendar</span>
+              <span>bash web/build.sh</span>
+              <span>python3 -m core.serve <i>--data data</i> <i>--sample</i> <i>--no-login</i></span>
+            </code></pre>
+            <p>
+              Then open <b>http://127.0.0.1:9100</b>. It needs Docker one time, and Python 3.11. “Assign” and “Discuss”
+              need an agent, for example from Hermes.
+            </p>
+          </div>
+        </div>
+        <!-- if code -->
+        <p class="ways"><a class="button" href="{{code}}">The code on GitHub</a></p>
+        <!-- end -->
+      </section>
+
+      <!-- if coffee -->
+      <section class="coffee">
+        <p class="chapter">Acknowledgements</p>
+        <h2>It’s free. Coffee isn’t.</h2>
+        <p>
+          This was built on late nights, coffee and a monthly AI subscription. If the calendar finds you a free hour,
+          you can help with any of the three.
+        </p>
+        <p class="ways"><a class="button" href="{{coffee}}">Buy me a coffee</a></p>
+        <div class="note">
+          <img src="look/icon.svg" alt="The secretary:" width="40" height="40" />
+          <p>Mine is black. Like the briefcase.</p>
+        </div>
+      </section>
+      <!-- end -->
+    </main>
+
+    <footer>
+      <p>No cookies, no tracking. MIT license. <a href="licenses.txt">Software of others</a></p>
+    </footer>
+  </body>
+</html>

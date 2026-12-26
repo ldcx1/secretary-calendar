@@ -1,0 +1,44 @@
+// `parts` are the hours of a day from which a place counts: [["00:00", its id], ["17:00", its id]].
+import { timeText } from '../time.js'
+
+const NO_COLOR = 'none'
+
+export const placesOf = (info, places) => {
+  const parts = (info?.parts || []).filter(([, id]) => id)
+  return parts.map(([time, id]) => ({ time, ...places[id] })).filter(place => place.name)
+}
+
+// "Home": H, "Work 1": W1
+export const initialsOf = name => {
+  const words = name.split(' ').filter(Boolean)
+  const firstLetters = words.map(word => [...word][0].toUpperCase())
+  return words.length > 1 ? firstLetters[0] + firstLetters.at(-1) : firstLetters[0]
+}
+
+export const placeText = (info, places) =>
+  placesOf(info, places)
+    .map(({ name, time }, index) => (index === 0 && time === '00:00' ? name : `from ${timeText(time)} ${name}`))
+    .join(', ')
+
+export const placeClass = (info, places) => {
+  const colors = (info?.parts || []).map(([, id]) => places[id]?.color || NO_COLOR)
+  if (colors.every(color => color === NO_COLOR)) {
+    return ''
+  }
+  return colors.length === 1 ? `pl c-${colors[0]}` : `pl two c-${colors[0]} d-${colors.at(-1)}`
+}
+
+const placesFor = (block, habits) => {
+  const habit = habits.find(({ id }) => block?.owner === `habit:${id}`)
+  return block?.place_id ? [block.place_id] : habit?.plan.places || []
+}
+
+// Must the block be at a place where you are not at this time? core/places.py has the same rule: `at_place`.
+export const isElsewhere = ({ data, start: { habits } }, block, { start, end }) => {
+  const wanted = placesFor(block, habits)
+  const parts = data?.places[start.slice(0, 10)]?.parts || []
+  const endOfDay = '24:00'
+  const until = end.slice(0, 10) === start.slice(0, 10) ? end.slice(11) : endOfDay
+  const during = parts.filter(([from], n) => from < until && (parts[n + 1]?.[0] || endOfDay) > start.slice(11))
+  return wanted.length > 0 && !(during.length && during.every(([, place]) => wanted.includes(place)))
+}

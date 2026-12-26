@@ -1,0 +1,108 @@
+/* Windows. Each one keeps the gap --g to the edge of the page. Its head and its foot stay, and the part between them
+   (.in) scrolls. */
+.wd .veil {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  padding: var(--g);
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  place-items: center;
+  background: light-dark(rgb(20 20 30 / 0.22), rgb(0 0 0 / 0.52));
+}
+.wd .shield {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+}
+.wd .veil.clear {
+  background: none;
+  display: block;
+}
+.wd .veil.low {
+  background: light-dark(rgb(20 20 30 / 0.2), rgb(0 0 0 / 0.45));
+  display: flex;
+  align-items: flex-end;
+}
+.wd.phone .veil {
+  padding-bottom: calc(var(--g) + var(--keys, 0px));
+}
+.wd :is(.pop, .sheet, .dialog, .card) {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.wd :is(.pop, .sheet) > .card {
+  flex: 0 1 auto;
+}
+.wd .pop {
+  position: absolute;
+  width: 424px;
+  max-width: calc(100% - 2 * var(--g));
+  max-height: calc(100% - 2 * var(--g));
+  border-radius: var(--r-pop);
+}
+.wd .sheet {
+  width: 100%;
+  max-height: 100%;
+  border-radius: 28px;
+}
+.wd .dialog {
+  width: min(480px, 100%);
+  max-height: 100%;
+  border-radius: var(--r-pop);
+}
+.wd .dialog.wide {
+  width: min(640px, 100%);
+}
+.wd .dialog.tall {
+  height: min(700px, 100%);
+  width: min(800px, 100%);
+}
+.wd :where(.card > .head, .dialog > header) {
+  flex: none;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 18px 16px 8px 20px;
+}
+.wd .dialog > header {
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px 18px 8px 26px;
+}
+.wd :is(.card, .dialog) > .in {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--fill-2) transparent;
+  padding: 8px 20px 14px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  align-content: start;
+  -webkit-mask: linear-gradient(transparent, #000 8px, #000 calc(100% - 12px), transparent);
+  mask: linear-gradient(transparent, #000 8px, #000 calc(100% - 12px), transparent);
+}
+.wd .dialog > .in {
+  padding: 10px 26px 20px;
+  gap: 18px;
+}
+.wd :is(.card, .dialog) > footer {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 20px 18px;
+}
+.wd .dialog > footer {
+  padding: 8px 26px 22px;
+}
+.wd :is(.card > .head, .dialog > header) .b.only {
+  flex: none;
+  background: var(--fill);
+  width: 30px;
+  height: 30px;
+}

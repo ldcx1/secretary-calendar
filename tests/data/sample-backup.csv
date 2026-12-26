@@ -1,0 +1,17 @@
+﻿"Date: 2026-12-20+0000"
+"Version: 7.1"
+"Status: 
+0 Normal
+1 Completed
+2 Archived"
+"Folder Name","List Name","Title","Kind","Tags","Content","Is Check list","Start Date","Due Date","Reminder","Repeat","Priority","Status","Created Time","Completed Time","Order","Timezone","Is All Day","Is Floating","Column Name","Column Order","View Mode","taskId","parentId"
+"Work","Atelier","Design the poster","CHECKLIST","design, print","▫Sketch▪Collect ideas","Y","2026-12-24T12:00:00+0000","2026-12-24T14:00:00+0000","-PT15M","","5","0","2026-11-01T08:00:00+0000","","-1","Europe/Athens","false","false","In work","1","list","1",""
+"Work","Atelier","Choose the paper","TEXT","","","N","","","","","0","0","2026-11-01T08:00:00+0000","","0","Europe/Athens","","false","In work","1","list","2","1"
+"","House","Water the plants","TEXT","","Not too much; the fern, too","N","2026-12-22T22:00:00+0000","2026-12-22T22:00:00+0000","P0DT9H0M0S","FREQ=WEEKLY;INTERVAL=1;BYDAY=WE,SA;TT_SKIP=HOLIDAY","1","0","2026-11-02T08:00:00+0000","","1","Europe/Athens","true","false","","","list","3",""
+"","House","Paint the fence","TEXT","","","N","2026-10-01T06:00:00+0000","2026-10-01T06:00:00+0000","","","0","1","2026-09-02T08:00:00+0000","2026-10-02T15:00:00+0000","2","Europe/Athens","false","false","","","list","4",""
+"","Travel","Packing list","NOTE","","Charger, ""notebook""
+rain jacket","N","","","","","0","0","2026-11-02T08:00:00+0000","","3","Europe/Athens","","false","","","list","5",""
+"","Travel","Night train","TEXT","","","N","2026-12-30T21:00:00+0000","2026-12-31T06:00:00+0000","PT0S,-P1D","","3","0","2026-11-02T08:00:00+0000","","4","Europe/Lisbon","false","false","","","list","6",""
+"","Travel","Holiday","TEXT","","","N","2026-12-27T22:00:00+0000","2026-12-30T22:00:00+0000","","","0","0","2026-11-02T08:00:00+0000","","5","Europe/Athens","true","false","","","list","7",""
+"","House","Moon garden","TEXT","","","N","2026-12-24T07:00:00+0000","2026-12-24T07:00:00+0000","","RRULE:FREQ=LUNAR;INTERVAL=1","0","0","2026-11-02T08:00:00+0000","","6","Mars/Base","false","false","","","list","8",""
+"","House","Broken day","TEXT","","","N","soon","","","","0","0","2026-11-02T08:00:00+0000","","7","Europe/Athens","false","false","","","list","9",""

@@ -1,0 +1,7 @@
+*
+!tests/package.json
+!tests/package-lock.json
+!web/package.json
+!web/package-lock.json
+!website/package.json
+!website/package-lock.json

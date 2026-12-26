@@ -1,0 +1,378 @@
+/* Blocks. No outlines: an event has a slim bar, a task a ring, and a habit is a round pill that fills when it is
+   done. */
+.wd .ev {
+  --l: var(--ev);
+  --k: var(--ev-k);
+  --ink2: color-mix(in srgb, var(--ink) 80%, transparent);
+  --ink3: var(--ink2);
+  --tint: light-dark(
+    color-mix(in oklab, var(--c) var(--l), var(--block)),
+    color-mix(in oklab, var(--c) var(--k), var(--block))
+  );
+  background: var(--tint);
+  color: var(--ink);
+  border: 0;
+  border-radius: var(--r-block);
+  overflow: hidden;
+  cursor: pointer;
+  font-size: 13px;
+  line-height: 16px;
+  font-weight: 400;
+  padding: 4px 8px;
+  box-shadow: var(--shadow-0);
+  transition: filter var(--fast);
+}
+/* In a narrow lane the edges get smaller, and the words keep their room. */
+.wd .v-time .ln .ev {
+  margin-inline: clamp(3px, 5%, 7px) 2px;
+  padding-inline: clamp(4px, 6%, 8px);
+}
+.wd .ev > *,
+.wd .ev > * > * {
+  color: inherit;
+}
+.wd .ev .in {
+  display: flex;
+  flex-flow: column wrap;
+  align-content: flex-start;
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+  padding: 0;
+}
+.wd .ev .in > * {
+  width: 100%;
+  flex: none;
+}
+/* The words of a long block stay in sight while the hours scroll. `hidden` would hold them. */
+.wd .v-time .ln .ev:not(.short) {
+  overflow: clip;
+}
+.wd .v-time .ln .ev:not(.short) .in {
+  position: sticky;
+  top: 4px;
+  height: auto;
+  max-height: 100%;
+}
+.wd .ev .top {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  min-width: 0;
+  font-weight: 550;
+}
+.wd .ev .ring {
+  margin-top: 0.5px;
+}
+.wd .ev .tt {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  min-width: 0;
+  letter-spacing: -0.012em;
+}
+/* A word never breaks in its middle. One that is too long fades out at the edge: `fit.js` sets this class. */
+.wd .tt.cut {
+  mask-image: linear-gradient(to right, #000 calc(100% - min(14px, 25%)), transparent);
+}
+.wd .ev .tm {
+  font-size: 12px;
+  line-height: 15px;
+  color: var(--ink2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.wd .ev .marks {
+  display: inline-flex;
+  gap: 3px;
+  margin-left: auto;
+  align-items: center;
+  height: 16px;
+}
+.wd .ev .marks .ic {
+  width: 12px;
+  height: 12px;
+}
+.wd .ev .marks .soft {
+  color: var(--ink3);
+}
+.wd .ev .marks .warn {
+  color: var(--bad);
+  stroke-width: 2.3;
+}
+.wd .ev .marks .flag {
+  color: var(--bad);
+}
+.wd .ev:is(.k-event, .mirror),
+.wd .v-time .ln .ev:is(.k-event, .mirror) {
+  padding-left: clamp(8px, 9%, 13px);
+}
+.wd .ev:is(.k-event, .mirror)::before {
+  content: '';
+  position: absolute;
+  inset: 4.5px auto 4.5px clamp(3px, 3.5%, 5px);
+  width: 3px;
+  border-radius: 2px;
+  background: var(--c);
+}
+.wd .ev.k-task {
+  --l: var(--ta);
+  --k: var(--ta-k);
+}
+.wd .ev:is(.k-task, .k-habit) .tm {
+  padding-left: 21px;
+}
+.wd .ev.k-habit {
+  --l: var(--ha);
+  --k: var(--ha-k);
+  border-radius: 16px;
+  padding-left: 9px;
+}
+.wd .ev.k-habit.s-done {
+  --l: var(--ha-done);
+  --k: var(--ha-done-k);
+}
+.wd .v-time .ln .ev:is(.k-task, .k-habit):not(.short) .marks {
+  position: absolute;
+  left: 1px;
+  top: 19px;
+  flex-direction: column;
+  height: auto;
+  margin: 0;
+}
+/* A special day: a soft chip with its own small picture, and the days that are left. On the day itself it is warm. */
+.wd .em {
+  font-style: normal;
+  font-weight: 400;
+  flex: none;
+  display: inline-block;
+  text-align: center;
+  font-family: 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif;
+}
+.wd .ev.k-special {
+  --l: var(--sp);
+  --k: var(--sp-k);
+  border-radius: 12px;
+  padding: 4px 9px 4px 7px;
+}
+.wd .ev.k-special.now,
+.wd .day-cards li.now,
+.wd .coming button.big.now {
+  background: linear-gradient(100deg, var(--tint), var(--warm));
+  --ink2: color-mix(in srgb, var(--ink) 84%, transparent);
+  --ink3: var(--ink2);
+}
+.wd .ev.k-special .top {
+  flex-wrap: wrap;
+  gap: 0 5px;
+}
+.wd .ev.k-special .em {
+  font-size: 12.5px;
+  width: 16px;
+}
+.wd .ev.k-special .tt {
+  flex: 0 1 auto;
+  max-width: calc(100% - 21px);
+}
+.wd .ev.k-special :is(.age, .left) {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--ink2);
+  white-space: nowrap;
+}
+.wd .ev.k-special .left {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+.wd .ev.k-special.now .left {
+  font-weight: 600;
+  color: var(--name);
+}
+.wd .ev.k-layer {
+  background: none;
+  cursor: default;
+  color: var(--ink2);
+}
+.wd .ev.tall .tt {
+  -webkit-line-clamp: 3;
+}
+.wd .ev.all {
+  padding-block: 4px;
+}
+/* Half an hour has room for two lines: a long name, or a name and its time. Less than that has room for one. */
+.wd .v-time .ln .ev.short {
+  padding-block: 0;
+  margin-block: 0;
+  font-size: 12px;
+  line-height: 13px;
+}
+.wd .ln .ev.short .in {
+  justify-content: center;
+}
+.wd .ln .ev.short .tm {
+  line-height: 13px;
+}
+.wd .ln .ev.tiny .tm {
+  display: none;
+}
+.wd .ln .ev.short .marks {
+  height: 13px;
+  align-self: flex-start;
+}
+.wd .v-time .ln .ev.tiny {
+  font-size: 11.5px;
+  line-height: 12px;
+  border-radius: 6px;
+}
+.wd .ln .ev.tiny .tt {
+  display: block;
+  white-space: nowrap;
+}
+.wd .ln .ev.tiny .ring {
+  width: 11px;
+  height: 11px;
+  margin-top: 0.5px;
+}
+.wd .ev:is(.short, .tiny)::before {
+  inset-block: 2.5px;
+}
+.wd .ln .ev.tiny .marks {
+  height: 12px;
+}
+/* A narrow block: only the start of the time. Two blocks beside each other in a narrow day: only the name. */
+.wd .v-time .ev .in,
+.wd .fh {
+  container-type: inline-size;
+}
+@container (max-width: 94px) {
+  .wd :is(.ev:is(.k-task, .k-habit), .fr) .to {
+    display: none;
+  }
+  .wd .v-time .ev:not(.short, .k-special) .tt,
+  .wd .fh:not(.one, .low) .tt {
+    -webkit-line-clamp: 3;
+  }
+}
+@container (max-width: 72px) {
+  .wd :is(.ev, .fr) :is(.to, .up),
+  .wd .v-time .ev:not(.k-special) :is(.ring, .marks),
+  .wd .fh .hh :is(.marks, .to) {
+    display: none;
+  }
+  .wd .fh:not(.low) .hh .top {
+    flex-direction: column;
+    gap: 2px;
+  }
+  .wd .fh:not(.low) .hh :is(.tt, .tm) {
+    padding: 0;
+    max-width: 100%;
+    font-size: 12px;
+    line-height: 14px;
+  }
+  .wd .v-time .ln .ev:is(.k-task, .k-habit) .tm {
+    padding-left: 0;
+  }
+  .wd .v-time .ev:not(.short, .k-special) .tt {
+    font-size: 12px;
+    line-height: 14px;
+  }
+  .wd .v-time .ev.tall .tt {
+    -webkit-line-clamp: 5;
+  }
+  .wd .v-time .ev.all:not(.k-special) .tt {
+    -webkit-line-clamp: 2;
+  }
+  .wd .v-time .ev.k-special .age {
+    display: none;
+  }
+}
+@container (max-width: 50px) {
+  .wd .v-time .ev:not(.k-special) .tm,
+  .wd .fh .hh .tm {
+    display: none;
+  }
+}
+/* .up: the task of a subtask, above its title. .st: the next open steps, only when all the rest has its room. */
+.wd .up {
+  display: block;
+  font-size: 12px;
+  line-height: 14px;
+  font-weight: 400;
+  color: var(--ink2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wd .entry .up {
+  font-size: 13px;
+  line-height: 17px;
+}
+.wd .ev.k-task .up {
+  padding-left: 21px;
+}
+.wd .ev.inrow .up {
+  flex: 1 1 100%;
+  padding-left: 0;
+}
+.wd .ev.tiny .up {
+  display: none;
+}
+.wd .ev.short .up {
+  line-height: 13px;
+}
+.wd .st {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  line-height: 17px;
+  color: var(--ink2);
+  min-width: 0;
+  padding-left: 1px;
+}
+.wd .st:first-of-type {
+  margin-top: 3px;
+}
+.wd .st > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wd .st[data-more]::after {
+  content: attr(data-more);
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+.wd .tick {
+  flex: none;
+  position: relative;
+  width: 13px;
+  height: 17px;
+  display: grid;
+  place-items: center;
+}
+.wd .tick i {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  border: 1.3px solid color-mix(in srgb, var(--c) 80%, transparent);
+}
+.wd .tick::after {
+  content: '';
+  position: absolute;
+  inset: 0 -5px;
+}
+.wd .with-steps .n,
+.wd :not(.with-steps) > .st {
+  display: none;
+}
+@container (max-width: 100px) {
+  .wd .st {
+    display: none !important;
+  }
+  .wd .with-steps .n {
+    display: block;
+  }
+}

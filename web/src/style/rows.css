@@ -1,0 +1,184 @@
+.wd .group {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+.wd .group > h3 {
+  padding: 0 14px;
+}
+.wd .group > .help {
+  padding: 0 14px;
+  font-size: 13px;
+  color: var(--ink2);
+}
+.wd .set {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  border-radius: 16px;
+  background: var(--fill-1);
+}
+.wd .set > * {
+  position: relative;
+  min-height: 46px;
+  padding: 6px 14px;
+}
+.wd .set > * + :not(.wheels, .wrong)::before {
+  content: '';
+  position: absolute;
+  inset: 0 14px auto;
+  border-top: var(--hair) solid var(--line);
+}
+.wd .set > .field {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 14px;
+}
+.wd .set > .field > span:first-child {
+  flex: 1 0 auto;
+  max-width: 100%;
+  font-size: inherit;
+  font-weight: 500;
+  color: var(--ink);
+}
+.wd .set > .field > small {
+  flex: 1 0 100%;
+  padding-bottom: 4px;
+}
+.wd .set :is(select, input) {
+  flex: 0 1 auto;
+  width: auto;
+  max-width: 64%;
+  height: 34px;
+}
+.wd .set select {
+  background-color: transparent;
+  text-align-last: right;
+  field-sizing: content;
+  color: var(--ink2);
+  font-weight: 500;
+  margin-right: -8px;
+}
+.wd .set .val {
+  display: flex;
+  flex: 0 1 auto;
+  max-width: 64%;
+  align-items: center;
+  gap: 0;
+  min-width: 0;
+}
+.wd .set .val select {
+  max-width: 100%;
+}
+.wd .set :where(:not(.layer)) > input:is([type='text'], [type='url']):not(.time) {
+  flex: 0 1 220px;
+  background-color: transparent;
+  text-align: right;
+  padding: 0 2px;
+}
+.wd .set input.time {
+  flex: 0 0 auto;
+  width: 96px;
+  text-align: center;
+  font-weight: 600;
+  background-color: var(--fill);
+  padding: 0 6px;
+}
+.wd .set input[type='number'] {
+  flex: 0 0 76px;
+  text-align: center;
+  background-color: var(--fill);
+}
+.wd .set > li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.wd .set > li > form {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.wd .set > li small {
+  display: block;
+  overflow-wrap: anywhere;
+}
+.wd .set > li input {
+  flex: 1 1 60px;
+  max-width: none;
+}
+.wd .set > .field > span:first-child > .dot {
+  margin-right: 10px;
+}
+.wd .set > .with {
+  padding-block: 10px;
+}
+.wd .set > .secret {
+  background: none;
+  border-radius: 0;
+  padding: 12px 14px;
+}
+.wd .set > .switch {
+  flex-direction: row-reverse;
+  padding: 8px 14px;
+  font-weight: 500;
+}
+.wd .set > .switch > span {
+  flex: 1;
+}
+.wd .set > .switch small {
+  font-weight: 400;
+}
+.wd .set > .sent > [role='status'] {
+  color: var(--ink2);
+  text-align: right;
+}
+.wd .set > .sent.bad > [role='status'] {
+  color: var(--bad);
+}
+.wd .set > .row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  height: 46px;
+  color: var(--ink2);
+  font-weight: 500;
+}
+.wd .set > .row > span {
+  flex: 1;
+}
+.wd .set > .row .ic {
+  color: var(--ink3);
+}
+@media (hover: hover) {
+  .wd .set > button.row:hover {
+    color: var(--ink);
+  }
+}
+.wd .set > .wheels {
+  padding: 0;
+  margin: 0 14px 12px;
+  background: var(--field);
+}
+.wd .set > .wrong {
+  padding: 0 14px 10px;
+  min-height: 0;
+}
+.wd .set > .chips {
+  padding-block: 10px;
+  row-gap: 8px;
+}
+.wd .set > .chips + .chips::before,
+.wd .set > .same::before {
+  display: none;
+}
+.wd .set > .same {
+  padding-top: 0;
+}
+.wd .set > .chips > .quick,
+.wd .set > .chips > .days {
+  flex: 1 0 100%;
+}

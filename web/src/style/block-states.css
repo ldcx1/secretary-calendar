@@ -1,0 +1,180 @@
+/* A block inside a frame, under a finger, in the row of a month, and in each state. */
+@media (hover: hover) {
+  .wd .ln .fr:has(.hh:hover) {
+    --f: 20%;
+    --fk: 20%;
+  }
+  .wd .up:hover {
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+  .wd .tick:hover i {
+    background: color-mix(in oklab, var(--c) 25%, transparent);
+  }
+  .wd .ev .up {
+    pointer-events: auto;
+  }
+}
+.wd .v-time .ln .ev.within {
+  margin-inline: clamp(7px, 11%, 17px) clamp(6px, 6%, 8px);
+}
+/* Two or more side by side in a frame: the free part of the frame stays at its edges, and not between them. */
+.wd .v-time .ln [style*='inset-inline']:not([style*='inset-inline: 0%']) > .ev.within {
+  margin-left: 2px;
+}
+.wd .v-time .ln [style*='inset-inline']:not([style*='inset-inline: 0%;'], [style*=' 0%;']) > .ev.within {
+  margin-right: 2px;
+}
+.wd .v-time .ln [style*='inset-inline: 0% '] > .ev.within {
+  margin-left: 11px;
+}
+/* A full frame has its name at the left, so what is inside shares the rest of the width: one alone, two or three. */
+.wd .v-time .ln [style*='inset-inline'] > .ev.within.deep {
+  margin-left: 39%;
+}
+.wd .v-time .ln [style*='inset-inline: 0% 50%'] > .ev.within.deep {
+  margin-inline: 78% calc(2px - 39%);
+}
+.wd .v-time .ln [style*='inset-inline: 0% 66'] > .ev.within.deep {
+  margin-inline: 117% calc(2px - 78%);
+}
+.wd .v-time .ln [style*='inset-inline: 33'] > .ev.within.deep {
+  margin-inline: 78% calc(2px - 39%);
+}
+/* A finger holds the block, not its words: a drag makes the words new, and a touch on a word that is gone scrolls the
+   page. */
+.wd .ev :is(.top, .tt, .tm, .marks, .st) {
+  pointer-events: none;
+}
+.wd .ev :is(.ring, .tick) {
+  pointer-events: auto;
+}
+/* The row of a month: the name comes first. The time, or the days that are left, stand behind it if there is room. */
+.wd .ev.inrow {
+  padding: 3px 7px;
+  border-radius: 8px;
+  font-size: 12.5px;
+}
+/* One line for each thing, so the lines of all days align and more of them have room. */
+.wd .ev.inrow .tt {
+  display: block;
+  white-space: nowrap;
+}
+.wd .ev.inrow.k-habit {
+  border-radius: 11px;
+}
+.wd .ev.inrow:is(.k-event) {
+  padding-left: 12px;
+}
+.wd .ev.inrow.k-special {
+  padding: 3px 7px 3px 5px;
+}
+.wd .ev.inrow.k-special .age {
+  display: none;
+}
+.wd .ev.inrow.k-special .top {
+  flex: 1 1 100%;
+  height: 16px;
+  overflow: hidden;
+}
+.wd .ev.inrow .in {
+  flex-flow: row wrap;
+  align-items: flex-start;
+  gap: 0 6px;
+}
+.wd .ev.inrow .marks .soft {
+  display: none;
+}
+.wd .ev.inrow .in > * {
+  width: auto;
+}
+.wd .ev.inrow .top {
+  flex: 0 1 auto;
+  max-width: 100%;
+}
+.wd .ev.inrow .tm {
+  padding: 0;
+  margin: 0 0 -16px auto;
+}
+.wd .ev.inrow::before {
+  inset-block: 4px;
+}
+.wd .ev:is(.s-done, .s-wont, .s-skipped):not(.k-habit) {
+  --l: var(--off);
+  --k: var(--off-k);
+}
+.wd .ev:is(.s-done, .s-wont, .s-skipped) .tt {
+  color: var(--ink2);
+  font-weight: 400;
+}
+.wd .ev:is(.s-done, .s-wont):not(.k-habit) .tt {
+  text-decoration: line-through;
+  text-decoration-color: color-mix(in oklab, currentColor 45%, transparent);
+}
+.wd .ev:is(.s-done, .s-wont, .s-skipped):not(.k-habit),
+.wd .v-rows .ev:is(.s-done, .s-wont, .s-skipped) {
+  box-shadow: none;
+}
+.wd .v-rows .ev:is(.s-done, .s-wont, .s-skipped) {
+  background: none;
+}
+.wd .ev.s-skipped {
+  opacity: 0.8;
+}
+.wd .ev.ghost {
+  --l: 9%;
+  --k: 16%;
+  outline: 1.5px dashed var(--c);
+  outline-offset: -1.5px;
+  z-index: 5;
+}
+.wd .ev.ghost .tm {
+  padding-left: 0;
+}
+.wd .ev.old {
+  opacity: 0.45;
+}
+.wd .ev.old .tt {
+  text-decoration: line-through;
+}
+.wd .ev.drag {
+  box-shadow: var(--shadow-3);
+  z-index: 9;
+}
+.wd .ev.chosen {
+  outline: 2px solid var(--accent);
+  outline-offset: 0;
+}
+.wd .ev.mirror {
+  --c: var(--accent);
+}
+@media (hover: hover) {
+  .wd .ev:hover {
+    filter: brightness(light-dark(0.97, 1.12));
+  }
+}
+.wd .ev:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.wd .more-link {
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--ink2);
+  font-weight: 500;
+  font-size: 12px;
+  border-radius: 8px;
+}
+.wd .more-in {
+  padding: 1px 8px;
+}
+/* Too many beside each other: the rest stands behind a small pill at the end of their time. */
+.wd .ln .more-link {
+  flex: none !important;
+  margin: auto 3px 1px;
+  border-radius: 99px;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: var(--shadow-0);
+}

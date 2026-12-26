@@ -1,0 +1,61 @@
+.wd .waiting {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 12px 14px;
+  border-radius: 18px;
+  background: var(--accent-soft);
+  width: 100%;
+}
+.wd .waiting span {
+  flex: 1;
+}
+.wd .waiting b {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+}
+.wd .waiting > .ic {
+  color: var(--accent);
+}
+/* A task with subtasks opens in the panel. The name of a task that has its day stands quiet above its subtasks. */
+.wd .unfold {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  align-self: center;
+  height: 26px;
+  padding: 0 6px 0 9px;
+  margin: -4px -6px -4px 0;
+  border-radius: 99px;
+  font-size: 13px;
+  color: var(--ink2);
+  background: var(--fill);
+}
+.wd .unfold .ic {
+  transition: transform var(--fast);
+}
+.wd .unfold[aria-expanded='true'] .ic {
+  transform: rotate(180deg);
+}
+.wd .to-place li.deep .thing {
+  padding-left: calc(14px + var(--deep) * 24px);
+}
+.wd .to-place li.deep + li.deep::before {
+  left: 69px;
+}
+.wd .of-task button {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  width: 100%;
+  padding: 10px 14px 4px;
+  font-size: 13px;
+  color: var(--ink2);
+}
+.wd .of-task + li.deep::before {
+  display: none;
+}
+.wd .tip {
+  padding: 0 14px;
+}

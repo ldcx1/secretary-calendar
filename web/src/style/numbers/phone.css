@@ -1,0 +1,110 @@
+.wd.phone .page.numbers {
+  scroll-padding-bottom: 96px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  padding-top: 12px;
+}
+.wd.phone .page.numbers > :is(.today, .usual) {
+  grid-column: 1;
+}
+.wd.phone .page.numbers > .top {
+  display: none;
+}
+.wd.phone .numbers :is(.today, .usual, .closer) {
+  padding: 18px 16px;
+}
+.wd.phone .numbers .say {
+  font-size: 23px;
+}
+.wd.phone .numbers .finds {
+  display: flex;
+  gap: 12px;
+  margin-inline: -16px;
+  padding: 2px 16px 18px;
+  margin-bottom: -18px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding: 16px;
+  scrollbar-width: none;
+}
+.wd.phone .numbers .find {
+  flex: 0 0 calc(100% - 26px);
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+.wd.phone .numbers .find:only-child {
+  flex-basis: 100%;
+}
+.wd.phone .numbers .find .b.tint {
+  line-height: 38px;
+}
+.wd.phone .numbers .stands h3 small {
+  display: block;
+  margin: 0;
+}
+.wd.phone .numbers .closer > header {
+  gap: 12px;
+}
+.wd.phone .numbers .closer > header h3 {
+  flex: 1;
+}
+.wd.phone .numbers .closer > header .gap {
+  display: none;
+}
+.wd.phone .numbers .closer > header .choice:not(.words) {
+  order: 3;
+  width: 100%;
+}
+.wd.phone .numbers .closer > header .choice:not(.words) button {
+  flex: 1;
+  text-align: center;
+}
+.wd.phone .numbers .closer > header .choice.words {
+  order: 4;
+  flex: 1;
+  justify-content: space-between;
+}
+.wd.phone .numbers .closer .only {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  margin-inline: -16px;
+  padding-inline: 16px;
+  scrollbar-width: none;
+}
+.wd.phone .numbers .closer .only .chip {
+  flex: none;
+}
+.wd.phone .numbers .squares {
+  grid-auto-columns: 24px;
+  width: max-content;
+}
+.wd.phone .numbers .time {
+  grid-template-columns: minmax(0, 1fr);
+}
+.wd.phone .numbers .stack {
+  height: 210px;
+  margin-inline: -6px;
+}
+.wd.phone .numbers .tower {
+  width: 16px;
+}
+.wd.phone .numbers .tower .aim {
+  left: -3px;
+  right: -3px;
+}
+.wd.phone .dialog.story {
+  height: min(620px, 100%);
+}
+.wd.phone .story > header .b.only {
+  width: 38px;
+  height: 38px;
+}
+.wd.phone .bars-of button {
+  height: 26px;
+}
+.wd.phone .bars-of button::before {
+  inset: 11px 0;
+}
+.wd.phone .leaf {
+  padding-inline: 22px;
+}

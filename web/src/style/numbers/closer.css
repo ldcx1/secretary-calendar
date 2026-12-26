@@ -1,0 +1,307 @@
+.wd .numbers .closer {
+  display: grid;
+  gap: 14px;
+  margin-top: 8px;
+}
+.wd .numbers .closer > header {
+  display: flex;
+  align-items: center;
+  gap: 10px 18px;
+  flex-wrap: wrap;
+}
+.wd .numbers .closer .only {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.wd .numbers .closer .only .chip[aria-pressed='true'] {
+  background: light-dark(
+    color-mix(in oklab, var(--c, var(--accent)) 16%, #fff),
+    color-mix(in oklab, var(--c, var(--accent)) 30%, #1b1c21)
+  );
+  color: var(--ink);
+}
+.wd .numbers .readout {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0 10px;
+  min-height: 28px;
+  font-size: 14px;
+  color: var(--ink2);
+}
+.wd .numbers .readout b {
+  font-size: 20px;
+  letter-spacing: -0.022em;
+  color: var(--ink);
+}
+.wd .numbers .scale {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px 14px;
+  font-size: 13px;
+  color: var(--ink2);
+}
+.wd .numbers .scale > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.wd .numbers .scale i {
+  width: 13px;
+  height: 13px;
+  border-radius: 4px;
+}
+.wd .numbers .scale i:first-of-type {
+  margin-left: 4px;
+}
+.wd .numbers .scale i:last-of-type {
+  margin-right: 4px;
+}
+.wd .numbers :is(.hours button, .squares button, .scale i) {
+  background: var(--fill-1);
+}
+.wd .numbers .squares .before {
+  background: none;
+  box-shadow: inset 0 0 0 1px light-dark(rgb(0 0 0 / 0.06), rgb(255 255 255 / 0.08));
+}
+.wd .numbers :is(.hours, .squares, .scale) .v1 {
+  background: light-dark(color-mix(in oklab, var(--c) 20%, #fff), color-mix(in oklab, var(--c) 24%, #1b1c21));
+}
+.wd .numbers :is(.hours, .squares, .scale) .v2 {
+  background: light-dark(color-mix(in oklab, var(--c) 38%, #fff), color-mix(in oklab, var(--c) 41%, #1b1c21));
+}
+.wd .numbers :is(.hours, .squares, .scale) .v3 {
+  background: light-dark(color-mix(in oklab, var(--c) 58%, #fff), color-mix(in oklab, var(--c) 59%, #1b1c21));
+}
+.wd .numbers :is(.hours, .squares, .scale) .v4 {
+  background: light-dark(color-mix(in oklab, var(--c) 79%, #fff), color-mix(in oklab, var(--c) 79%, #1b1c21));
+}
+.wd .numbers :is(.hours, .squares, .scale) .v5 {
+  background: var(--c);
+}
+.wd .numbers .hours {
+  display: grid;
+  grid-template-columns: 42px repeat(var(--n), minmax(0, 1fr));
+  gap: 3px;
+}
+.wd .numbers .hours em {
+  font-style: normal;
+  font-size: 12.5px;
+  color: var(--ink2);
+  align-self: center;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.wd .numbers .hours > em:has(+ button) {
+  grid-column: 1;
+}
+.wd .numbers .hours button {
+  height: 27px;
+  border-radius: 7px;
+}
+.wd .numbers .hours button.on {
+  box-shadow:
+    0 0 0 2px var(--paper),
+    0 0 0 4px var(--ink);
+  z-index: 1;
+}
+.wd .numbers .hours.tall em:not(:has(+ button)) {
+  text-align: center;
+}
+.wd .numbers .hours.tall button {
+  height: 23px;
+}
+.wd .numbers .year-map {
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 2px;
+  margin: -2px;
+}
+.wd .numbers .squares {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 3px;
+}
+.wd .numbers .squares .col {
+  display: grid;
+  grid-template-rows: 18px;
+  gap: 3px;
+  min-width: 0;
+}
+.wd .numbers .squares em {
+  font-style: normal;
+  font-size: 12.5px;
+  line-height: 16px;
+  color: var(--ink2);
+  white-space: nowrap;
+  overflow: visible;
+  width: 0;
+}
+.wd .numbers .squares :is(button, .col > i) {
+  aspect-ratio: 1;
+  border-radius: 27%;
+}
+.wd .numbers .squares .is-today {
+  box-shadow:
+    0 0 0 1.5px var(--paper),
+    0 0 0 3px var(--ink);
+}
+.wd .numbers .squares button:hover {
+  box-shadow:
+    0 0 0 1.5px var(--paper),
+    0 0 0 3px var(--edge);
+}
+.wd .numbers .time {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 20px 48px;
+  align-items: start;
+}
+.wd .numbers .weeks {
+  display: grid;
+  gap: 10px;
+}
+.wd .numbers .stack {
+  display: flex;
+  height: 262px;
+}
+.wd .numbers .stack button {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) 20px;
+  justify-items: center;
+  gap: 6px;
+  padding: 8px 0 3px;
+  border-radius: 12px;
+  transition: background var(--fast);
+}
+.wd .numbers .stack button.on {
+  background: var(--fill-1);
+}
+.wd .numbers .stack button:hover {
+  background: var(--fill-1);
+}
+.wd .numbers .stack em {
+  font-style: normal;
+  font-size: 12.5px;
+  color: var(--ink2);
+  font-variant-numeric: tabular-nums;
+}
+.wd .numbers .stack .on em {
+  color: var(--ink);
+  font-weight: 600;
+}
+.wd .numbers .tower {
+  position: relative;
+  width: 24px;
+  height: 100%;
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 0;
+}
+.wd .numbers .tower > i:not(.aim) {
+  flex: none;
+  background: var(--c);
+  border-top: 2px solid var(--paper);
+  min-height: 4px;
+}
+.wd .numbers .stack .on .tower > i:not(.aim) {
+  border-top-color: color-mix(in srgb, var(--fill-1), var(--paper));
+}
+.wd .numbers .tower > i:last-child {
+  border-radius: 6px 6px 0 0;
+}
+.wd .numbers .tower .aim {
+  position: absolute;
+  left: -5px;
+  right: -5px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--ink);
+  z-index: 1;
+}
+.wd .numbers .keys-of .full {
+  background: linear-gradient(100deg, light-dark(#2f6fe0, #82acff) 50%, light-dark(#2e8b45, #6cc482) 50%);
+}
+.wd .numbers .keys-of .line {
+  width: 18px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--ink);
+  margin-left: 14px;
+}
+.wd .numbers .split {
+  display: grid;
+  gap: 10px;
+}
+.wd .numbers .split ul {
+  display: grid;
+  gap: 2px;
+}
+.wd .numbers .split li button {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 3px 12px;
+  padding: 6px 12px;
+  margin-inline: -12px;
+  width: calc(100% + 24px);
+  border-radius: 12px;
+  font-size: 14px;
+}
+.wd .numbers .split li button:hover {
+  background: var(--fill-1);
+}
+.wd .numbers .split li span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wd .numbers .split em {
+  font-style: normal;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.wd .numbers .split small {
+  color: var(--ink2);
+}
+.wd .numbers .pair {
+  grid-column: 1 / -1;
+  position: relative;
+  height: 9px;
+}
+.wd .numbers .pair > * {
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 9px;
+  border-radius: 99px;
+  min-width: 3px;
+}
+.wd .numbers .pair > i {
+  background: light-dark(color-mix(in oklab, var(--c) 26%, #fff), color-mix(in oklab, var(--c) 32%, #1b1c21));
+}
+.wd .numbers .pair > b {
+  top: 2px;
+  height: 5px;
+  background: var(--c);
+}
+.wd .numbers .as-table {
+  max-height: 420px;
+  overflow: auto;
+}
+.wd .numbers .as-table table {
+  margin: 0;
+  white-space: nowrap;
+}
+.wd .numbers .as-table thead th {
+  position: sticky;
+  top: 0;
+  background: var(--paper);
+}
+.wd .numbers .explain {
+  padding: 2px 6px 12px;
+}

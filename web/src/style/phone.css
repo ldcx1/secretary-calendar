@@ -1,0 +1,197 @@
+/* The phone. The size of the page decides, not the device: the page has the class "phone". */
+.wd.phone {
+  --g: 12px;
+  font-size: 15px;
+}
+.wd.phone h1 {
+  font-size: 26px;
+}
+.wd.phone .bar {
+  padding: 0 14px;
+  min-height: 50px;
+}
+.wd.phone .bar h1 {
+  flex: 1 1 auto;
+}
+.wd.phone .bar.second {
+  min-height: 50px;
+  padding-bottom: 8px;
+  gap: 7px;
+}
+.wd.phone .bar.second select {
+  width: auto;
+  height: 38px;
+  border-radius: 99px;
+  font-weight: 600;
+  font-size: 15px;
+}
+.wd.phone .step-days {
+  margin: 0;
+}
+.wd.phone .step-days .b {
+  height: 38px;
+}
+.wd.phone .step-days .b.only {
+  width: 36px;
+}
+.wd.phone .step-days .b.line {
+  padding: 0 2px;
+}
+.wd.phone .b {
+  height: 38px;
+}
+.wd.phone .b.only {
+  width: 38px;
+}
+/* A finger needs 44 pixels. What looks smaller has an area around it that nobody sees. */
+:where(.wd.phone)
+  :where(.b, .chip, .choice button, .link, .colors > button, .none-of button, .nav, .pieces button, summary) {
+  position: relative;
+}
+.wd.phone :is(.b, .chip, .choice button, .link, .colors > button, .none-of button, .nav, .pieces button)::after,
+.wd.phone summary::before {
+  content: '';
+  position: absolute;
+  inset: min(0px, 50% - 22px);
+}
+.wd.phone .quick {
+  padding-block: 4px;
+  margin-block: -4px;
+}
+.wd.phone .ring::after {
+  inset: -13px;
+}
+.wd.phone .choice button {
+  height: 34px;
+}
+.wd.phone .dialog .choice {
+  max-width: 100%;
+}
+.wd.phone .dialog .choice button {
+  padding: 0 9px;
+}
+.wd.phone :is(input:not(:where([type='checkbox'], [type='radio'], [type='file'])), select, textarea) {
+  font-size: 16px;
+}
+.wd.phone :is(input:not(:where([type='checkbox'], [type='radio'], [type='file'])), select) {
+  height: 42px;
+}
+.wd.phone .chip {
+  height: 36px;
+  padding: 0 14px;
+  font-size: 14px;
+}
+.wd.phone .when {
+  gap: 10px 6px;
+}
+.wd.phone .when:not(.special) {
+  grid-template-columns: minmax(106px, 1.06fr) minmax(0, 0.7fr) minmax(0, 1fr);
+}
+/* "Wed 30 Dec" and "1 h 30 min" have room beside each other on 360 pixels. */
+.wd.phone .when :is(input, .day-field > b) {
+  padding-inline: 7px 2px;
+  letter-spacing: -0.02em;
+}
+.wd.phone .body.calendar {
+  padding: 0;
+  flex-direction: column;
+  gap: 0;
+}
+.wd.phone .stage {
+  min-height: 0;
+  border-radius: 26px 26px 0 0;
+}
+.wd.phone .fcbox {
+  padding: 4px 3px 0;
+}
+.wd.phone .tabs.low {
+  position: absolute;
+  z-index: 14;
+  left: 50%;
+  bottom: 12px;
+  translate: -50% 0;
+  display: flex;
+  gap: 2px;
+  padding: 5px;
+  width: min(372px, calc(100% - 28px));
+  border-radius: 99px;
+  background: var(--glass);
+  -webkit-backdrop-filter: var(--blur);
+  backdrop-filter: var(--blur);
+  box-shadow:
+    inset 0 0 0 var(--hair) var(--shine),
+    0 0 0 var(--hair) var(--line),
+    var(--shadow-3);
+}
+.wd.phone:has(.side.low) .tabs.low {
+  visibility: hidden;
+}
+.wd.phone .tabs.low button {
+  flex: 1;
+  display: grid;
+  justify-items: center;
+  gap: 1px;
+  padding: 6px 0 5px;
+  border-radius: 99px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ink2);
+  transition: background var(--fast);
+}
+.wd.phone .tabs.low button[aria-current] {
+  background: var(--fill);
+  color: var(--accent);
+  font-weight: 600;
+}
+.wd.phone .side.low {
+  position: absolute;
+  z-index: 15;
+  inset: auto var(--g) var(--g);
+  width: auto;
+  max-height: 60%;
+  border-radius: 28px;
+  padding: 6px 14px 12px;
+  background: var(--window);
+  box-shadow:
+    inset 0 0 0 var(--hair) var(--shine),
+    var(--shadow-3);
+  animation: wd-up var(--spring);
+}
+.wd.phone .side.low .proposal {
+  background: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: none;
+  padding: 8px 0 0;
+}
+.wd.phone .side.low .proposal footer {
+  bottom: -12px;
+  margin-bottom: -12px;
+  padding-bottom: 22px;
+}
+.wd.phone .side.low .proposal footer::before {
+  border-radius: 0;
+}
+
+.wd.phone .side.low:has(> .talk) {
+  width: auto;
+  height: min(62%, 460px);
+  padding: 0;
+  bottom: calc(var(--g) + var(--keys, 0px));
+  max-height: calc(100% - 2 * var(--g) - var(--keys, 0px));
+}
+.wd.phone .talk {
+  background: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: none;
+  border-radius: inherit;
+}
+.wd.phone .talk .go {
+  width: 36px;
+  height: 36px;
+  bottom: 4px;
+}
+.wd.phone .talk > form textarea {
+  min-height: 44px;
+}

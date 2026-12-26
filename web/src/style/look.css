@@ -1,0 +1,120 @@
+/* All colours, sizes and corners of the calendar. The other files have the forms, and take each value from here.
+   light-dark(A, B): A in the light mode, B in the dark mode. */
+.wd {
+  /* The font of the system on the devices of Apple, else Inter */
+  --font: -apple-system, BlinkMacSystemFont, 'Inter Variable', 'Inter', system-ui, 'Segoe UI', Roboto, sans-serif;
+  --tight: -0.022em;
+  --near: -0.011em;
+
+  /* Surfaces, from back to front: the page, the calendar, a menu */
+  --page: light-dark(#f5f5f7, #101115);
+  --paper: light-dark(#ffffff, #1b1c21);
+  --block: var(--paper);
+  --float: light-dark(#ffffff, #26272e);
+  --fill-1: light-dark(rgb(118 118 128 / 0.075), rgb(118 118 128 / 0.17)); /* a soft card with rows */
+  --fill: light-dark(rgb(118 118 128 / 0.1), rgb(118 118 128 / 0.24));
+  --fill-2: light-dark(rgb(118 118 128 / 0.18), rgb(118 118 128 / 0.38));
+  --field: light-dark(#ffffff, rgb(118 118 128 / 0.32)); /* a field that stands on a fill */
+  --thumb: light-dark(#ffffff, #5b5c66); /* the chosen part of a switch with some names */
+
+  /* A window lets nothing through: words behind it look like dirt. Only the thin bars that float are glass. */
+  --window: light-dark(#ffffff, #222329);
+  --glass: light-dark(rgb(255 255 255 / 0.94), rgb(38 39 46 / 0.94));
+  --blur: saturate(180%) blur(22px);
+  --shine: light-dark(rgb(255 255 255 / 0.8), rgb(255 255 255 / 0.12));
+  --light:
+    radial-gradient(90% 420px at 6% -90px, light-dark(rgb(109 40 217 / 0.15), rgb(124 58 237 / 0.3)), transparent 72%),
+    radial-gradient(84% 400px at 96% -70px, light-dark(rgb(10 111 224 / 0.14), rgb(47 127 230 / 0.24)), transparent 72%);
+
+  --ink: light-dark(#1d1d1f, #f5f5f7);
+  --ink2: light-dark(#515157, #b9b9c1);
+  --ink3: light-dark(#66666c, #a0a0a9);
+  --line: light-dark(rgb(0 0 0 / 0.1), rgb(255 255 255 / 0.12));
+  --hair: 0.5px;
+  --edge: light-dark(#85858d, #7d7d87);
+  --accent: light-dark(#6d28d9, #a78bfa);
+  --solid: light-dark(#6d28d9, #7c3aed);
+  --on-solid: #ffffff;
+  --accent-soft: light-dark(rgb(109 40 217 / 0.1), rgb(167 139 250 / 0.18));
+  --on-soft: light-dark(#5b21b6, #c9bcff);
+  --bad: light-dark(#b3212a, #ff9a9d);
+  --good: light-dark(#14734d, #66deb1);
+  --now: light-dark(#e0362c, #ff6b61);
+  --warm: light-dark(#ffe3b8, #5b431c); /* a special day that is today */
+
+  /* Corners: a thing inside another thing has the smaller one */
+  --r-card: 22px;
+  --r-pop: 22px;
+  --r-box: 14px;
+  --r-field: 10px;
+  --r-block: 9px;
+  --r-day: 16px;
+  --shadow-0: 0 0 0 1.5px var(--paper), 0 1px 3px 1px rgb(0 0 0 / 0.07);
+  --shadow-1: 0 1px 2px rgb(0 0 0 / 0.05), 0 4px 14px rgb(0 0 0 / 0.05);
+  --shadow-3: 0 1px 3px rgb(0 0 0 / 0.1), 0 18px 50px rgb(0 0 0 / 0.2);
+  --fast: 150ms ease;
+  --spring: 260ms cubic-bezier(0.2, 1.1, 0.3, 1);
+
+  /* The fine edge of a block (--shadow-0) keeps it clear on a day with the same colour.
+     These say how much of its colour a thing takes, first for the light mode, then (-k) for the dark mode: a place at
+     the top of the day and below (at), an event, a task, a habit, a thing that is done (off), a special day. */
+  --at-top: 20%;
+  --at-mid: 13%;
+  --at-low: 8%;
+  --at-top-k: 30%;
+  --at-mid-k: 20%;
+  --at-low-k: 13%;
+  --ev: 25%;
+  --ev-k: 36%;
+  --ta: 21%;
+  --ta-k: 28%;
+  --ha: 21%;
+  --ha-k: 28%;
+  --ha-done: 31%;
+  --ha-done-k: 36%;
+  --off: 6%;
+  --off-k: 13%;
+  --sp: 25%;
+  --sp-k: 35%;
+}
+
+/* The setting "Look: as the theme of Hermes": the same forms with the colours and the font of Hermes */
+.wd[data-look='theme'] {
+  --font: inherit;
+  --light: none;
+  --page: var(--ui-chat-surface-background, light-dark(#fff, #101115));
+  --paper: var(--page);
+  --float: var(--ui-bg-elevated, var(--page));
+  --thumb: var(--float);
+  --glass: color-mix(in srgb, var(--float) 94%, transparent);
+  --window: var(--float);
+  --accent: var(--ui-accent, light-dark(#6d28d9, #a78bfa));
+  --accent-soft: color-mix(in srgb, var(--accent) 13%, transparent);
+  --on-soft: var(--ink);
+  --solid: var(--ink);
+  --on-solid: var(--page);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .wd {
+    --glass: var(--float);
+    --blur: none;
+  }
+}
+@media (prefers-contrast: more) {
+  .wd {
+    --glass: var(--float);
+    --blur: none;
+    --light: none;
+    --ink2: var(--ink);
+    --ink3: var(--ink);
+    --line: var(--edge);
+    --hair: 1px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wd {
+    --fast: 0s;
+    --spring: 0s;
+  }
+}

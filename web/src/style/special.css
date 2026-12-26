@@ -1,0 +1,256 @@
+.wd .coming {
+  display: grid;
+  gap: 8px;
+}
+.wd .coming h3 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 38px;
+  padding-left: 14px;
+  margin-bottom: -8px;
+}
+.wd .coming li + li {
+  position: relative;
+}
+.wd .coming li + li::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 45px;
+  border-top: var(--hair) solid var(--line);
+}
+.wd .agenda .coming :is(ul, .big) {
+  box-shadow: none;
+  background-color: var(--fill);
+}
+.wd .coming ul {
+  background: var(--paper);
+  border-radius: 18px;
+  box-shadow: var(--shadow-1);
+  overflow: hidden;
+}
+.wd .coming .thing {
+  cursor: pointer;
+}
+.wd .coming .em {
+  width: 22px;
+  font-size: 17px;
+  line-height: 20px;
+}
+.wd .coming .left {
+  flex: none;
+  font-size: 13px;
+  line-height: 19px;
+  color: var(--ink2);
+  font-variant-numeric: tabular-nums;
+}
+.wd :is(.coming .big, .day-cards li) {
+  --tint: light-dark(
+    color-mix(in oklab, var(--c) var(--sp), var(--paper)),
+    color-mix(in oklab, var(--c) var(--sp-k), var(--paper))
+  );
+  background: var(--paper);
+  box-shadow: var(--shadow-1);
+  border-radius: 18px;
+}
+.wd .coming .big {
+  display: grid;
+  gap: 2px;
+  padding: 13px 16px 14px;
+  width: 100%;
+}
+.wd .count {
+  font-size: 14px;
+  color: var(--ink2);
+}
+.wd .count b {
+  font-size: 40px;
+  line-height: 44px;
+  font-weight: 650;
+  letter-spacing: -0.035em;
+  color: var(--name);
+  font-variant-numeric: tabular-nums;
+  margin-right: 2px;
+}
+.wd .count b.word {
+  font-size: 26px;
+  text-transform: capitalize;
+}
+.wd .coming .big .tt {
+  display: block;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.wd .coming .big .em {
+  font-size: 15px;
+  width: auto;
+  margin-right: 6px;
+}
+.wd .near-day {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  flex: none;
+  margin: 8px 10px 2px;
+  padding: 0 14px;
+  border-radius: 14px;
+  background: light-dark(
+    color-mix(in oklab, var(--c) var(--sp), var(--paper)),
+    color-mix(in oklab, var(--c) var(--sp-k), var(--paper))
+  );
+}
+.wd .near-day .tt {
+  font-weight: 550;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wd .near-day small {
+  color: var(--ink2);
+  white-space: nowrap;
+}
+.wd .near-day .left {
+  margin-left: auto;
+  white-space: nowrap;
+  font-size: 13.5px;
+  color: var(--ink2);
+}
+.wd .day-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 14px;
+  padding: 2px;
+}
+.wd .day-cards li {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px 16px 12px;
+}
+.wd .day-cards .open {
+  display: grid;
+  grid-template-columns: 1fr auto;
+}
+.wd .day-cards .open > :is(.tt, small) {
+  grid-column: 1 / -1;
+}
+.wd .day-cards .em {
+  font-size: 22px;
+}
+.wd .day-cards .count .ic {
+  display: inline-block;
+  color: var(--ink3);
+  margin-left: 6px;
+}
+.wd .day-cards .tt {
+  font-size: 16px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.wd .day-cards textarea {
+  background-color: transparent;
+  padding: 8px 0 2px;
+  border-radius: 0;
+  border-top: var(--hair) solid var(--line);
+  font-size: 13.5px;
+  margin-top: auto;
+}
+.wd textarea:is(.details, .day-cards *) {
+  field-sizing: content;
+  resize: none;
+}
+.wd .details {
+  max-height: 260px;
+}
+.wd .icons {
+  position: relative;
+  flex: none;
+}
+.wd .icons > button {
+  width: 34px;
+  height: 34px;
+  border-radius: 11px;
+  background: var(--fill);
+  display: grid;
+  place-items: center;
+}
+.wd .icons .em {
+  font-size: 19px;
+  line-height: 24px;
+}
+.wd .icons > span {
+  width: 236px;
+  padding: 8px;
+  border-radius: 18px;
+}
+.wd .icons > span:popover-open {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 2px;
+}
+.wd .icons span button {
+  height: 34px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+}
+.wd .icons span button:is(:hover, [aria-pressed='true']) {
+  background: var(--fill-2);
+}
+.wd .icons span input {
+  grid-column: 1 / -1;
+  margin-top: 4px;
+}
+.wd .when.special {
+  grid-template-columns: minmax(0, 0.72fr) minmax(0, 1.35fr) minmax(0, 1fr);
+}
+.wd .when.special:has(.day-field) {
+  grid-template-columns: 1fr 1fr;
+}
+.wd .types {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+.wd .types button.chip {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  height: 58px;
+  align-content: center;
+  padding: 0;
+  border-radius: 12px;
+  font-size: 12.5px;
+  background: none;
+}
+.wd .types button.chip:hover {
+  background: var(--fill);
+}
+.wd .types button.chip[aria-checked='true'] {
+  background: var(--field);
+  color: var(--ink);
+  font-weight: 600;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.1);
+}
+.wd .types .em {
+  font-size: 19px;
+  line-height: 24px;
+}
+.wd .when.special .switch {
+  grid-column: 1 / -1;
+  padding: 2px 0;
+}
+.wd .when.special .field:last-of-type:nth-child(3) {
+  grid-column: 2 / -1;
+}
+.wd .when.special select {
+  background-color: var(--field);
+  height: 42px;
+  font-weight: 600;
+  font-size: 15px;
+}
+.wd .when.special .wide {
+  grid-column: 1 / -1;
+}

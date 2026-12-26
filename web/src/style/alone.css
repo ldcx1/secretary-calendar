@@ -1,0 +1,30 @@
+/* The colours that Hermes gives when the page is inside it. */
+:root {
+  color-scheme: light dark;
+  --ui-chat-surface-background: light-dark(#ffffff, #101115);
+  --ui-bg-elevated: light-dark(#fdfdfd, #1a1b1f);
+  --ui-text-primary: light-dark(#1d1d1f, #f5f5f7);
+  --ui-accent: light-dark(#2557c7, #8fb1ff);
+}
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  background: var(--ui-chat-surface-background);
+}
+body {
+  font-family: 'Inter Variable', system-ui, sans-serif;
+  font-size: 14px;
+  color: var(--ui-text-primary);
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  box-sizing: border-box;
+  -webkit-text-size-adjust: 100%;
+}
+.login {
+  display: grid;
+  gap: 14px;
+  width: min(320px, 90vw);
+  height: auto;
+  margin: 18vh auto 0;
+}

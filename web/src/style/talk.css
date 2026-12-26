@@ -1,0 +1,246 @@
+/* "Discuss": the talk with the secretary, in the place of the panel at the side. On a phone it is a sheet, and the
+   calendar stays visible above it. */
+.wd .side:has(> .talk) {
+  width: 344px;
+  overflow: visible;
+  display: flex;
+}
+.wd .talk {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--window);
+  border-radius: var(--r-card);
+  box-shadow:
+    inset 0 0 0 var(--hair) var(--shine),
+    var(--shadow-1);
+  overflow: clip;
+}
+.wd .talk > header {
+  flex: none;
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 16px 12px 10px 18px;
+}
+.wd .talk > header > div {
+  flex: 1;
+  min-width: 0;
+}
+.wd .talk > header p {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wd .talk .lines {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--fill-2) transparent;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 10px 16px 12px;
+  -webkit-mask: linear-gradient(transparent, #000 10px, #000 calc(100% - 10px), transparent);
+  mask: linear-gradient(transparent, #000 10px, #000 calc(100% - 10px), transparent);
+}
+.wd .talk .lines > :first-child {
+  margin-top: auto;
+}
+.wd .talk .lines > * {
+  flex: none;
+}
+.wd .talk :is(.mine, .theirs) {
+  font-size: 14.5px;
+  line-height: 21px;
+  overflow-wrap: anywhere;
+}
+.wd .talk .mine {
+  align-self: flex-end;
+  max-width: 86%;
+  padding: 8px 14px;
+  border-radius: 18px 18px 6px 18px;
+  background: var(--accent-soft);
+  color: var(--on-soft);
+  white-space: pre-wrap;
+}
+.wd .talk .theirs {
+  display: grid;
+  gap: 8px;
+  padding: 2px 2px;
+}
+.wd .talk .theirs ul {
+  display: grid;
+  gap: 3px;
+  padding-left: 14px;
+}
+.wd .talk .theirs li {
+  position: relative;
+}
+.wd .talk .theirs li::before {
+  content: '';
+  position: absolute;
+  left: -11px;
+  top: 9px;
+  width: 4px;
+  height: 4px;
+  border-radius: 9px;
+  background: var(--ink3);
+}
+.wd .talk .theirs b {
+  font-weight: 600;
+}
+.wd .talk .empty {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+}
+.wd .talk .empty p {
+  margin-bottom: 6px;
+}
+.wd .talk .empty .chip {
+  height: auto;
+  min-height: 34px;
+  padding: 6px 14px;
+  text-align: left;
+  white-space: normal;
+}
+.wd .talk .note {
+  align-self: center;
+  font-size: 13px;
+  color: var(--ink2);
+  text-align: center;
+}
+.wd .talk .works {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 22px;
+  font-size: 13px;
+  color: var(--ink2);
+}
+.wd .talk .works span {
+  margin-left: 6px;
+}
+.wd .talk .works i {
+  width: 6px;
+  height: 6px;
+  border-radius: 9px;
+  background: var(--ink3);
+  animation: wd-wait 1.2s infinite ease-in-out;
+}
+.wd .talk .works i:nth-child(2) {
+  animation-delay: 0.15s;
+}
+.wd .talk .works i:nth-child(3) {
+  animation-delay: 0.3s;
+}
+@keyframes wd-wait {
+  0%,
+  70%,
+  100% {
+    opacity: 0.3;
+  }
+  35% {
+    opacity: 1;
+  }
+}
+.wd .talk .offer {
+  display: grid;
+  gap: 8px;
+  padding: 12px 14px;
+  border-radius: 18px;
+  background: var(--paper);
+  box-shadow: var(--shadow-1);
+}
+.wd .talk .offer > b {
+  font-weight: 600;
+  font-size: 14.5px;
+}
+.wd .talk .offer ul {
+  display: grid;
+  gap: 7px;
+}
+.wd .talk .offer li {
+  position: relative;
+  padding-left: 12px;
+  font-size: 14px;
+}
+.wd .talk .offer li::before {
+  content: '';
+  position: absolute;
+  inset: 3px auto 3px 0;
+  width: 3px;
+  border-radius: 2px;
+  background: var(--c);
+}
+.wd .talk .offer li > * {
+  display: block;
+  overflow-wrap: anywhere;
+}
+.wd .talk .offer footer {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 2px;
+}
+.wd .talk .trouble {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+  padding: 10px 14px;
+  border-radius: 16px;
+  background: var(--fill);
+  font-size: 13.5px;
+  overflow-wrap: anywhere;
+}
+.wd .talk > form {
+  flex: none;
+  position: relative;
+  margin: 4px 12px 12px;
+}
+.wd .talk > form textarea {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  max-height: 132px;
+  padding: 11px 50px 11px 16px;
+  border-radius: 22px;
+  resize: none;
+  field-sizing: content;
+  scrollbar-width: none;
+  line-height: 21px;
+}
+.wd .talk .go {
+  position: absolute;
+  right: 5px;
+  bottom: 5px;
+  width: 34px;
+  height: 34px;
+  border-radius: 99px;
+  display: grid;
+  place-items: center;
+  background: var(--solid);
+  color: var(--on-solid);
+}
+.wd .talk .go:disabled {
+  background: var(--fill-2);
+  color: var(--ink3);
+}
+.wd .talk > footer.end {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  padding: 8px 14px 14px;
+}
+.wd .talk > footer.end p {
+  flex: 1 0 100%;
+  padding-left: 4px;
+}

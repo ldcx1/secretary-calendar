@@ -1,0 +1,124 @@
+/* Ten colours. --c is the strong one: places, blocks and dots are made from it. --d is the second place of a day. */
+.wd {
+  --red: light-dark(#d23b3b, #f07d7d);
+  --orange: light-dark(#cf5d08, #f29b57);
+  --amber: light-dark(#ab7a00, #e3b947);
+  --green: light-dark(#2e8b45, #6cc482);
+  --teal: light-dark(#0e8a80, #53c4b8);
+  --cyan: light-dark(#0b86a8, #5bbfdd);
+  --blue: light-dark(#2f6fe0, #82acff);
+  --violet: light-dark(#7b50e0, #b195ff);
+  --pink: light-dark(#cc3d86, #f188bb);
+  --gray: light-dark(#6f7280, #a3a6b3);
+}
+.wd .c-red {
+  --c: var(--red);
+}
+.wd .c-orange {
+  --c: var(--orange);
+}
+.wd .c-amber {
+  --c: var(--amber);
+}
+.wd .c-green {
+  --c: var(--green);
+}
+.wd .c-teal {
+  --c: var(--teal);
+}
+.wd .c-cyan {
+  --c: var(--cyan);
+}
+.wd .c-blue {
+  --c: var(--blue);
+}
+.wd .c-violet {
+  --c: var(--violet);
+}
+.wd .c-pink {
+  --c: var(--pink);
+}
+.wd .c-gray {
+  --c: var(--gray);
+}
+.wd .c-none {
+  --c: transparent;
+}
+.wd .d-red {
+  --d: var(--red);
+}
+.wd .d-orange {
+  --d: var(--orange);
+}
+.wd .d-amber {
+  --d: var(--amber);
+}
+.wd .d-green {
+  --d: var(--green);
+}
+.wd .d-teal {
+  --d: var(--teal);
+}
+.wd .d-cyan {
+  --d: var(--cyan);
+}
+.wd .d-blue {
+  --d: var(--blue);
+}
+.wd .d-violet {
+  --d: var(--violet);
+}
+.wd .d-pink {
+  --d: var(--pink);
+}
+.wd .d-gray {
+  --d: var(--gray);
+}
+.wd .d-none {
+  --d: transparent;
+}
+
+/* A name in a colour: dark enough to read on the light of the same colour */
+.wd [class*='c-'] {
+  --name: light-dark(color-mix(in oklab, var(--c) 46%, var(--ink)), color-mix(in oklab, var(--c) 32%, var(--ink)));
+}
+.wd .pl {
+  --ink2: color-mix(in srgb, var(--ink) 84%, transparent);
+  --ink3: var(--ink2);
+}
+
+/* A place is light that comes from the top of the day and fades. All text on it stays easy to read. */
+.wd .pl {
+  --p1: light-dark(
+    color-mix(in srgb, var(--c) var(--at-top), transparent),
+    color-mix(in srgb, var(--c) var(--at-top-k), transparent)
+  );
+  --p2: light-dark(
+    color-mix(in srgb, var(--c) var(--at-mid), transparent),
+    color-mix(in srgb, var(--c) var(--at-mid-k), transparent)
+  );
+  --p3: light-dark(
+    color-mix(in srgb, var(--c) var(--at-low), transparent),
+    color-mix(in srgb, var(--c) var(--at-low-k), transparent)
+  );
+  background: linear-gradient(var(--p1), var(--p3) 85%);
+}
+.wd .pl:is(.two, .next) {
+  --q1: light-dark(
+    color-mix(in srgb, var(--d) var(--at-top), transparent),
+    color-mix(in srgb, var(--d) var(--at-top-k), transparent)
+  );
+  --q2: light-dark(
+    color-mix(in srgb, var(--d) var(--at-mid), transparent),
+    color-mix(in srgb, var(--d) var(--at-mid-k), transparent)
+  );
+  --q3: light-dark(
+    color-mix(in srgb, var(--d) var(--at-low), transparent),
+    color-mix(in srgb, var(--d) var(--at-low-k), transparent)
+  );
+}
+.wd .pl.two {
+  background:
+    linear-gradient(transparent, color-mix(in srgb, var(--paper) 62%, transparent) 92%),
+    linear-gradient(100deg, var(--p1) 34%, var(--q1) 66%);
+}

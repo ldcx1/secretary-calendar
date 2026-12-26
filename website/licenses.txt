@@ -1,0 +1,23 @@
+Software of others on this website. The demo has Python for the browser inside it.
+
+==============================================================================
+Pyodide {{version}}, MPL-2.0. In demo/pyodide.js, demo/pyodide.asm.js, demo/python.bin and demo/library.bin.
+
+The source code of this version: https://github.com/pyodide/pyodide/releases/tag/{{version}}
+The license: https://www.mozilla.org/MPL/2.0/
+
+It has inside it: Python {{python}} (PSF-2.0, the text is below), SQLite and xz (public domain), zlib, bzip2, Zstandard (BSD-3-Clause),
+Expat, libffi, musl and the libraries of Emscripten (MIT). Their notices are in the source code above, and in
+https://docs.python.org/3/license.html#licenses-and-acknowledgements-for-incorporated-software
+
+Files of the library that the demo does not use are left out, and the rest is compiled.
+
+==============================================================================
+The time zones of the IANA, public domain. In demo/calendar.bin.
+
+==============================================================================
+Python {{python}}, PSF-2.0. In demo/python.bin and demo/library.bin.
+
+{{pythonLicense}}
+==============================================================================
+What the calendar itself uses:

@@ -1,0 +1,175 @@
+/* The page itself, its headings and its small words. All colours, sizes and corners come from look.css. */
+.wd {
+  --g: 16px; /* the gap between a window and the edge of the page (ui/box.js: gapOf) */
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  overflow: clip;
+  background: var(--light), var(--page);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 14px;
+  line-height: 1.42;
+  letter-spacing: var(--near);
+  -webkit-font-smoothing: antialiased;
+  /* Without it Linux rounds each letter to a full pixel, and the words stick together. */
+  text-rendering: geometricPrecision;
+}
+.wd *,
+.wd *::before,
+.wd *::after {
+  box-sizing: border-box;
+}
+/* On a touch screen Hermes makes each button 44 pixels high, and the ring in a block is then an oval. Here a ring keeps
+   its shape, and only the area for the finger is larger (phone.css: .ring::after). */
+.wd button {
+  min-height: 0 !important;
+}
+.wd :where(h1, h2, h3, p, ul, ol, dl, dd, figure) {
+  margin: 0;
+  padding: 0;
+}
+.wd :where(ul, ol) {
+  list-style: none;
+}
+.wd h1 {
+  word-spacing: 0.05em;
+  font-size: 30px;
+  line-height: 1.15;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.wd h1 span {
+  font-weight: 400;
+  color: var(--ink3);
+}
+.wd h2,
+.wd .card > .head h3:not(.title) {
+  font-size: 20px;
+  line-height: 1.2;
+  font-weight: 700;
+  letter-spacing: var(--tight);
+}
+.wd h3 {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.014em;
+}
+.wd small {
+  font-size: 12.5px;
+  color: var(--ink3);
+  font-weight: 400;
+}
+.wd .quiet {
+  color: var(--ink3);
+  font-size: 13px;
+}
+.wd .page .quiet {
+  color: var(--ink2);
+}
+/* More words behind a line: the same small arrow as in a menu, not the triangle of the browser */
+.wd summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+  border-radius: 6px;
+  color: var(--ink2);
+  font-size: 13.5px;
+  cursor: pointer;
+}
+.wd summary::-webkit-details-marker {
+  display: none;
+}
+.wd summary::after {
+  content: '';
+  width: 6px;
+  height: 6px;
+  margin-top: -3px;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  rotate: 45deg;
+  transition: rotate var(--fast);
+}
+.wd details[open] > summary::after {
+  margin-top: 3px;
+  rotate: 225deg;
+}
+/* Words that explain something: short paragraphs, lists, and small headings between them */
+.wd .explain {
+  max-width: 640px;
+  color: var(--ink2);
+  font-size: 13.5px;
+}
+.wd .explain h3 {
+  margin-top: 22px;
+  color: var(--ink);
+  font-size: 13.5px;
+}
+.wd .explain :is(p, ul, ol):not(:first-child) {
+  margin-top: 8px;
+}
+.wd .explain :is(ul, ol) {
+  display: grid;
+  gap: 5px;
+  padding-left: 20px;
+}
+.wd .explain ul {
+  list-style: disc;
+}
+.wd .explain ol {
+  list-style: decimal;
+}
+.wd .gap {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.wd .read {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.wd :where(button) {
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  cursor: pointer;
+  text-align: start;
+}
+.wd :where(button:disabled) {
+  cursor: default;
+  opacity: 0.42;
+}
+.wd :is(button, input, select, textarea, a, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.wd [role='dialog']:focus {
+  outline: 0;
+}
+.wd .ic {
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Digits of the same width stand below each other. */
+.wd :is(.tm, .at, .nt, .sh, .digits, .when, td, .chip) {
+  font-variant-numeric: tabular-nums;
+}

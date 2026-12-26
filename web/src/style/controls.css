@@ -1,0 +1,343 @@
+.wd .b {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 15px;
+  border-radius: 99px;
+  font-weight: 500;
+  font-size: 14px;
+  white-space: nowrap;
+  flex: none;
+  transition:
+    background var(--fast),
+    scale var(--fast);
+}
+.wd .b:active:not(:disabled) {
+  scale: 0.96;
+}
+.wd .b.only {
+  width: 34px;
+  padding: 0;
+  color: var(--ink2);
+}
+.wd .b[aria-pressed='true'] {
+  background: var(--fill);
+  color: var(--ink);
+}
+.wd .b.line {
+  background: var(--fill);
+}
+.wd .b.main {
+  background: var(--solid);
+  color: var(--on-solid);
+  font-weight: 600;
+}
+.wd .b.bad {
+  color: var(--bad);
+  background: color-mix(in oklab, var(--bad) 10%, transparent);
+}
+.wd .b.soft {
+  background: var(--accent-soft);
+  color: var(--on-soft);
+  font-weight: 600;
+}
+@media (hover: hover) {
+  .wd .b:hover:not(:disabled) {
+    background: var(--fill);
+    color: var(--ink);
+  }
+  .wd .b.line:hover:not(:disabled) {
+    background: var(--fill-2);
+  }
+  .wd .b.main:hover:not(:disabled) {
+    background: color-mix(in oklab, var(--solid) 88%, var(--ink));
+    color: var(--on-solid);
+  }
+  .wd .b.soft:hover:not(:disabled) {
+    background: color-mix(in oklab, var(--accent) 20%, transparent);
+    color: var(--on-soft);
+  }
+}
+.wd .link {
+  color: var(--accent);
+  font-size: 14px;
+  font-weight: 500;
+  padding: 3px 0;
+}
+.wd .link:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.wd :is(.choice, .tabs:not(.low)) {
+  justify-self: start;
+  display: inline-flex;
+  padding: 3px;
+  gap: 0;
+  border-radius: 99px;
+  background: var(--fill);
+}
+.wd :is(.choice, .tabs:not(.low)) button {
+  padding: 0 14px;
+  height: 28px;
+  border-radius: 99px;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--ink2);
+  white-space: nowrap;
+  transition:
+    background var(--fast),
+    color var(--fast);
+}
+.wd .choice.small button {
+  height: 26px;
+  padding: 0 11px;
+  font-size: 13px;
+}
+.wd :is(.choice button[aria-checked='true'], .tabs:not(.low) button[aria-current]) {
+  background: var(--thumb);
+  color: var(--ink);
+  font-weight: 600;
+  box-shadow:
+    0 1px 3px rgb(0 0 0 / 0.13),
+    0 0 0 0.5px rgb(0 0 0 / 0.05);
+}
+
+.wd :is(input:not(:where([type='checkbox'], [type='radio'], [type='file'])), select, textarea) {
+  font: inherit;
+  letter-spacing: inherit;
+  font-size: 14px;
+  color: var(--ink);
+  background-color: var(--fill);
+  border: 0;
+  border-radius: var(--r-field);
+  height: 36px;
+  padding: 0 var(--more, 11px) 0 11px;
+  min-width: 0;
+  width: 100%;
+  color-scheme: inherit;
+  transition: background var(--fast);
+}
+.wd textarea {
+  height: auto;
+  padding: 9px 11px;
+  resize: vertical;
+  line-height: 1.45;
+}
+.wd select {
+  appearance: none;
+  --more: 27px;
+  text-overflow: ellipsis;
+  background: var(--fill)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23808088' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")
+    right 10px center / 13px no-repeat;
+}
+.wd select option,
+.wd select optgroup {
+  background: var(--float);
+  color: var(--ink);
+}
+.wd ::placeholder {
+  color: var(--ink3);
+  opacity: 1;
+}
+.wd input[aria-invalid] {
+  outline: 2px solid var(--bad);
+}
+.wd input[type='checkbox'] {
+  accent-color: var(--solid);
+  width: 17px;
+  height: 17px;
+  margin: 0;
+  flex: none;
+}
+.wd .field {
+  display: grid;
+  gap: 5px;
+  align-content: start;
+  min-width: 0;
+}
+.wd .field > span:first-child,
+.wd .label {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--ink2);
+}
+.wd .with {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.wd .with input {
+  width: 96px;
+}
+.wd .switch {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 7px 0;
+  cursor: pointer;
+}
+.wd .switch input {
+  position: absolute;
+  opacity: 0;
+  width: 42px;
+  height: 26px;
+}
+.wd .switch i {
+  flex: none;
+  width: 42px;
+  height: 26px;
+  border-radius: 13px;
+  background: light-dark(#c9c9ce, #55565f);
+  position: relative;
+  transition: background var(--spring);
+}
+.wd .switch i::after {
+  content: '';
+  position: absolute;
+  left: 2px;
+  top: 2px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.22);
+  transition: translate var(--spring);
+}
+.wd .switch input:checked + i {
+  background: var(--solid);
+}
+.wd .switch input:checked + i::after {
+  translate: 16px 0;
+  background: var(--on-solid);
+}
+.wd .switch input:focus-visible + i {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.wd .switch small {
+  display: block;
+}
+.wd .chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 30px;
+  padding: 0 12px;
+  border-radius: 99px;
+  font-size: 13px;
+  font-weight: 500;
+  background: var(--fill);
+  color: var(--ink2);
+  white-space: nowrap;
+  transition: background var(--fast);
+}
+.wd .chip:hover {
+  background: var(--fill-2);
+}
+.wd .chip:is([aria-pressed='true'], [aria-checked='true'], [aria-current]) {
+  background: var(--accent-soft);
+  color: var(--on-soft);
+  font-weight: 600;
+}
+.wd .chip.free {
+  color: var(--good);
+  background: color-mix(in oklab, var(--good) 11%, transparent);
+}
+.wd kbd {
+  font: inherit;
+  font-size: 12px;
+  padding: 0 6px;
+  border-radius: 6px;
+  background: var(--fill);
+  color: var(--ink2);
+  min-width: 20px;
+  text-align: center;
+  display: inline-block;
+}
+.wd .dot {
+  display: inline-block;
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--c);
+}
+.wd .swatch {
+  display: inline-block;
+  flex: none;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: var(--c);
+}
+.wd .swatch.big {
+  width: 22px;
+  height: 22px;
+}
+.wd .swatch.habit {
+  background: none;
+  border: 4px solid var(--c);
+}
+
+/* The ring of a task. The ring of a habit is wider. Done: a quiet disc with a sign. */
+.wd .ring {
+  box-shadow: none;
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  border: 1.6px solid var(--c, var(--edge));
+  background: transparent;
+  color: var(--c);
+  position: relative;
+  cursor: pointer;
+  transition: background var(--fast);
+}
+.wd .ring::after {
+  content: '';
+  position: absolute;
+  inset: -6px;
+}
+.wd .ring .ic {
+  width: 10px;
+  height: 10px;
+  stroke-width: 3.6;
+}
+.wd .ring.habit {
+  border-width: 3.4px;
+}
+.wd .ring.big {
+  width: 22px;
+  height: 22px;
+  border-width: 1.7px;
+}
+.wd .ring.big.habit {
+  border-width: 4.6px;
+}
+.wd .ring.big::after {
+  inset: -8px;
+}
+.wd .ring.big .ic {
+  width: 13px;
+  height: 13px;
+  stroke-width: 3;
+}
+@media (hover: hover) {
+  .wd .ring:hover {
+    background: color-mix(in oklab, var(--c) 25%, transparent);
+  }
+}
+.wd .s-done > .ring,
+.wd .s-done .top > .ring,
+.wd .ring.on {
+  background: color-mix(in srgb, var(--c) 26%, transparent);
+  color: var(--name);
+  border: 0;
+}

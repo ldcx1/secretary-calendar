@@ -1,0 +1,211 @@
+.wd .agenda {
+  overflow: auto;
+  padding: 14px 18px 24px;
+  flex: 1;
+  display: grid;
+  gap: 20px;
+  align-content: start;
+}
+.wd .card > .in.agenda {
+  padding: 18px 18px 6px;
+}
+.wd .agenda section > header {
+  display: flex;
+  align-items: center;
+  border-radius: 16px;
+  padding-right: 8px;
+  background-color: var(--fill);
+}
+.wd .dh.wide {
+  flex: 1;
+  flex-direction: row;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 14px;
+  font-size: 15px;
+}
+.wd .dh.wide b {
+  font-weight: 600;
+}
+.wd .dh.wide .pn {
+  margin-left: auto;
+  font-size: 13.5px;
+}
+.wd .none {
+  padding: 10px 14px;
+}
+.wd .agenda > .b {
+  justify-self: center;
+}
+.wd .entry {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 11px 14px;
+  position: relative;
+}
+.wd .entry + .entry::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 48px;
+  border-top: var(--hair) solid var(--line);
+}
+.wd .agenda .entry + .entry::before {
+  left: 112px;
+}
+.wd .entry .at {
+  width: 54px;
+  flex: none;
+  font-size: 13.5px;
+  color: var(--ink2);
+}
+.wd .entry .at small {
+  display: block;
+}
+.wd .entry .open {
+  flex: 1;
+  min-width: 0;
+}
+.wd .entry .tt {
+  display: block;
+  font-size: 15px;
+  line-height: 21px;
+  overflow-wrap: anywhere;
+}
+.wd .entry .open small {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+  align-items: center;
+  font-size: 13px;
+}
+.wd .entry .of {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.wd .entry .of .dot {
+  width: 8px;
+  height: 8px;
+}
+.wd .entry .late {
+  color: var(--bad);
+}
+.wd .prio {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+.wd .entry .em {
+  width: 22px;
+  font-size: 18px;
+  line-height: 21px;
+}
+.wd .entry > .left {
+  flex: none;
+  font-size: 13.5px;
+  line-height: 21px;
+  color: var(--ink2);
+  font-variant-numeric: tabular-nums;
+}
+.wd .entry.now > .left {
+  font-weight: 600;
+  color: var(--name);
+}
+.wd .entry:is(.s-done, .s-wont, .s-skipped) .tt {
+  color: var(--ink3);
+}
+.wd .entry:is(.s-done, .s-wont):not(.k-habit) .tt {
+  text-decoration: line-through;
+  text-decoration-color: color-mix(in oklab, currentColor 45%, transparent);
+}
+.wd .stripe {
+  width: 4px;
+  margin: 1px 9px;
+  align-self: stretch;
+  min-height: 20px;
+  border-radius: 2px;
+  background: var(--c);
+}
+.wd .year {
+  flex: 1;
+  overflow: auto;
+  padding: 20px 22px 24px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(max(196px, 25% - 21px), 1fr));
+  gap: 20px 28px;
+  align-content: start;
+}
+.wd .month {
+  font-weight: 700;
+  font-size: 17px;
+  letter-spacing: var(--tight);
+  padding: 4px 6px;
+  color: var(--accent);
+}
+.wd .month:hover {
+  text-decoration: underline;
+}
+.wd .mini {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+}
+.wd .names {
+  display: contents;
+}
+.wd .names i {
+  font-style: normal;
+  font-size: 12px;
+  color: var(--ink3);
+  text-align: center;
+}
+.wd .mini button {
+  height: 27px;
+  border-radius: 9px;
+  font-size: 12.5px;
+  text-align: center;
+  position: relative;
+}
+.wd .mini button.pl {
+  background: var(--p2);
+}
+.wd .mini button.pl.two {
+  background: linear-gradient(100deg, var(--p1) 34%, var(--q1) 66%);
+}
+.wd .mini button.today,
+.wd .mini button.today.pl {
+  background: var(--solid);
+  color: var(--on-solid);
+  font-weight: 700;
+  border-radius: 99px;
+}
+.wd .mini button:hover {
+  box-shadow: inset 0 0 0 1.5px var(--edge);
+}
+.wd .places-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  font-size: 13px;
+  color: var(--ink2);
+}
+.wd .places-key li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.wd .places-key b {
+  min-width: 20px;
+  padding: 0 4px;
+  border-radius: 7px;
+  font-size: 12px;
+  line-height: 20px;
+  font-weight: 600;
+  text-align: center;
+  color: var(--name);
+  background: var(--p1);
+}
+.wd .year .places-key {
+  grid-column: 1 / -1;
+}

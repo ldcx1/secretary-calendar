@@ -1,0 +1,75 @@
+.wd .own-rule {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  width: 100%;
+  font-size: 13px;
+}
+.wd .own-rule input {
+  width: 62px;
+  height: 32px;
+}
+.wd .own-rule input[type='date'] {
+  width: 140px;
+}
+.wd .more {
+  display: grid;
+  gap: 16px;
+}
+.wd .steps {
+  display: grid;
+  gap: 4px;
+}
+.wd .step {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.wd .step input[type='text'] {
+  background-color: transparent;
+  height: 30px;
+}
+.wd .step input[type='text']:focus {
+  background-color: var(--fill);
+}
+.wd .step .b {
+  height: 28px;
+  width: 28px;
+}
+.wd .steps .link {
+  justify-self: start;
+}
+.wd .sub {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  padding: 4px 0;
+  font-size: 14px;
+}
+.wd .sub.done {
+  color: var(--ink3);
+  text-decoration: line-through;
+}
+.wd .agent-note {
+  display: flex;
+  gap: 9px;
+  font-size: 13.5px;
+  padding: 11px 13px;
+  border-radius: 14px;
+  background: var(--accent-soft);
+  overflow-wrap: anywhere;
+}
+.wd .agent-note .link {
+  float: right;
+  margin-left: 12px;
+}
+.wd .three {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+.wd .scope > .in {
+  gap: 8px;
+  padding-bottom: 20px;
+}

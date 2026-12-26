@@ -1,0 +1,249 @@
+.wd .page {
+  flex: 1;
+  min-width: 0;
+  overflow: auto;
+  padding: 4px 24px 32px;
+}
+.wd .page > .top,
+.wd .tasks .top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 58px;
+}
+.wd .page > .top h2,
+.wd .tasks .top h2 {
+  font-size: 30px;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+}
+.wd .page.tasks {
+  display: flex;
+  gap: 10px;
+  padding: 0 20px 0 16px;
+  overflow: hidden;
+}
+.wd .lists {
+  width: 226px;
+  flex: none;
+  overflow: auto;
+  padding: 8px 4px 24px;
+  scrollbar-width: none;
+}
+.wd .lists h3 {
+  margin-top: 14px;
+  padding-left: 11px;
+  color: var(--ink3);
+  font-size: 13px;
+  min-height: 34px;
+}
+.wd .nav {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  height: 36px;
+  padding: 0 11px;
+  border-radius: 12px;
+  font-size: 14px;
+  transition: background var(--fast);
+}
+.wd .nav span {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wd .nav[aria-current] {
+  background: var(--accent-soft);
+  color: var(--on-soft);
+  font-weight: 600;
+}
+.wd .nav .ic {
+  color: var(--ink3);
+}
+.wd .nav[aria-current] :is(.ic, small) {
+  color: inherit;
+}
+@media (hover: hover) {
+  .wd .nav:not([aria-current]):hover {
+    background: var(--fill);
+  }
+}
+.wd .folder {
+  font-size: 13px;
+  color: var(--ink3);
+  padding: 9px 11px 3px;
+}
+.wd .tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 2px 8px;
+}
+.wd .tasks-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 0 0 0 8px;
+}
+.wd .scroll {
+  overflow: auto;
+  flex: 1;
+  padding: 0 4px 28px;
+  margin: 0 -4px;
+}
+.wd .scroll h3,
+.wd .board h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 18px 14px 8px;
+}
+.wd :is(.scroll, .agenda, .records) ul:has(.entry) {
+  background: var(--paper);
+  border-radius: 18px;
+  box-shadow: var(--shadow-1);
+  overflow: hidden;
+}
+.wd .agenda ul:has(.entry) {
+  box-shadow: none;
+  border-radius: 0;
+  background: none;
+}
+.wd .tasks .entry {
+  padding-left: calc(14px + var(--deep, 0) * 26px);
+}
+.wd .entry.chosen {
+  background: var(--accent-soft);
+}
+.wd .many-days > svg {
+  flex: none;
+  margin: 2px;
+  color: var(--ink3);
+}
+.wd .many-days > svg:last-child {
+  align-self: center;
+  transition: transform var(--fast);
+}
+.wd .many-days.is-open > svg:last-child {
+  transform: rotate(90deg);
+}
+.wd .many-days .tt {
+  text-decoration: none !important;
+}
+.wd .pick {
+  opacity: 0;
+  margin-top: 3px !important;
+}
+.wd .entry:hover .pick,
+.wd .pick:is(:checked, :focus-visible) {
+  opacity: 1;
+}
+/* Without a mouse nothing shows the box of a line: a button does, and then it stands in the place of the ring. */
+.wd .choose {
+  display: none;
+}
+@media (hover: none) {
+  .wd .choose {
+    display: inline-flex;
+  }
+  .wd .tasks-main:not(.choosing) .pick,
+  .wd .choosing .entry:has(.pick) > .ring {
+    display: none;
+  }
+  .wd .choosing .pick {
+    opacity: 1;
+    order: -1;
+    width: 22px;
+    height: 22px;
+    margin: 0 !important;
+  }
+}
+.wd .search {
+  position: relative;
+  display: block;
+  width: 220px;
+}
+.wd .search .ic {
+  position: absolute;
+  left: 13px;
+  top: 10px;
+  color: var(--ink3);
+}
+.wd .search input {
+  padding-left: 36px !important;
+  border-radius: 99px !important;
+}
+.wd .sorted {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 0 4px;
+}
+.wd .empty {
+  padding: 30px 14px;
+}
+.wd .board {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  gap: 14px;
+  overflow: auto;
+  padding: 4px 2px 20px;
+}
+.wd .board section {
+  flex: 0 0 288px;
+  border-radius: 20px;
+  overflow: auto;
+  scrollbar-width: none;
+  transition: background var(--fast);
+}
+.wd .board section.over {
+  background: var(--accent-soft);
+}
+.wd .board h3 {
+  padding: 12px 8px 6px 16px;
+}
+.wd .board ul {
+  display: grid;
+  gap: 10px;
+  padding: 4px 4px 14px;
+}
+.wd .board .entry {
+  background: var(--paper);
+  border-radius: 14px;
+  box-shadow: var(--shadow-1);
+  cursor: grab;
+}
+.wd .board .entry::before {
+  display: none;
+}
+.wd .board .pick {
+  display: none;
+}
+.wd .many {
+  position: absolute;
+  z-index: 25;
+  left: 50%;
+  bottom: 20px;
+  translate: -50% 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 10px 8px 20px;
+  border-radius: 99px;
+  max-width: calc(100% - 16px);
+}
+.wd .many b {
+  font-size: 14px;
+  margin-right: 6px;
+  white-space: nowrap;
+}
+.wd .many .menu .list {
+  top: auto;
+  bottom: calc(100% + 10px);
+  max-height: 300px;
+  overflow: auto;
+}

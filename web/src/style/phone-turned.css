@@ -1,0 +1,81 @@
+/* A phone on its side: all buttons in one row, small heads, and the hours have the rest. */
+.wd.phone.turned {
+  flex-flow: row wrap;
+  align-content: flex-start;
+  align-items: center;
+  column-gap: 7px;
+  padding: 0 14px;
+}
+.wd.turned .bar {
+  display: contents;
+}
+.wd.turned .bar > * {
+  order: 2;
+}
+.wd.turned .bar > h1 {
+  order: 0;
+  flex: 1 1 0;
+  min-width: 0;
+  font-size: 19px;
+}
+.wd.turned .bar.second > * {
+  order: 1;
+}
+.wd.turned .bar.second > .gap {
+  display: none;
+}
+.wd.turned .body {
+  order: 3;
+  flex: none;
+  width: calc(100% + 28px);
+  height: calc(100% - 50px);
+  margin: 0 -14px;
+}
+.wd.turned .bar > .b {
+  margin: 6px 0;
+}
+.wd.turned .dh {
+  padding-block: 2px;
+}
+.wd.turned .dt {
+  min-height: 24px;
+}
+.wd.turned .dn {
+  font-size: 15px;
+}
+.wd.turned .dn.today {
+  min-width: 22px;
+  height: 22px;
+  font-size: 13px;
+}
+/* Six weeks have no room, so they scroll. */
+.wd.turned .stage:has(.v-rows) {
+  overflow: auto;
+}
+.wd.turned .fcbox:has(.v-rows) {
+  flex: none;
+  min-height: 560px;
+}
+.wd.turned .v-time .ev.all .tt {
+  -webkit-line-clamp: 1;
+}
+.wd.turned .tabs.low {
+  width: auto;
+  bottom: 8px;
+  padding: 3px;
+}
+.wd.turned .tabs.low button {
+  width: 52px;
+  height: 38px;
+  padding: 0;
+  place-items: center;
+}
+/* A screen reader still says the name. */
+.wd.turned .tabs.low span {
+  position: absolute;
+  clip-path: inset(50%);
+}
+.wd.turned :is(.sheet, .side.low) {
+  width: min(560px, 100%);
+  margin-inline: auto;
+}

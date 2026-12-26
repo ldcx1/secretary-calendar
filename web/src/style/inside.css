@@ -1,0 +1,18 @@
+/* A subtask inside the time of its task, in the agenda. It comes after the phone, because it also wins there. */
+.wd .part-of {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 13px;
+  max-width: 100%;
+  margin: -4px 0 6px;
+}
+.wd .agenda .entry.inn {
+  padding-left: 34px;
+}
+.wd .agenda .entry.inn .at {
+  width: 44px;
+}
+.wd.phone .agenda .entry.inn {
+  padding-left: 24px;
+}

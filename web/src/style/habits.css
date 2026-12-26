@@ -1,0 +1,120 @@
+.wd .habit-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  gap: 16px;
+  margin: 8px 0 24px;
+}
+.wd .habit-card {
+  display: grid;
+  gap: 16px;
+  padding: 18px;
+  border-radius: 22px;
+  background: var(--paper);
+  box-shadow: var(--shadow-1);
+  align-content: start;
+}
+.wd .habit-card header {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+}
+.wd .habit-card .name {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  min-width: 0;
+}
+.wd .habit-card .name b {
+  display: block;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.014em;
+}
+.wd .week {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+}
+.wd .mark {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 3px 0;
+  border-radius: 12px;
+}
+.wd .mark i {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 5px solid color-mix(in oklab, var(--c) 30%, var(--paper));
+}
+.wd .mark.none i {
+  border: 0;
+  background: var(--fill);
+  scale: 0.36;
+}
+.wd .mark.done i {
+  background: var(--c);
+  border: 0;
+  color: var(--paper);
+}
+.wd .mark.skipped i {
+  border-color: var(--fill-2);
+}
+.wd .mark.missed i {
+  border: 0;
+  background: var(--fill-2);
+}
+.wd .mark.now small {
+  color: var(--ink);
+  font-weight: 700;
+}
+.wd .habit-card dl {
+  display: grid;
+  grid-template-columns: repeat(4, auto);
+  justify-content: space-between;
+}
+.wd dt {
+  font-size: 12.5px;
+  color: var(--ink3);
+}
+.wd dd {
+  font-weight: 600;
+}
+.wd .months {
+  display: grid;
+  grid-template-columns: repeat(16, 1fr);
+  gap: 3px;
+  padding-bottom: 5px;
+  font-size: 12px;
+  line-height: 15px;
+  color: var(--ink3);
+}
+.wd .months span {
+  width: 0;
+  white-space: nowrap;
+}
+.wd .heat {
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-rows: repeat(7, 1fr);
+  gap: 3px;
+}
+.wd .heat i {
+  aspect-ratio: 1;
+  border-radius: 4px;
+  background: var(--fill);
+}
+.wd .heat .done {
+  background: var(--c);
+}
+.wd .plain {
+  display: grid;
+  gap: 6px;
+}
+.wd .plain li {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+}

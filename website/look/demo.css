@@ -1,0 +1,92 @@
+/* What stands around the calendar in the demo: a line above it, and the page that waits until it is there. */
+body {
+  display: flex;
+  flex-direction: column;
+  background: var(--page);
+  color: var(--ink);
+  font-family: var(--font);
+  letter-spacing: var(--near);
+}
+.demo {
+  display: flex;
+  align-items: center;
+  padding-right: 20px;
+  border-bottom: var(--hair) solid var(--line);
+  color: var(--ink2);
+  font-size: 0.8125rem;
+}
+.demo a {
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  padding: 9px 16px 9px 20px;
+  color: var(--accent);
+  font-weight: 600;
+  text-decoration: none;
+}
+.demo p {
+  margin: 0;
+}
+.demo a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -4px;
+}
+#root {
+  flex: 1;
+  height: auto;
+  min-height: 0;
+}
+
+.loading {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 18px;
+  background: var(--light), var(--page);
+  color: var(--ink2);
+  font-size: 1.0625rem;
+  text-align: center;
+}
+.loading p {
+  margin: 0;
+}
+.loading img {
+  border-radius: 20px;
+  box-shadow: var(--shadow-1);
+}
+.loading progress {
+  appearance: none;
+  width: 220px;
+  height: 5px;
+  border: 0;
+  border-radius: 99px;
+  overflow: hidden;
+  background: var(--fill);
+}
+.loading progress::-webkit-progress-bar {
+  background: none;
+}
+.loading progress::-webkit-progress-value {
+  border-radius: 99px;
+  background: var(--solid);
+}
+.loading progress::-moz-progress-bar {
+  border-radius: 99px;
+  background: var(--solid);
+}
+.failed progress {
+  display: none;
+}
+
+@media (max-width: 600px) {
+  .demo {
+    padding-right: 14px;
+    font-size: 0.78125rem;
+  }
+  .demo a {
+    min-height: 44px;
+    padding: 0 12px 0 14px;
+  }
+}

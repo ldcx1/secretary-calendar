@@ -1,0 +1,104 @@
+.wd.phone .dh {
+  padding: 6px 2px 5px 6px;
+}
+.wd.phone .dt {
+  gap: 4px;
+  min-height: 26px;
+}
+.wd.phone .dt .wn {
+  font-size: 12px;
+}
+.wd.phone .dn {
+  font-size: 17px;
+}
+.wd.phone .dn.today {
+  min-width: 26px;
+  height: 26px;
+  font-size: 15px;
+}
+.wd.phone .pn {
+  font-size: 12px;
+}
+.wd.phone .dh.wide {
+  padding: 9px 14px;
+}
+.wd.phone .dc {
+  padding: 3px 2px 1px;
+  gap: 1px;
+  min-height: 26px;
+  pointer-events: none;
+}
+/* A tap on the day shows its agents. Here the letters of the places need the room. */
+.wd.phone .dc :is(.pn, .as) {
+  display: none;
+}
+.wd.phone .dc .dn {
+  font-size: 14px;
+}
+.wd.phone .dc .dn.today {
+  min-width: 21px;
+  height: 21px;
+  font-size: 13px;
+  padding: 0 1px;
+}
+.wd.phone .dc .pi {
+  display: block;
+  margin-left: auto;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--name);
+}
+.wd.phone .ev {
+  padding: 4px 6px;
+}
+.wd.phone .v-time .ln .ev.beside {
+  margin-right: 20px;
+}
+.wd.phone .ev .top {
+  gap: 5px;
+}
+.wd.phone .ev.tall .tt {
+  -webkit-line-clamp: 4;
+}
+.wd.phone .ev.inrow {
+  padding: 2px 4px;
+  font-size: 12px;
+  line-height: 14px;
+  border-radius: 6px;
+}
+.wd.phone .stage > .places-key {
+  padding: 6px 14px 84px;
+}
+.wd.phone .stage:not(:has(> .places-key)) .v-rows {
+  padding-bottom: 88px;
+}
+.wd.phone .roll {
+  padding-bottom: 92px;
+}
+.wd.phone .ev.inrow.k-habit {
+  border-radius: 8px;
+}
+.wd.phone .ev.inrow:is(.k-event, .mirror) {
+  padding-left: 8px;
+}
+.wd.phone .ev.inrow::before {
+  left: 2px !important;
+  inset-block: 3px !important;
+}
+.wd.phone .ev.inrow :is(.tm, .ring, .marks, .left) {
+  display: none;
+}
+.wd.phone .ev.inrow.k-special {
+  padding: 2px 3px;
+}
+.wd.phone .ev.inrow.k-special .top {
+  flex-wrap: nowrap;
+  gap: 2px;
+}
+.wd.phone .ev.inrow .em {
+  font-size: 11px;
+  width: 13px;
+}

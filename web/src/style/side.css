@@ -1,0 +1,91 @@
+.wd .side {
+  width: 296px;
+  flex: none;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border-radius: var(--r-card);
+  scrollbar-width: none;
+}
+.wd .to-place {
+  display: grid;
+  gap: 22px;
+  padding: 4px 2px 18px;
+  align-content: start;
+}
+.wd .to-place header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.wd .to-place h3,
+.wd .lists h3 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 38px;
+  padding-left: 14px;
+}
+.wd .to-place select {
+  width: auto;
+  max-width: 180px;
+  height: 30px;
+  margin: -2px 0 8px 12px;
+  border-radius: 99px;
+  font-size: 13px;
+}
+.wd .to-place section > ul {
+  background: var(--paper);
+  border-radius: 18px;
+  box-shadow: var(--shadow-1);
+  overflow: hidden;
+}
+.wd .to-place li + li {
+  position: relative;
+}
+.wd .to-place li + li::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 45px;
+  border-top: var(--hair) solid var(--line);
+}
+.wd .thing {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  width: 100%;
+  padding: 10px 14px;
+  cursor: grab;
+  touch-action: manipulation;
+  user-select: none;
+  transition: background var(--fast);
+}
+.wd .thing .tt {
+  display: block;
+  font-size: 14px;
+  line-height: 19px;
+  overflow-wrap: anywhere;
+}
+.wd .thing small {
+  display: block;
+  line-height: 17px;
+}
+.wd .thing .ring {
+  width: 19px;
+  height: 19px;
+}
+.wd .thing .ring.habit {
+  border-width: 4px;
+}
+.wd .thing .open {
+  flex: 1;
+  min-width: 0;
+  cursor: inherit;
+}
+.wd .to-place section > .quiet {
+  padding: 0 14px;
+}
+@media (hover: hover) {
+  .wd .thing:hover {
+    background: var(--fill);
+  }
+}

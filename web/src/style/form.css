@@ -1,0 +1,256 @@
+.wd .form {
+  display: grid;
+  gap: 20px;
+}
+.wd .named {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.wd .named > input {
+  font-size: 17px !important;
+  font-weight: 500;
+  height: 42px !important;
+}
+.wd .colors {
+  position: relative;
+  display: inline-flex;
+}
+.wd .colors > button {
+  padding: 6px;
+  border-radius: 99px;
+}
+.wd .colors > span {
+  padding: 8px;
+  border-radius: 18px;
+}
+.wd .colors > span:popover-open {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 2px;
+}
+.wd .colors span button {
+  padding: 5px;
+  border-radius: 99px;
+}
+.wd .colors span button:hover,
+.wd .colors [aria-checked='true'] {
+  background: var(--fill-2);
+}
+
+.wd .item .head .ring {
+  margin-top: 6px;
+}
+.wd .item .head .swatch {
+  margin-top: 5px;
+}
+.wd .item .title {
+  flex: 1;
+  border: 0;
+  background-color: transparent;
+  padding: 1px 0;
+  font-size: 22px;
+  font-weight: 650;
+  letter-spacing: var(--tight);
+  resize: none;
+  min-height: 32px;
+  max-height: 122px;
+  field-sizing: content;
+  line-height: 1.32;
+}
+.wd .item .title:focus {
+  outline: 0;
+}
+.wd .card.item > .in {
+  padding-top: 6px;
+}
+.wd .kind {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+  margin-top: -6px;
+}
+.wd .choice.words {
+  padding: 0;
+  background: none;
+  gap: 16px;
+}
+.wd .choice.words button {
+  height: 28px;
+  padding: 0;
+  font-size: 14px;
+  color: var(--ink3);
+}
+.wd .choice.words button[aria-checked='true'] {
+  background: none;
+  box-shadow: none;
+  color: var(--ink);
+}
+.wd .pieces {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.wd .pieces button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: 99px;
+  font-size: 13px;
+  background: var(--accent-soft);
+  color: var(--on-soft);
+  font-weight: 500;
+}
+.wd .day-field {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  border-radius: var(--r-field);
+}
+.wd .day-field > input {
+  max-width: 100%;
+}
+.wd .day-field > b {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  padding: 0 11px;
+  font-weight: inherit;
+  pointer-events: none;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.wd .day-field > input {
+  color: transparent !important;
+  cursor: pointer;
+}
+.wd .day-field > input::-webkit-calendar-picker-indicator {
+  opacity: 0;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+}
+.wd .day-field > input::-webkit-datetime-edit {
+  opacity: 0;
+}
+.wd .set .day-field {
+  flex: none;
+  height: 34px;
+}
+.wd .set .day-field > input {
+  width: 116px;
+  max-width: none;
+}
+.wd .set .day-field > b {
+  justify-content: center;
+  padding: 0 8px;
+  font-weight: 600;
+  font-size: 14.5px;
+}
+.wd .when {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) minmax(0, 1fr);
+  gap: 10px;
+  padding: 14px;
+  border-radius: 18px;
+  background: var(--fill-1);
+  transition: background var(--spring);
+}
+.wd .when :is(input, .still) {
+  background-color: var(--field);
+}
+.wd .when :is(input, .day-field > b, .still) {
+  font-size: 16px !important;
+  font-weight: 600;
+  letter-spacing: var(--tight);
+  height: 42px;
+}
+.wd .when input::placeholder {
+  font-weight: 500;
+}
+.wd .when .still {
+  display: flex;
+  align-items: center;
+  background: none;
+  white-space: nowrap;
+}
+.wd .when > :is(.quick, .info, .under-when) {
+  grid-column: 1 / -1;
+}
+.wd .when .info {
+  font-size: 13px;
+  color: var(--ink2);
+}
+.wd .when .info.bad {
+  color: var(--bad);
+}
+/* One line that scrolls, and never a second one */
+.wd .quick {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+}
+.wd .quick > * {
+  flex: none;
+}
+.wd .quick > .label {
+  margin-right: 4px;
+}
+.wd :is(.when > .quick, .set .quick) {
+  margin-inline: -14px;
+  padding-inline: 14px;
+  -webkit-mask: linear-gradient(90deg, transparent, #000 14px, #000 calc(100% - 14px), transparent);
+  mask: linear-gradient(90deg, transparent, #000 14px, #000 calc(100% - 14px), transparent);
+}
+.wd .under-when {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+}
+.wd .under-when .info {
+  flex: 1;
+  min-width: 0;
+}
+.wd .none-of {
+  display: flex;
+  gap: 14px;
+  flex: none;
+}
+.wd .none-of button {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink2);
+  white-space: nowrap;
+  border-radius: 6px;
+}
+.wd .none-of button:is(:hover, [aria-pressed='true']) {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.wd .none-of kbd {
+  margin-left: 5px;
+}
+.wd .when.asking {
+  background: var(--accent-soft);
+}
+.wd .when .chip {
+  background: var(--field);
+}
+.wd .when .chip[aria-pressed='true'] {
+  background: var(--accent-soft);
+}
+.wd .when.asking .field:nth-child(2) > span {
+  color: var(--on-soft);
+  font-weight: 600;
+}

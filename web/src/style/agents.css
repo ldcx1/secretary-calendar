@@ -1,0 +1,157 @@
+/* The work of the agents: a line with words where the owner has nothing, and only its robot beside the owner's things */
+.wd .ln .rn {
+  margin-inline: 7px 2px;
+  background: none;
+  overflow: visible;
+}
+.wd .rb {
+  position: absolute;
+  z-index: 2;
+  inset: 0 0 1px;
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 1px 8px 1px;
+  border-radius: 8px;
+  overflow: hidden;
+  pointer-events: auto;
+  cursor: pointer;
+  text-align: left;
+  font-size: 12px;
+  line-height: 15px;
+  color: color-mix(in srgb, var(--ink) 84%, transparent);
+  background: color-mix(in oklab, var(--ink) 7%, transparent);
+  container-type: inline-size;
+}
+.wd .rb .ic {
+  width: 12px;
+  height: 15px;
+  flex: none;
+}
+.wd .rb .tx {
+  flex: 1;
+  min-width: 0;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: var(--rows);
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.wd .rb b {
+  font-weight: 500;
+  color: var(--ink);
+}
+.wd .rn.live .rb {
+  background: color-mix(in oklab, var(--accent) 16%, transparent);
+}
+.wd .rn.live .ic {
+  color: var(--name);
+}
+.wd .rn.plan .rb {
+  background: none;
+  outline: 1.5px dashed color-mix(in oklab, var(--ink) 38%, transparent);
+  outline-offset: -1.5px;
+  cursor: grab;
+  touch-action: manipulation;
+  padding-top: 3px;
+}
+.wd .rn.held {
+  z-index: 6;
+}
+.wd .rn.held .rb {
+  background: var(--paper);
+  cursor: grabbing;
+}
+.wd .ln .rn.slim {
+  margin-left: auto;
+  width: 16px !important;
+}
+.wd .rn.slim .rb {
+  padding-inline: 2px;
+  border-radius: 6px;
+}
+.wd .rn.slim .tx {
+  display: none;
+}
+.wd .v-time .ln :is(.ev, .fr).beside {
+  margin-right: 20px;
+}
+/* The line of now ends where these blocks end. Else a red stub stands between a block and a robot. */
+.wd .ln:has(.beside) .nl {
+  clip-path: inset(0 22px 0 3px);
+}
+@media (hover: hover) {
+  .wd .rb:hover {
+    background: color-mix(in oklab, var(--ink) 11%, transparent);
+  }
+}
+.wd .as {
+  display: inline-flex;
+  margin-inline: -1px;
+}
+.wd .dc:has(.pn i) {
+  gap: 4px;
+}
+.wd .as .ic {
+  width: 13px;
+  height: 13px;
+  color: var(--ink3);
+}
+.wd .agents-line {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 34px;
+  padding: 4px 14px;
+  font-size: 13px;
+  color: var(--ink2);
+  border-radius: 10px;
+}
+.wd .agents-line:hover {
+  color: var(--ink);
+}
+.wd .cards h3 {
+  overflow-wrap: anywhere;
+}
+.wd .cards .head .quiet {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.wd .said {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 13.5px;
+  line-height: 20px;
+}
+.wd .cards .in > .said {
+  padding: 11px 13px;
+  border-radius: 14px;
+  background: var(--fill);
+  max-height: 220px;
+  overflow: auto;
+}
+.wd .cards .set button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 9px 14px;
+  text-align: left;
+}
+.wd .cards .set button b {
+  font-weight: 500;
+  display: block;
+  overflow-wrap: anywhere;
+}
+.wd .thing.wait {
+  text-align: left;
+  color: var(--ink);
+}
+.wd .thing.wait > .ic {
+  color: var(--ink3);
+  margin-top: 1px;
+}
+.wd .more-waits {
+  padding: 6px 14px 0;
+}

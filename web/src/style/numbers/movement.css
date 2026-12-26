@@ -1,0 +1,29 @@
+@keyframes wd-card {
+  from {
+    opacity: 0;
+    translate: 0 14px;
+  }
+}
+@keyframes wd-high {
+  from {
+    scale: 1 0;
+  }
+}
+@keyframes wd-wide {
+  from {
+    scale: 0 1;
+  }
+}
+@keyframes wd-dot {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes wd-line {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}

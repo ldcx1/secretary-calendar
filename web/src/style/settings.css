@@ -1,0 +1,108 @@
+.wd .settings {
+  display: grid;
+  grid-template-columns: 176px minmax(0, 1fr);
+  gap: 28px;
+  min-height: 100%;
+}
+.wd .settings > nav {
+  position: sticky;
+  top: 0;
+  align-self: start;
+}
+.wd .part {
+  display: grid;
+  gap: 26px;
+  align-content: start;
+  min-width: 0;
+}
+.wd .part .help {
+  font-size: 13px;
+  color: var(--ink2);
+  padding: 0 14px;
+  overflow-wrap: anywhere;
+}
+.wd .part form {
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+}
+.wd .part form :is(.field, .group) {
+  width: 100%;
+}
+.wd .part .layer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.wd .part .layer > input {
+  flex: 1 1 8em;
+}
+.wd .part .layer > [type='url'] {
+  flex-basis: 12em;
+}
+.wd .part .layer > .switch {
+  flex: 1 1 100%;
+}
+.wd .changes li {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 9px 0;
+}
+.wd .changes li + li {
+  border-top: var(--hair) solid var(--line);
+}
+.wd .changes b {
+  display: block;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+.wd .changes .off b {
+  text-decoration: line-through;
+  color: var(--ink3);
+}
+.wd .found dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(90px, 1fr));
+  gap: 10px;
+  margin: 8px 0;
+}
+.wd .ask-box {
+  display: grid;
+  gap: 10px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: var(--accent-soft);
+  font-size: 13.5px;
+}
+.wd .state-line {
+  font-size: 13.5px;
+  color: var(--ink2);
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--fill);
+}
+.wd .state-line.bad {
+  color: var(--bad);
+}
+.wd .found {
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+}
+.wd .secret {
+  overflow-wrap: anywhere;
+  padding: 10px 13px;
+  border-radius: 12px;
+  background: var(--fill);
+  font-size: 13px;
+}
+.wd .keys {
+  display: grid;
+  gap: 10px;
+}
+.wd .keys div {
+  display: grid;
+  grid-template-columns: 210px 1fr;
+}

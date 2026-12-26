@@ -1,0 +1,88 @@
+.wd .numbers .draw {
+  position: relative;
+  min-width: 0;
+}
+.wd .numbers .draw svg {
+  display: block;
+  overflow: visible;
+}
+.wd .numbers .draw text {
+  font-size: 12.5px;
+  fill: var(--ink2);
+  font-variant-numeric: tabular-nums;
+}
+.wd .numbers .draw text.strong {
+  fill: var(--ink);
+  font-weight: 600;
+}
+.wd .numbers .draw .touch {
+  fill: transparent;
+}
+.wd .numbers .draw .on {
+  fill: var(--c);
+}
+.wd .numbers .draw .off {
+  fill: light-dark(#c3c5ce, #5a5c68);
+}
+.wd .numbers .draw .off.tint {
+  fill: light-dark(color-mix(in oklab, var(--c) 42%, #fff), color-mix(in oklab, var(--c) 45%, #1b1c21));
+}
+.wd .numbers .draw circle.pop {
+  fill: none;
+  stroke: light-dark(color-mix(in oklab, var(--c) 60%, #fff), color-mix(in oklab, var(--c) 62%, #1b1c21));
+  stroke-width: 1.6;
+  animation: wd-dot 300ms ease backwards;
+  animation-delay: calc(140ms + var(--n) * 24ms);
+}
+.wd .numbers .draw circle.pop.full {
+  fill: var(--c);
+  stroke: var(--c);
+}
+.wd .numbers .draw .off circle.pop.full {
+  fill: light-dark(color-mix(in oklab, var(--c) 60%, #fff), color-mix(in oklab, var(--c) 62%, #1b1c21));
+  stroke: none;
+}
+.wd .numbers .draw .grow {
+  transform-box: fill-box;
+  transform-origin: bottom;
+  animation: wd-high 520ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  animation-delay: calc(100ms + var(--n) * 22ms);
+}
+.wd .numbers .draw .slide {
+  transform-box: fill-box;
+  transform-origin: left;
+  animation: wd-wide 620ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  animation-delay: 140ms;
+}
+.wd .numbers .draw .each {
+  fill: var(--c);
+  opacity: 0.5;
+}
+.wd .numbers .draw .hair {
+  fill: none;
+  stroke: var(--edge);
+  stroke-width: 1;
+  stroke-dasharray: 1 4;
+  stroke-linecap: round;
+}
+.wd .numbers .draw .case {
+  opacity: 0.42;
+}
+.wd .numbers .draw .mark {
+  fill: var(--ink);
+}
+.wd .numbers .draw .jump {
+  fill: none;
+  stroke: var(--c);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  animation: wd-line 520ms ease backwards;
+  animation-delay: calc(140ms + var(--n) * 70ms);
+}
+.wd .numbers .draw .was {
+  fill: light-dark(color-mix(in oklab, var(--c) 45%, #fff), color-mix(in oklab, var(--c) 50%, #1b1c21));
+}
+.wd .numbers .draw .here {
+  fill: var(--c);
+}
