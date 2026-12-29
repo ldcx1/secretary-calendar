@@ -88,7 +88,7 @@
   grid-template-columns: minmax(106px, 1.06fr) minmax(0, 0.7fr) minmax(0, 1fr);
 }
 /* "Wed 30 Dec" and "1 h 30 min" have room beside each other on 360 pixels. */
-.wd.phone .when :is(input, .day-field > b) {
+.wd.phone .when input {
   padding-inline: 7px 2px;
   letter-spacing: -0.02em;
 }

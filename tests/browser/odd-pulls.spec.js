@@ -122,6 +122,7 @@ test('a pull to the top row takes the hour away, and a pull back gives one', asy
   await calendar.pull(await calendar.grip(task), { x: top.x + top.width / 2, y: top.y + top.height + 8 })
   await calendar.expectMessage('Order paint samples: Sat 26 Dec')
   expect(await server.times('Order paint samples')).toEqual([SAT])
+  await calendar.scrollTo('08:00') // A slow hand near the top makes the hours scroll.
   await calendar.pull(await calendar.grip(task), await calendar.slot(SAT, '14:00'))
   await calendar.expectMessage('14:00')
   expect(await server.times('Order paint samples')).toEqual([`${SAT} 14:00 to 14:30`])

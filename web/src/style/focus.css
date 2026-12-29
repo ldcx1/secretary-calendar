@@ -96,3 +96,9 @@
 .wd .records .when {
   margin: 8px 0;
 }
+.wd .records .when > .quick {
+  order: 3;
+}
+.wd .records .when > :is(.field, .wheels, .choose-day) {
+  scroll-margin-block: 16px;
+}

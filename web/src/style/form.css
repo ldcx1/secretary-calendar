@@ -104,55 +104,6 @@
   color: var(--on-soft);
   font-weight: 500;
 }
-.wd .day-field {
-  position: relative;
-  display: block;
-  overflow: hidden;
-  border-radius: var(--r-field);
-}
-.wd .day-field > input {
-  max-width: 100%;
-}
-.wd .day-field > b {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  padding: 0 11px;
-  font-weight: inherit;
-  pointer-events: none;
-  white-space: nowrap;
-  overflow: hidden;
-}
-.wd .day-field > input {
-  color: transparent !important;
-  cursor: pointer;
-}
-.wd .day-field > input::-webkit-calendar-picker-indicator {
-  opacity: 0;
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  cursor: pointer;
-}
-.wd .day-field > input::-webkit-datetime-edit {
-  opacity: 0;
-}
-.wd .set .day-field {
-  flex: none;
-  height: 34px;
-}
-.wd .set .day-field > input {
-  width: 116px;
-  max-width: none;
-}
-.wd .set .day-field > b {
-  justify-content: center;
-  padding: 0 8px;
-  font-weight: 600;
-  font-size: 14.5px;
-}
 .wd .when {
   display: grid;
   grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) minmax(0, 1fr);
@@ -165,7 +116,7 @@
 .wd .when :is(input, .still) {
   background-color: var(--field);
 }
-.wd .when :is(input, .day-field > b, .still) {
+.wd .when :is(input, .still) {
   font-size: 16px !important;
   font-weight: 600;
   letter-spacing: var(--tight);

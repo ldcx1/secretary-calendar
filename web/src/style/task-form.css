@@ -10,8 +10,8 @@
   width: 62px;
   height: 32px;
 }
-.wd .own-rule input[type='date'] {
-  width: 140px;
+.wd .own-rule input.day {
+  width: 116px;
 }
 .wd .more {
   display: grid;

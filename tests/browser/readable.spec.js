@@ -227,6 +227,6 @@ test('a page that waits for its data says so', async ({ calendar, page }) => {
 test('a window that waits for its data says so', async ({ calendar, page }) => {
   await calendar.open()
   await page.route('**/item/*', () => {})
-  await calendar.block('Dentist').locator('.tt').click()
+  await calendar.clickTitle(calendar.block('Dentist'))
   await expect(page.getByRole('status').filter({ hasText: 'One moment…' })).toBeVisible()
 })

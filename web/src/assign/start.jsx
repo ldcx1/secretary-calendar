@@ -1,9 +1,10 @@
 import { agentName } from '../agent-name.js'
 import { useApp } from '../app/context.js'
 import { door } from '../door.js'
+import { DayField } from '../picker/day-field.jsx'
 import { TimeField } from '../picker/time-field.jsx'
 import { addDays, dayShort, timeText } from '../time.js'
-import { DayField, Field } from '../ui/field.jsx'
+import { Field } from '../ui/field.jsx'
 
 const NIGHT = '02:00'
 const MORNING = '06:00'
@@ -26,14 +27,12 @@ export function StartFields({ startAt, onChange }) {
       </Field>
       {startAt && (
         <>
-          <Field label="Day">
-            <DayField
-              min={now.slice(0, 10)}
-              none=""
-              onChange={day => day && onChange({ ...startAt, day })}
-              value={startAt.day}
-            />
-          </Field>
+          <DayField
+            label="Day"
+            min={now.slice(0, 10)}
+            onChange={day => onChange({ ...startAt, day })}
+            value={startAt.day}
+          />
           <TimeField
             label="Time"
             openAt={NIGHT}

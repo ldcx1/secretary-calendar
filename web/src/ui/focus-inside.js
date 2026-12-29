@@ -31,7 +31,7 @@ export const useFocusInside = (ref, onClose) => {
       first.focus({ preventScroll: true })
     }
     const onKey = e => {
-      const isListOpen = !!box.querySelector('.wheels, [popover]') // Escape closes this list first.
+      const isListOpen = !!box.querySelector('.wheels, .choose-day, [popover]') // Escape closes this list first.
       if (e.key === 'Escape' && !isListOpen) {
         e.stopPropagation()
         e.preventDefault()

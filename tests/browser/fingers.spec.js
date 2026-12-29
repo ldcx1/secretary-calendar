@@ -69,6 +69,6 @@ test.describe('a small phone', () => {
     await expect(calendar.length).toHaveValue('1 h 30 min')
     const isCut = field => field.evaluate(element => element.scrollWidth > element.clientWidth)
     expect(await isCut(calendar.length)).toBe(false)
-    expect(await isCut(calendar.window.locator('.day-field > b'))).toBe(false)
+    expect(await isCut(calendar.day)).toBe(false)
   })
 })

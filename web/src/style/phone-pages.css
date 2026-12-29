@@ -25,6 +25,9 @@
 .wd.phone .page.tasks {
   padding: 0;
 }
+.wd.phone .page :is(.wheels, .choose-day) {
+  scroll-margin-bottom: 104px;
+}
 .wd.phone .page > .top {
   flex-wrap: wrap;
   min-height: 50px;

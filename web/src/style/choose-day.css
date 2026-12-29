@@ -1,0 +1,118 @@
+/* The days of a month below the field of a day (picker/days.jsx). It has the place and the ground of the lists of a time. */
+.wd .choose-day {
+  --row: 34px;
+  --dot: 32px;
+  --ink3: color-mix(in srgb, var(--ink) 80%, transparent);
+  grid-column: 1 / -1;
+  order: 2;
+  flex: 1 0 100%;
+  position: relative;
+  padding: 8px 10px 10px;
+  border-radius: 14px;
+  background: var(--field);
+  font-variant-numeric: tabular-nums;
+}
+.wd .choose-day > header {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding-bottom: 4px;
+}
+.wd .choose-day > header > b {
+  flex: 1;
+  padding-left: 10px;
+  font-size: 16px;
+  letter-spacing: var(--tight);
+  white-space: nowrap;
+}
+.wd .choose-day > header small {
+  font-size: inherit;
+  font-weight: 400;
+  color: var(--ink3);
+}
+.wd .days-of-month {
+  display: grid;
+}
+.wd .days-of-month > [role='row'] {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+.wd .days-of-month [role='columnheader'] {
+  height: 24px;
+  line-height: 24px;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ink3);
+}
+.wd .days-of-month [role='gridcell'] {
+  display: grid;
+  place-items: center;
+  height: var(--row);
+  font-size: 14.5px;
+  outline: 0;
+}
+.wd .days-of-month [role='gridcell'] > span {
+  display: grid;
+  place-items: center;
+  width: var(--dot);
+  height: var(--dot);
+  border-radius: 50%;
+  transition: background var(--fast);
+}
+.wd .days-of-month .beside {
+  color: var(--ink3);
+}
+.wd .days-of-month .today {
+  font-weight: 700;
+}
+.wd .days-of-month .today > span {
+  box-shadow: inset 0 0 0 1.5px var(--accent);
+}
+.wd .days-of-month [aria-selected='true'] > span {
+  background: var(--solid);
+  color: var(--on-solid);
+  font-weight: 600;
+}
+.wd .days-of-month [aria-disabled='true'] {
+  opacity: 0.38;
+  cursor: default;
+}
+.wd .days-of-month [role='gridcell']:focus-visible > span {
+  box-shadow:
+    0 0 0 2px var(--field),
+    0 0 0 4px var(--accent);
+}
+@media (hover: hover) {
+  .wd .days-of-month [role='gridcell']:not([aria-selected='true'], [aria-disabled='true']):hover > span {
+    background: var(--fill);
+  }
+}
+.wd .parts .choose-day {
+  background: var(--fill);
+}
+@media (pointer: coarse) {
+  .wd .choose-day {
+    --row: 44px;
+    --dot: 40px;
+  }
+}
+.wd.phone .choose-day {
+  --row: 44px;
+  --dot: 40px;
+  padding-inline: 4px;
+}
+.wd.phone .choose-day > header {
+  gap: 0;
+}
+.wd.phone .choose-day > header .b {
+  min-width: 40px;
+  height: 44px;
+  padding-inline: 8px;
+}
+.wd.phone .choose-day > header > b {
+  padding-left: 6px;
+}
+.wd.phone .days-of-month [role='gridcell'] {
+  font-size: 17px;
+}

@@ -60,7 +60,7 @@ test.describe('at midnight', () => {
     await calendar.write('Take out the rubbish')
     await expect(calendar.window).toContainText('Thu 24 Dec')
     await letTimePass(page, server, `${FRI}T00:10`, '20:00')
-    await expect(calendar.window.getByLabel(/^Day/)).toHaveValue(TODAY)
+    await expect(calendar.day).toHaveValue('Thu 24 Dec')
     await calendar.add()
     await calendar.question.fill('8')
     await page.keyboard.press('Enter')

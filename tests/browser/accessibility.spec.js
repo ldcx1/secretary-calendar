@@ -35,6 +35,11 @@ test('each control has a name for a screen reader', async ({ calendar, page }) =
   await expectNames(page, 'the calendar')
   const windows = {
     'a new task': () => calendar.button('New task (N)').click(),
+    'the days of a month': async () => {
+      await calendar.edit('Review the contract')
+      await calendar.day.click()
+      await expect(calendar.daysToChoose).toBeVisible()
+    },
     'a plan': () => calendar.button(/^Plan:/).click(),
     'the settings': () => calendar.menu('Settings'),
     'the programs': () => calendar.settings('Programs'),
@@ -45,6 +50,7 @@ test('each control has a name for a screen reader', async ({ calendar, page }) =
     await open()
     await expect(calendar.window).toBeVisible()
     await expectNames(page, name)
+    if (await calendar.daysToChoose.isVisible()) await page.keyboard.press('Escape')
     await page.keyboard.press('Escape')
     await calendar.expectClosed()
   }
@@ -58,7 +64,8 @@ test('each control has a name for a screen reader', async ({ calendar, page }) =
 test('a screen reader gets the name of each day and the habits behind other things', async ({ calendar }) => {
   await calendar.open()
   await expect(calendar.grid.getByRole('button', { name: /^Thursday 24 December.*Change the place/ })).toBeVisible()
-  await expect(calendar.grid.getByRole('button', { name: /^Habit, Write the novel/ })).toHaveCount(5)
+  const habits = calendar.grid.getByRole('button', { name: /^Habit, Write the novel/ })
+  await expect(calendar.seen(habits)).toHaveCount(5)
 })
 
 test('no key press lands on a part that a screen reader does not know', async ({ calendar }) => {

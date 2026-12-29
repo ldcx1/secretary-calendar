@@ -1,5 +1,6 @@
 // A rule is a text like "FREQ=WEEKLY;INTERVAL=2;BYDAY=MO,TH".
 import { useState } from 'react'
+import { DayField } from '../picker/day-field.jsx'
 import { dayOfRule, partsOf, RULE_DAYS, ruleWords } from '../repeat-words.js'
 import { DAYS, weekday } from '../time.js'
 import { Field, TextField } from '../ui/field.jsx'
@@ -59,12 +60,12 @@ export function Repeat({ value: rule, day, onChange }) {
           <option value="own">Other…</option>
         </select>
       </Field>
-      {isOwn && rule && <OwnRule letters={letters} onChange={onChange} rule={rule} />}
+      {isOwn && rule && <OwnRule day={day} letters={letters} onChange={onChange} rule={rule} />}
     </>
   )
 }
 
-function OwnRule({ rule, letters, onChange }) {
+function OwnRule({ rule, day, letters, onChange }) {
   const parts = partsOf(rule)
   const change = more => onChange(ruleOf({ ...parts, ...more }))
   const changeUnit = event => {
@@ -94,7 +95,7 @@ function OwnRule({ rule, letters, onChange }) {
       {parts.FREQ === 'WEEKLY' && (
         <Weekdays chosen={(parts.BYDAY || letters).split(',')} onChange={days => change({ BYDAY: days.join(',') })} />
       )}
-      <End onChange={change} parts={parts} />
+      <End day={day} onChange={change} parts={parts} />
     </div>
   )
 }
@@ -125,16 +126,16 @@ function Weekdays({ chosen, onChange }) {
 }
 
 // It ends on a day, or after some times, never both.
-const End = ({ parts, onChange }) => (
+const End = ({ parts, day, onChange }) => (
   <>
-    <label>
-      until{' '}
-      <input
-        onChange={event => onChange({ UNTIL: event.target.value.replaceAll('-', ''), COUNT: '' })}
-        type="date"
-        value={parts.UNTIL ? dayOfRule(parts.UNTIL) : ''}
-      />
-    </label>
+    <span>until</span>
+    <DayField
+      min={day}
+      name="until, the last day of the repeat"
+      none="no end"
+      onChange={last => onChange({ UNTIL: last ? last.replaceAll('-', '') : '', COUNT: '' })}
+      value={parts.UNTIL ? dayOfRule(parts.UNTIL) : null}
+    />
     <label>
       or{' '}
       <Input

@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import { addDays, dayShort } from '../time.js'
 import { isEnter } from './enter.js'
 import { Input } from './input.jsx'
 import { useLine } from './use-line.js'
@@ -55,35 +54,4 @@ export const TextLine = ({ value, onSend, ...rest }) => {
     }
   }
   return <Input {...rest} onBlur={send} onChange={write} onKeyDown={sendWithEnter} value={text} />
-}
-
-const openCalendarOfBrowser = e => {
-  try {
-    e.target.showPicker()
-  } catch {
-    // This browser has no such call. It shows its own field.
-  }
-}
-
-export const DayField = ({ value, onChange, none = 'No day', ...rest }) => {
-  const stepWithArrows = e => {
-    const step = { ArrowUp: 1, ArrowDown: -1 }[e.key]
-    if (value && step) {
-      e.preventDefault()
-      onChange(addDays(value, step))
-    }
-  }
-  return (
-    <span className="day-field">
-      <input
-        {...rest}
-        onChange={e => onChange(e.target.value || null)}
-        onClick={openCalendarOfBrowser}
-        onKeyDown={stepWithArrows}
-        type="date"
-        value={value || ''}
-      />
-      <b>{value ? dayShort(value) : none}</b>
-    </span>
-  )
 }

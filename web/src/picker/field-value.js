@@ -1,34 +1,25 @@
+// A value that you write in a field, or choose from what opens below it: a time, a length or a day.
 import { useRef } from 'react'
-import { useApp } from '../app/context.js'
 import { useOpenLists } from './open-lists.js'
-import { readLength, readTime } from './typed-time.js'
 import { useTyped } from './typed.js'
 
-const MORNING = '09:00'
-
-const readUpTo = max => text => {
-  const minutes = readLength(text)
-  return minutes && Math.min(max, minutes)
-}
-
-export const useTimeValue = ({
+// `read` makes a value from a text, or null. `first` is the value that the lists show when there is none yet, and with
+// `countsAtOnce` it is the value from then on.
+export const useFieldValue = ({
   value,
   onChange,
-  isTime,
+  read,
+  first,
+  countsAtOnce,
   isTouch,
-  openAt,
-  max,
-  opensWithFocus,
   disabled,
   onEnter,
   onOpen,
   input,
   lists,
 }) => {
-  const { start } = useApp()
-  const first = openAt ?? (isTime ? MORNING : start.settings.length)
   const valueOfOpening = useRef(null)
-  const typed = useTyped({ value, onChange, read: isTime ? readTime : readUpTo(max) })
+  const typed = useTyped({ value, onChange, read })
   const panel = useOpenLists({ input, lists, isTouch, onOpen })
 
   const openLists = () => {
@@ -37,9 +28,9 @@ export const useTimeValue = ({
     }
     typed.setWrong(null)
     panel.open()
-    const countsAtOnce = (isTouch || opensWithFocus) && !value
-    valueOfOpening.current = countsAtOnce ? first : null
-    if (countsAtOnce) {
+    const takesFirst = countsAtOnce && !value
+    valueOfOpening.current = takesFirst ? first : null
+    if (takesFirst) {
       onChange(first)
     }
   }
@@ -49,7 +40,7 @@ export const useTimeValue = ({
   }
   const pick = picked => {
     typed.clear()
-    onChange(isTime ? picked : Math.max(1, Math.min(max, picked)))
+    onChange(picked)
   }
   const leave = e => {
     if (!panel.contains(e.relatedTarget)) {
@@ -86,15 +77,16 @@ export const useTimeValue = ({
       onEnter(next)
     }
   }
-  return { typed, panel, first, openLists, backToField, pick, leave, takeBack, accept }
+  return { typed, panel, openLists, backToField, pick, leave, takeBack, accept }
 }
 
-const isPlainEnter = e => e.key === 'Enter' && !e.ctrlKey && !e.metaKey && !e.repeat
+// On a button, Enter is a press of this button.
+const isPlainEnter = e => e.key === 'Enter' && !e.ctrlKey && !e.metaKey && !e.repeat && !e.target.closest('button')
 
 export const keysOf = (field, { input, lists, onKeyDown }) => {
   const goToLists = () => {
     if (field.panel.isOpen) {
-      lists.current.querySelector('.wheel').focus()
+      lists.current.querySelector('.wheel, [role=gridcell][tabindex="0"]').focus()
     } else {
       field.openLists()
     }

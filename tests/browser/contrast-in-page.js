@@ -305,6 +305,30 @@ export function measureContrast({ colors, look }) {
     read('text of the time', when, form.querySelector('.info'))
     read('error of the time', when, form.querySelector('.info.bad'))
 
+    const cell = more => `<button role="gridcell" ${more}><span>1</span></button>`
+    const month = make(`
+      <div class="when"><div class="choose-day">
+        <header><b>x <small>x</small></b></header>
+        <div class="days-of-month"><div role="row"><span role="columnheader">x</span></div>
+          <div role="row">
+            ${cell('class="beside"')}${cell('class="today"')}${cell('aria-selected="true"')}${cell('')}
+          </div>
+        </div>
+      </div></div>`)
+    const underDays = fills(month.querySelector('.choose-day'), when)
+    readAll(month, underDays, [
+      ['choose a day: month', 'b'],
+      ['choose a day: year', 'b small'],
+      ['choose a day: name of a day', '[role=columnheader]'],
+      ['choose a day: a day', '[role=gridcell]:last-child > span'],
+      ['choose a day: a day of the next month', '.beside > span'],
+    ])
+    const today = month.querySelector('.today > span')
+    const ring = underDays.map(under => contrast(edgeOf(today, under), under))
+    report('choose a day: the ring of today', Number(Math.min(...ring).toFixed(2)), SIGN)
+    const chosenDay = month.querySelector('[aria-selected] > span')
+    read('choose a day: the chosen day', fills(chosenDay, underDays), chosenDay)
+
     const settings = make(`
       <div class="group"><div class="set">
         <div class="field sent"><span>x</span><span role="status">x</span></div>

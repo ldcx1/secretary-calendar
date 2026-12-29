@@ -22,7 +22,7 @@
   min-height: 46px;
   padding: 6px 14px;
 }
-.wd .set > * + :not(.wheels, .wrong)::before {
+.wd .set > * + :not(.wheels, .choose-day, .wrong)::before {
   content: '';
   position: absolute;
   inset: 0 14px auto;
@@ -70,7 +70,7 @@
 .wd .set .val select {
   max-width: 100%;
 }
-.wd .set :where(:not(.layer)) > input:is([type='text'], [type='url']):not(.time) {
+.wd .set :where(:not(.layer)) > input:is([type='text'], [type='url']):not(.time, .day) {
   flex: 0 1 220px;
   background-color: transparent;
   text-align: right;
@@ -79,6 +79,14 @@
 .wd .set input.time {
   flex: 0 0 auto;
   width: 96px;
+  text-align: center;
+  font-weight: 600;
+  background-color: var(--fill);
+  padding: 0 6px;
+}
+.wd .set input.day {
+  flex: 0 0 auto;
+  width: 116px;
   text-align: center;
   font-weight: 600;
   background-color: var(--fill);
@@ -158,9 +166,10 @@
     color: var(--ink);
   }
 }
-.wd .set > .wheels {
+.wd .set > :is(.wheels, .choose-day) {
+  order: 0;
   padding: 0;
-  margin: 0 14px 12px;
+  margin: 4px 14px 12px;
   background: var(--field);
 }
 .wd .set > .wrong {

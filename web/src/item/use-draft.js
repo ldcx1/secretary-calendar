@@ -7,6 +7,9 @@ import { useTitle } from './use-title.js'
 import { valuesOfNew, valuesOfStored, valuesOfWords } from './values.js'
 
 const hasDetails = row => !!(row.note || row.checklist?.length || row.children?.length || row.work)
+// A day that you chose and took back again is no change.
+const hasOther = (values, before) =>
+  Object.entries(values).some(([name, value]) => JSON.stringify(value) !== JSON.stringify(before[name]))
 
 export function useDraft({ id, draft: wanted = {}, block, loaded, unsaved }) {
   const { start, now } = useApp()
@@ -61,7 +64,7 @@ export function useDraft({ id, draft: wanted = {}, block, loaded, unsaved }) {
     specialDay: values.day || today,
     minutes: values.minutes || usualLength(start.settings, values.list_id),
     hasNoTime: values.noTime && !values.time,
-    isChanged: Object.keys(chosen).length > 0 || title.isChanged || newSubtask.isWritten,
+    isChanged: hasOther(chosen, before) || title.isChanged || newSubtask.isWritten,
     showsMore,
     showMore: () => setShowsMore(true),
     newSubtask,

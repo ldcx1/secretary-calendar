@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react'
 import { useApp } from '../app/context.js'
 import { get, newId, post } from '../door.js'
+import { DayField } from '../picker/day-field.jsx'
 import { TimeField } from '../picker/time-field.jsx'
 import { addDays, addMinutes, dayShort, length, minutesBetween, timeText } from '../time.js'
 import { Button } from '../ui/button.jsx'
-import { DayField, Field } from '../ui/field.jsx'
 
 const DAYS = 7
 const MOST_RECORDS = 40
@@ -48,9 +48,7 @@ function AddByHand({ owner, onClose }) {
   }
   return (
     <form className="when" onSubmit={save}>
-      <Field label="Day">
-        <DayField max={today} onChange={next => setDay(next || today)} value={day} />
-      </Field>
+      <DayField label="Day" max={today} onChange={setDay} value={day} />
       <TimeField label="From" onChange={setTime} value={time} />
       <TimeField kind="length" label="Length" onChange={next => next && setMinutes(next)} value={minutes} />
       <div className="quick">

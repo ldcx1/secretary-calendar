@@ -1,17 +1,24 @@
 import { useEffect, useRef, useState } from 'react'
+import { placeOf } from '../ui/box.js'
 
 const SPACE_AROUND = 12
 const PRESSES = ['pointerdown', 'pointerup', 'pointercancel']
 
 // The lists and the field that they belong to, with its label, come into sight. The field counts more.
 const scrollToLists = (lists, input) => {
-  const part = lists?.closest('.in')
-  if (!part) {
+  if (!lists) {
     return
   }
-  const visible = part.getBoundingClientRect()
-  const field = (input.closest('.field') || input).getBoundingClientRect()
-  const hiddenBelow = lists.getBoundingClientRect().bottom - visible.bottom + SPACE_AROUND
+  const labelled = input.closest('.field') || input
+  const part = lists.closest('.in')
+  if (!part) {
+    lists.scrollIntoView({ block: 'nearest' })
+    labelled.scrollIntoView({ block: 'nearest' })
+    return
+  }
+  const visible = placeOf(part)
+  const field = placeOf(labelled)
+  const hiddenBelow = placeOf(lists).bottom - visible.bottom + SPACE_AROUND
   const roomAbove = field.top - visible.top - SPACE_AROUND
   part.scrollTop += Math.min(Math.max(0, hiddenBelow), roomAbove)
 }

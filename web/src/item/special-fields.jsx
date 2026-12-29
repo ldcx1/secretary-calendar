@@ -1,10 +1,11 @@
 import { useApp } from '../app/context.js'
+import { DayField } from '../picker/day-field.jsx'
 import { TimeField } from '../picker/time-field.jsx'
 import { SpecialRemind } from '../special/remind.jsx'
 import { SpecialWhen } from '../special/when.jsx'
 import { detailsHint } from '../special/words.js'
 import { Switch } from '../ui/button.jsx'
-import { DayField, Field } from '../ui/field.jsx'
+import { Field } from '../ui/field.jsx'
 import { TextArea } from '../ui/input.jsx'
 
 export function SpecialTime({ draft }) {
@@ -12,9 +13,7 @@ export function SpecialTime({ draft }) {
   const { answer, change, specialDay, values } = draft
   return (
     <SpecialWhen day={specialDay} onChange={change} today={now.slice(0, 10)} values={values}>
-      <Field label="Day">
-        <DayField onChange={day => answer({ day })} value={specialDay} />
-      </Field>
+      <DayField label="Day" onChange={day => answer({ day })} value={specialDay} />
       <TimeField
         label="Time, if you want"
         openAt={start.settings.day_start}

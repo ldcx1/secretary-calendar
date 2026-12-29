@@ -12,7 +12,7 @@ test('three things with the same name at the same time: each one can be pressed,
   const lefts = boxes.map(box => Math.round(box.x)).sort((one, two) => one - two)
   expect(new Set(lefts).size, 'beside each other').toBe(3)
 
-  await yoga.nth(1).locator('.tt').click()
+  await calendar.clickTitle(yoga.nth(1))
   await calendar.window.getByRole('button', { name: 'Done', exact: true }).click()
   await calendar.expectMessage('Done: Yoga')
   const states = (await server.blocks('Yoga')).map(block => block.state)
@@ -132,7 +132,7 @@ test('text from right to left stands from right to left, and the time beside it 
     return left(0) > left(3)
   })
   expect(first, 'the first letter is at the right').toBe(true)
-  await block.locator('.tt').click()
+  await calendar.clickTitle(block)
   await expect(calendar.title).toHaveValue(name)
 })
 

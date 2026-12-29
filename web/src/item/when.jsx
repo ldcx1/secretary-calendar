@@ -1,9 +1,9 @@
 import { useState } from 'react'
 import { useApp } from '../app/context.js'
 import { overlapWords } from '../inside.js'
+import { DayField } from '../picker/day-field.jsx'
 import { TimeField } from '../picker/time-field.jsx'
 import { addDays, addMinutes, daysBetween, dayShort, timeText, usualLength } from '../time.js'
-import { DayField, Field } from '../ui/field.jsx'
 import { nextQuarterToday } from './free-hours.js'
 import { QuickAnswers } from './quick-answers.jsx'
 
@@ -49,9 +49,7 @@ export function When({ draft, blocks, save }) {
 
   return (
     <div aria-label="When" className={`when ${isAsking ? 'asking' : ''}`} role="group">
-      <Field label="Day">
-        <DayField onChange={moveDay} value={day} />
-      </Field>
+      <DayField label="Day" none="No day" onChange={moveDay} onOpen={turnListsOf('day')} value={day} />
       <TimeField
         opensWithFocus={isAsking}
         disabled={!day}
@@ -132,11 +130,10 @@ function WhenInWords({ draft, overlapping, onNoTime }) {
 }
 
 const LastDay = ({ draft: { change, values } }) => (
-  <Field label="Last day">
-    <DayField
-      min={values.day}
-      onChange={lastDay => change({ lastDay })}
-      value={values.lastDay && values.lastDay >= values.day ? values.lastDay : values.day}
-    />
-  </Field>
+  <DayField
+    label="Last day"
+    min={values.day}
+    onChange={lastDay => change({ lastDay })}
+    value={values.lastDay && values.lastDay >= values.day ? values.lastDay : values.day}
+  />
 )

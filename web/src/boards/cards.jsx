@@ -5,10 +5,11 @@ import { agentName } from '../agent-name.js'
 import { useCloseThis } from '../app/close-this.js'
 import { useApp } from '../app/context.js'
 import { door, rpc } from '../door.js'
+import { DayField } from '../picker/day-field.jsx'
 import { TimeField } from '../picker/time-field.jsx'
 import { addDays, dayShort, fromToText, length, minutesBetween, timeText } from '../time.js'
 import { Button } from '../ui/button.jsx'
-import { DayField, Field, Group } from '../ui/field.jsx'
+import { Group } from '../ui/field.jsx'
 import { Icon } from '../ui/icon.jsx'
 import { Popover } from '../ui/window.jsx'
 import { cardsOfDay, dayWords } from './lines.js'
@@ -169,9 +170,7 @@ function ChooseTime({ card, planned, day, time, onDay, onTime }) {
       help={planned ? null : 'This makes a task “Look at” in your calendar. You give the answer itself on the board.'}
       title={planned ? null : 'When do you look at it?'}
     >
-      <Field label="Day">
-        <DayField min={now.slice(0, 10)} none="" onChange={value => value && onDay(value)} value={day} />
-      </Field>
+      <DayField label="Day" min={now.slice(0, 10)} onChange={onDay} value={day} />
       <TimeField
         label={planned ? 'It starts at' : 'Time'}
         openAt={planned ? card.start.slice(11) : start.settings.day_start}

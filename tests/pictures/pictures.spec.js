@@ -83,6 +83,11 @@ picture('year', (calendar, { page }) => expect(page.locator('.year')).toContainT
   only: 'laptop',
 })
 picture('agenda', undefined, { view: 'Agenda' })
+picture('days-further', async (calendar, { page }) => {
+  await page.keyboard.press('ArrowRight')
+  await page.keyboard.press('ArrowRight')
+  await calendar.settled()
+})
 picture('new-task', calendar => calendar.write('Send the parcel tomorrow'))
 picture('new-task-asks', async calendar => {
   await calendar.write('Send the parcel tomorrow')
@@ -97,18 +102,22 @@ picture('time-list', async calendar => {
     await calendar.finger.swipe(minutes, { x: minutes.x, y: minutes.y - 7 * 44 })
   } else await calendar.time.fill('14:37')
 })
+picture('day-list', async calendar => {
+  await calendar.edit('Review the contract')
+  await calendar.day.click()
+})
 picture('length-list', async calendar => {
   await calendar.edit('Review the contract')
   await calendar.length.click()
 })
 picture('task', calendar => calendar.edit('Review the contract'))
-picture('habit-day', (calendar, { today }) => calendar.frame('Write the novel', today).locator('.tt').click())
+picture('habit-day', (calendar, { today }) => calendar.clickTitle(calendar.frame('Write the novel', today)))
 picture('frame-day', calendar => showDay(calendar, goBack, 1), { view: 'Day' })
 picture(
   'frame-card',
   async (calendar, { today }) => {
     await showDay(calendar, goBack, 1)
-    await calendar.frame('Job', dayAfter(today, -1)).locator('.tt').click()
+    await calendar.clickTitle(calendar.frame('Job', dayAfter(today, -1)))
   },
   { view: 'Day' },
 )
@@ -121,7 +130,7 @@ picture(
   'subtasks-card',
   async (calendar, { today }) => {
     await showDay(calendar, goForward, 2)
-    await calendar.frame('Renew the balcony', dayAfter(today, 2)).locator('.tt').click()
+    await calendar.clickTitle(calendar.frame('Renew the balcony', dayAfter(today, 2)))
   },
   { view: 'Day' },
 )
