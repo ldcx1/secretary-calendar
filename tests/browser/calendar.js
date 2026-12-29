@@ -256,8 +256,9 @@ export class Calendar {
     }, words)
   }
 
+  /** It waits until the days stand still: before that, nobody can press the things of a day that comes in. */
   async clickTitle(block) {
-    const title = block.locator('.tt')
+    const title = this.seen(block.locator('.tt'))
     await title.evaluate(pullOutUpOrDown)
     await title.click()
   }

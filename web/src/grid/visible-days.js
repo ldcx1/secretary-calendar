@@ -8,17 +8,26 @@ const lanesArea = (box, scroller) => {
   return { left: left + rail, right: left + scroller.clientWidth }
 }
 
-const isInside = ({ left, right }, zoom) => {
+/** How much of an element you see from side to side, in pixels. */
+const seenWidth = (box, scroller) => {
+  const { left, right } = lanesArea(box, scroller)
+  const zoom = zoomOf(box)
   return element => {
     const place = placeOf(element, zoom)
-    return place.right > left + 1 && place.left < right - 1
+    return Math.min(place.right, right) - Math.max(place.left, left)
   }
 }
+const isSeen = width => width > 1
 
 export const hideOthers = (box, scroller) => {
   const parts = [...box.querySelectorAll('.ln, .hd, .cl [role=listitem], .cl .more-link')]
-  const isVisible = parts.map(isInside(lanesArea(box, scroller), zoomOf(box)))
-  parts.forEach((part, index) => part.toggleAttribute('inert', !isVisible[index]))
+  const widths = parts.map(seenWidth(box, scroller))
+  parts.forEach((part, index) => {
+    part.toggleAttribute('inert', !isSeen(widths[index]))
+    if (part.querySelector(':scope > .long')) {
+      part.style.setProperty('--seen', `${widths[index]}px`) // for its name: style/strip.css
+    }
+  })
 }
 
 const heightOf = element => placeOf(element).height
@@ -36,7 +45,8 @@ const isMeasured = cell => [...listOf(cell).children].every(block => block.style
  */
 export const fitWholeDays = (box, scroller) => {
   const row = box.querySelector('.below > [role=row]')
-  const cells = [...(row?.querySelectorAll('.cl') ?? [])].filter(isInside(lanesArea(box, scroller), zoomOf(box)))
+  const widthOf = seenWidth(box, scroller)
+  const cells = [...(row?.querySelectorAll('.cl') ?? [])].filter(cell => isSeen(widthOf(cell)))
   if (!cells.length) {
     return 0
   }

@@ -7,7 +7,7 @@ import { eventsOf } from './events.js'
 import { Rail } from './rail.jsx'
 import { isInRows, VIEWS } from './views.js'
 
-const useDaysView = ({ api, day, first, settings, view }, latest) => {
+const useDaysView = ({ api, day, first, isSeen, settings, view }, latest) => {
   const box = useRef(null)
   const scroller = useRef(null)
   const root = useRef(null)
@@ -20,8 +20,8 @@ const useDaysView = ({ api, day, first, settings, view }, latest) => {
     return () => days.current.destroy()
   }, [])
   useEffect(() => {
-    days.current.show(view, day, first)
-  }, [view, day, first])
+    days.current.show(view, day, first, isSeen)
+  }, [view, day, first, isSeen])
   useEffect(() => {
     days.current.setFirstDayOfWeek(settings)
   }, [settings.first_day])

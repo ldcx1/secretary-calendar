@@ -42,6 +42,13 @@ export class Finger {
     await this.#touch('touchEnd')
   }
 
+  /** The finger is still quick when it goes up, so what it moves rolls on. */
+  async flick(from, to) {
+    await this.down(from)
+    await this.move(from, to)
+    await this.up()
+  }
+
   /** Move a list or a page, and stop before the finger goes up: so it does not roll on. */
   async swipe(from, to) {
     await this.down(from)

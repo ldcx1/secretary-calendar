@@ -21,7 +21,6 @@ function GridView() {
   const app = useApp()
   const {
     act,
-    beginWith,
     data,
     day,
     first,
@@ -65,11 +64,12 @@ function GridView() {
         day={day}
         first={first}
         ghosts={ghosts}
+        isSeen={app.isSeen}
         last={last}
         now={now}
         onDay={(day, element) => setOpen({ is: 'day', day, at: where(element) })}
         onDays={(days, element) => setOpen({ is: 'places', days, at: where(element) })}
-        onFirst={beginWith}
+        onFirst={app.sayFirst}
         onHint={(text, bad) => setHint(text && { text, bad })}
         onLater={startLater}
         onMove={blockMover(app)}

@@ -165,7 +165,7 @@ export const makeDaysView = ({ box, scroller, root }, latest) => {
   return {
     calendar,
     /** Go to these days. `nextFirst` is the first one that you see, when the view has hours. */
-    show(nextView, nextDay, nextFirst) {
+    show(nextView, nextDay, nextFirst, isSeen) {
       const isOther = nextView !== view || !isBegun
       view = nextView
       isBegun = true
@@ -175,7 +175,7 @@ export const makeDaysView = ({ box, scroller, root }, latest) => {
         measure()
       } else if (isOther) {
         showLanes(nextFirst)
-      } else {
+      } else if (!isSeen) {
         strip.goTo(laneOf(nextFirst, view))
       }
     },

@@ -25,6 +25,7 @@ The API and the form of the data stay the same.
 - A menu, a list and a window stay inside the page, also when Hermes shows its page larger or smaller (its setting from 50 % to 200 %).
   A task that you pull stays under the hand there.
 - The head of a day stands exactly above its day, in each view and at each size.
+- The name of a place shows its last letter as a whole.
 - You can pull something from the panel at the side into the room for a whole day.
 - A form closes without a question when each value is the same again as before.
 

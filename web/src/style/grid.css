@@ -170,6 +170,9 @@
   font-weight: inherit;
   color: var(--name);
   min-width: 0;
+  /* The browser cuts at a whole pixel. Without this one, the last letter loses its edge. */
+  padding-inline-end: 1px;
+  margin-inline-end: -1px;
   overflow: hidden;
   text-overflow: ellipsis;
 }

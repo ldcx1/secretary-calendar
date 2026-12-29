@@ -11,37 +11,43 @@ const nearest = (day, first, last) => {
   return day > last ? last : day
 }
 
+// `isSeen`: the strip stands at this day already. To send it there would take it back from a hand that goes on.
+const NOT_SCROLLED = { to: null, isSeen: false }
+
 export const useShownDays = ({ day, setDay, view, setView, settings }) => {
-  const [scrolledTo, setScrolledTo] = useState(null)
+  const [scrolled, setScrolled] = useState(NOT_SCROLLED)
   const newest = useRef(null) // the first day, also when a second step comes before the page is drawn again
   if (!day) {
     return { setDay, setView }
   }
   const firstDayOfWeek = settings.first_day
-  const first = scrolledTo ?? firstOf(view, day, firstDayOfWeek)
+  const first = scrolled.to ?? firstOf(view, day, firstDayOfWeek)
   const last = lastOf(view, first)
   newest.current = first
   const chooseDay = next => {
-    setScrolledTo(null)
+    setScrolled(NOT_SCROLLED)
     setDay(next)
   }
-  const beginWith = next => {
+  const beginWith = (next, isSeen) => {
     newest.current = next
-    setScrolledTo(next)
+    setScrolled({ to: next, isSeen })
     setDay(current => nearest(current, next, lastOf(view, next)))
   }
   const turn = direction => chooseDay(turnPage({ view, day, first }, firstDayOfWeek, direction))
   return {
     first,
     last,
+    isSeen: scrolled.isSeen,
     setDay: chooseDay,
     setView: next => {
-      setScrolledTo(null)
+      setScrolled(NOT_SCROLLED)
       setView(next)
     },
-    beginWith,
+    /** The strip has scrolled to this day. */
+    sayFirst: next => beginWith(next, true),
     turn,
     /** One day further, or one page where the days do not stand beside each other. */
-    step: direction => (goesByDays(view) ? beginWith(addLanes(newest.current, direction, view)) : turn(direction)),
+    step: direction =>
+      goesByDays(view) ? beginWith(addLanes(newest.current, direction, view), false) : turn(direction),
   }
 }

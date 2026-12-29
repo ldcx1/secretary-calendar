@@ -11,6 +11,7 @@ const NEAR_THE_END = 40 // lanes
 const LEAST_RAIL = 40 // Pixels for the names of the hours. They also take the pixels that no lane can have.
 const REST_AFTER = 120 // Milliseconds. Before that, the hand or the page can still go on.
 const GOES_ON_AFTER = 48 // pixels: a shorter pull goes back to the day where it began.
+const FINGER_GOES_AFTER = 6 // Pixels. Before that, nobody knows whether it goes up or to the side.
 const SIDE = 3 // Pixels that the colour of a place leaves free on each side of a day.
 const LEAST_PART = 1 / 64 // The browser counts in such parts of a pixel, and it cuts off the rest.
 
@@ -33,8 +34,10 @@ export const makeStrip = ({ box, scroller, drawFrom, isPulling, onFirst, onRest 
   let goal = null // The lane to which the page scrolls by itself.
   let restedAt = 0
   let isTouched = false
+  let touchedAt = null // Where the finger came down, until it is clear where it goes.
   let isOn = false
   let timer = 0
+  let frame = 0
 
   const setSizes = sizes => {
     for (const [name, pixels] of Object.entries(sizes)) {
@@ -64,11 +67,13 @@ export const makeStrip = ({ box, scroller, drawFrom, isPulling, onFirst, onRest 
     }
   }
 
+  // The strip has two ends, and the days have none. What is pulled needs the lanes where it is.
+  const mustBeginAgain = lane => Math.abs(lane - begin - HALF) > HALF - NEAR_THE_END && !isPulling()
   const jump = lane => {
     goal = null
     first = lane
     restedAt = lane
-    if (Math.abs(lane - begin - HALF) > HALF - NEAR_THE_END) {
+    if (mustBeginAgain(lane)) {
       begin = lane - HALF
       draw(lane - shape.beside)
     } else {
@@ -108,15 +113,27 @@ export const makeStrip = ({ box, scroller, drawFrom, isPulling, onFirst, onRest 
     }
     goal = null
     say(nearest)
-    drawAround(nearest)
-    if (nearest !== restedAt) {
-      restedAt = nearest
+    const isOther = nearest !== restedAt
+    restedAt = nearest
+    if (mustBeginAgain(nearest)) {
+      jump(nearest)
+    } else {
+      drawAround(nearest)
+    }
+    if (isOther) {
       onRest()
     }
   }
+  // A busy page hears late of the hand, but always before it draws. So the last look is just before the next drawing.
   const restSoon = () => {
+    stopWaiting()
+    timer = setTimeout(() => {
+      frame = requestAnimationFrame(rest)
+    }, REST_AFTER)
+  }
+  const stopWaiting = () => {
     clearTimeout(timer)
-    timer = setTimeout(rest, REST_AFTER)
+    cancelAnimationFrame(frame)
   }
   const say = lane => {
     if (lane !== first) {
@@ -139,18 +156,41 @@ export const makeStrip = ({ box, scroller, drawFrom, isPulling, onFirst, onRest 
   const takeOver = () => {
     goal = null
     scroller.classList.remove('by-finger')
-  }
-  const onTouch = event => {
-    isTouched = event.touches.length > 0
-    takeOver()
-    scroller.classList.add('by-finger')
     restSoon()
   }
 
-  scroller.addEventListener('scroll', onScroll, { passive: true })
-  for (const name of ['touchstart', 'touchend', 'touchcancel']) {
-    scroller.addEventListener(name, onTouch, { passive: true })
+  const pointOfTouch = ({ touches: [touch] }) => ({ x: touch.clientX, y: touch.clientY })
+  // Only a finger that goes to the side stops at a day. A swipe up is never quite straight, and the browser would take
+  // its little way to the side as a wish for the next day.
+  const onTouchMove = event => {
+    if (!touchedAt) {
+      return
+    }
+    const { x, y } = pointOfTouch(event)
+    const [aside, up] = [Math.abs(x - touchedAt.x), Math.abs(y - touchedAt.y)]
+    if (Math.max(aside, up) > FINGER_GOES_AFTER) {
+      touchedAt = null
+      scroller.classList.toggle('by-finger', aside > up)
+    }
   }
+  const onTouchEnd = event => {
+    isTouched = event.touches.length > 0
+    restSoon()
+  }
+  // What the finger does goes to the element where it began. New data take that block out of the page, and then the
+  // scroller hears nothing more of the finger.
+  const onTouchStart = event => {
+    isTouched = true
+    touchedAt = pointOfTouch(event)
+    takeOver()
+    event.target.addEventListener('touchmove', onTouchMove, { passive: true })
+    event.target.addEventListener('touchend', onTouchEnd, { passive: true })
+    event.target.addEventListener('touchcancel', onTouchEnd, { passive: true })
+  }
+
+  scroller.addEventListener('scroll', onScroll, { passive: true })
+  // The head of a frame keeps its touches for itself (hold.js), so this looks before it.
+  scroller.addEventListener('touchstart', onTouchStart, { passive: true, capture: true })
 
   return {
     takeOver,
@@ -190,7 +230,7 @@ export const makeStrip = ({ box, scroller, drawFrom, isPulling, onFirst, onRest 
       }
       first = lane
       const isDrawn = Math.abs(lane - position()) <= shape.beside
-      if (isDrawn) {
+      if (isDrawn && !mustBeginAgain(lane)) {
         glide(lane)
       } else {
         jump(lane)
@@ -209,6 +249,6 @@ export const makeStrip = ({ box, scroller, drawFrom, isPulling, onFirst, onRest 
       goal = null
     },
     width: () => width,
-    destroy: () => clearTimeout(timer),
+    destroy: stopWaiting,
   }
 }

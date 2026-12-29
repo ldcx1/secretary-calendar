@@ -161,3 +161,19 @@
 .wd .lanes .cl .ev {
   margin-inline: 5px 6px;
 }
+/* The name of a thing of some days stays in sight while its first day is beside the page. `hidden` would hold it.
+   It has one line, so the thing keeps its height when you see less of it. --seen: the width that you see of it. */
+.wd .lanes .cl .ev.long {
+  overflow: clip;
+}
+.wd .lanes .cl .ev.long .in {
+  position: sticky;
+  left: calc(var(--rail) + 14px);
+  max-width: calc(var(--seen) - 28px);
+}
+.wd .lanes .cl .ev.long .tt {
+  display: block;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  mask-image: none;
+}

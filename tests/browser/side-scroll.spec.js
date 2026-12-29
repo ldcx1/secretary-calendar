@@ -2,18 +2,22 @@
 import { middle } from './calendar.js'
 import { dayAfter, expect, FRI, MON, SAT, SUN, test, TODAY, TUE, WED } from './fixtures.js'
 
-/** Two fingers on a trackpad: many small steps, and never quite straight. */
+const A_STEP_TAKES = 12 // milliseconds
+
+/** Two fingers on a trackpad: many small steps, and never quite straight. They do not wait for the page. */
 const twoFingers = async (calendar, { x, y }, steps = 20) => {
   const { page } = calendar
   const { left, right, top, bottom } = await calendar.hoursArea()
   await page.mouse.move((left + right) / 2, (top + bottom) / 2)
+  const sent = []
   for (let step = 0; step < steps; step++) {
-    await page.mouse.wheel(x / steps, y / steps)
-    await calendar.nextDrawing()
+    sent.push(page.mouse.wheel(x / steps, y / steps))
+    await new Promise(resolve => setTimeout(resolve, A_STEP_TAKES))
   }
+  await Promise.all(sent)
 }
 
-const widthOfDay = async calendar => (await calendar.column(TODAY).boundingBox()).width
+const widthOfDay = async (calendar, day = TODAY) => (await calendar.column(day).boundingBox()).width
 const topOfHours = calendar => calendar.scroller.evaluate(el => el.scrollTop)
 const lanesInThePage = calendar => calendar.grid.locator('.ln').count()
 
@@ -41,6 +45,22 @@ test('two fingers that go up and down never move the days', async ({ calendar })
   await twoFingers(calendar, { x: 90, y: 300 })
   expect(await topOfHours(calendar)).toBeGreaterThan(top + 200)
   await calendar.expectFirstDay(MON)
+})
+
+test('the strip never goes back while two quick fingers go on', async ({ calendar }) => {
+  await calendar.open()
+  const wayBack = await calendar.scroller.evaluateHandle(scroller => {
+    const way = { most: 0 }
+    let last = scroller.scrollLeft
+    scroller.addEventListener('scroll', () => {
+      way.most = Math.max(way.most, last - scroller.scrollLeft)
+      last = scroller.scrollLeft
+    })
+    return way
+  })
+  await twoFingers(calendar, { x: (await widthOfDay(calendar)) * 50.6, y: 0 }, 90)
+  await calendar.expectFirstDay(dayAfter(MON, 51))
+  expect(await wayBack.evaluate(way => way.most)).toBeLessThan(1)
 })
 
 test('a small push goes back, and the hours are where they were', async ({ calendar }) => {
@@ -123,6 +143,50 @@ test('after a long way the page has only the days near the ones that you see', a
   await expect(calendar.block('Water the lemon tree', { day: far })).toBeVisible()
   await page.keyboard.press('t')
   await calendar.expectFirstDay(MON)
+})
+
+test('the days have no end: the strip begins again before it is used up', async ({ calendar, page }) => {
+  await calendar.open()
+  await calendar.scroller.evaluate(scroller => (scroller.scrollLeft = 0))
+  await expect.poll(async () => (await calendar.days())[0] < dayAfter(MON, -390)).toBe(true)
+  await expect.poll(() => calendar.offTheEdge()).toBeLessThan(0.5)
+  const [first] = await calendar.days()
+  await page.keyboard.press('ArrowLeft')
+  await calendar.expectFirstDay(dayAfter(first, -1))
+  await twoFingers(calendar, { x: -(await widthOfDay(calendar, dayAfter(first))) * 2.7, y: 0 })
+  await calendar.expectFirstDay(dayAfter(first, -4))
+})
+
+test(
+  'a thing of some days shows its name while its first day is beside the page',
+  { tag: '@everywhere' },
+  async ({ calendar, server }) => {
+    await server.add('Holiday by the sea', { start: dayAfter(MON, -6), end: dayAfter(MON, 14), all_day: true })
+    await calendar.open()
+    const { left, right } = await calendar.hoursArea()
+    const name = await calendar.block('Holiday by the sea').locator('.tt').boundingBox()
+    expect(name.x).toBeGreaterThan(left)
+    expect(name.x + name.width).toBeLessThan(right)
+  },
+)
+
+test('on its last day a thing keeps its height, and its name has the room of one day', async ({
+  calendar,
+  page,
+  server,
+}) => {
+  await server.add('Our holiday in the small house by the sea', { start: MON, end: dayAfter(TUE), all_day: true })
+  await calendar.open()
+  const name = calendar.block('Our holiday in the small house by the sea').locator('.tt')
+  const before = await name.boundingBox()
+  await page.keyboard.press('ArrowRight')
+  await calendar.expectFirstDay(TUE)
+  const day = await calendar.column(TUE).boundingBox()
+  await expect.poll(async () => (await name.boundingBox()).width).toBeLessThan(day.width)
+  const after = await name.boundingBox()
+  expect(after.x).toBeGreaterThan(day.x)
+  expect(after.x + after.width).toBeLessThan(day.x + day.width)
+  expect(after.height).toBe(before.height)
 })
 
 test('a head stays above its day while the strip moves', async ({ calendar, page }) => {
@@ -314,5 +378,52 @@ test.describe('with a finger', { tag: '@phone' }, () => {
     await expect.poll(() => topOfHours(calendar)).toBeGreaterThan(top + 60)
     expect(await calendar.days()).toEqual(days)
     expect(await calendar.offTheEdge()).toBeLessThan(0.5)
+  })
+
+  test('a quick swipe up is never quite straight, and the days stay', async ({ calendar, page }) => {
+    await calendar.open()
+    const days = await calendar.days()
+    const { left, top: high, bottom } = await calendar.hoursArea()
+    for (const aside of [25, -25]) {
+      await calendar.scrollTo('08:00')
+      const from = { x: left + 150, y: bottom - 160 }
+      await calendar.finger.flick(from, { x: from.x + aside, y: high + 60 })
+      await page.waitForTimeout(800)
+      expect(await calendar.days()).toEqual(days)
+    }
+  })
+
+  test('new data come while a finger is down, and the strip stops at the edge of a day', async ({
+    calendar,
+    page,
+    server,
+  }) => {
+    await calendar.open()
+    const from = middle(await calendar.block('The studio').boundingBox())
+    await calendar.finger.down(from)
+    await server.add('Water the lemon tree', { start: `${TODAY}T18:00`, minutes: 60 })
+    await calendar.comeBack()
+    await expect(calendar.block('Water the lemon tree')).toHaveCount(1)
+    await calendar.finger.move(from, { x: from.x - 60, y: from.y + 5 })
+    await page.waitForTimeout(400)
+    expect(await calendar.offTheEdge(), 'the strip waits for the finger').toBeGreaterThan(20)
+    await calendar.finger.up()
+    await expect.poll(() => calendar.offTheEdge()).toBeLessThan(0.5)
+  })
+
+  test('a swipe on the head of a frame goes to another day, or through the hours', async ({ calendar, page }) => {
+    await calendar.open()
+    const { left, right, bottom } = await calendar.hoursArea()
+    await calendar.finger.swipe({ x: left + 40, y: bottom - 160 }, { x: right - 40, y: bottom - 160 })
+    await calendar.expectFirstDay(WED)
+    await calendar.scrollTo('06:00')
+    const head = middle(await calendar.frame('Job', WED).locator('.tt').boundingBox())
+    await calendar.finger.flick(head, { x: head.x - 40, y: head.y - 300 })
+    await page.waitForTimeout(800)
+    expect((await calendar.days())[0]).toBe(WED)
+
+    await calendar.scrollTo('06:00')
+    await calendar.finger.swipe(head, { x: head.x + 220, y: head.y + 12 })
+    await calendar.expectFirstDay(TUE)
   })
 })

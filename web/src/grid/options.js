@@ -11,6 +11,8 @@ import interaction from './interaction.js'
 import { makeHint, pointerOptions } from './pointer.js'
 import { daysAhead, isInRows, OWN_VIEWS, VIEWS } from './views.js'
 
+const ONE_DAY = 24 * 60 * 60 * 1000 // milliseconds
+
 const FIXED = {
   plugins: [theme, interaction, timeGrid, dayGrid],
   views: OWN_VIEWS,
@@ -90,6 +92,8 @@ const timeOptions = latest => ({
 
 const minutesOf = ({ start, end }, block) => (block.all_day || !start ? 0 : (end - start) / 60000)
 
+const isOfSomeDays = ({ allDay, start, end }) => allDay && end - start > ONE_DAY
+
 const heightClass = (minutes, view) => {
   if (isInRows(view.type)) {
     return 'inrow'
@@ -116,6 +120,7 @@ const blockClass = (info, picked) => {
     minutes && minutes < 30 ? 'tiny' : '',
     heightClass(minutes, info.view),
     block.all_day ? 'all' : '',
+    isOfSomeDays(event) ? 'long' : '',
     ghost ? 'ghost' : '',
     old ? 'old' : '',
     count === 'today' ? 'now' : '',
