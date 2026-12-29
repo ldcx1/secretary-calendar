@@ -22,7 +22,8 @@ SIGN_IN_PAGE = "https://accounts.google.com/o/oauth2/v2/auth"
 
 
 def sign_in(client, path, browse=True, say=print, wait=300):
-    """`client` is the file of the OAuth client, `path` the file for the key, `wait` the seconds for the person."""
+    """`client` is the file of the OAuth client or an older key, `path` the file for the new key, `wait` the seconds for
+    the person."""
     client_id, client_secret = _read_client(client)
     verifier = secrets.token_urlsafe(64)
     with _AnswerServer(state=secrets.token_urlsafe(24)) as server:
@@ -56,10 +57,12 @@ def sign_out(path):
 
 
 def _read_client(path):
+    """The file from Google has the client in "installed". Our own key file has the same two values without it."""
     try:
-        client = json.loads(pathlib.Path(path).read_text(encoding="utf-8"))["installed"]
+        saved = json.loads(pathlib.Path(path).read_text(encoding="utf-8"))
+        client = saved.get("installed", saved)
         return str(client["client_id"]), str(client.get("client_secret") or "")
-    except (OSError, ValueError, KeyError, TypeError):
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
         raise Problem("This is not the file of an OAuth client of the type “Desktop app”") from None
 
 

@@ -72,9 +72,16 @@ class SignIn(Copying):
             with self.assertRaisesRegex(google.Problem, text):
                 self.sign_in(**how)
             self.assertFalse((self.folder / "new-token").exists())
-        (self.folder / "client.json").write_text('{"web": {}}')
-        with self.assertRaisesRegex(google.Problem, "Desktop app"):
-            login.sign_in(self.folder / "client.json", self.key)
+        for other in ('{"web": {}}', "[]", '{"installed": null}'):
+            (self.folder / "client.json").write_text(other)
+            with self.assertRaisesRegex(google.Problem, "Desktop app"):
+                login.sign_in(self.folder / "client.json", self.key)
+
+    def test_sign_in_again_with_the_old_key(self):
+        """Google shows the secret of a client only one time, and the person deleted that file."""
+        with mock.patch.object(self, "client", return_value=self.key):
+            key = json.loads(self.sign_in().read_text())
+        self.assertEqual(key, {"client_id": "client-1", "client_secret": "secret-1", "refresh_token": "refresh-new"})
 
     def test_a_program_that_connects_and_says_nothing(self):
         """Each program on this computer can find the port. It must not stop the answer of the browser."""

@@ -38,7 +38,7 @@ def _arguments(commands):
     parser = argparse.ArgumentParser(prog="core.google", description="The copy in a Google calendar")
     parser.add_argument("what", choices=commands)
     parser.add_argument("--data", default=os.environ.get("CALENDAR_DATA", "data"), help="the folder with data.db")
-    parser.add_argument("--client", help="the file of the OAuth client, from the Google Cloud console")
+    parser.add_argument("--client", help="the file of the OAuth client from the Google Cloud console, or an older key")
     parser.add_argument("--token", help="the file for the key, when it is not beside data.db")
     parser.add_argument("--no-browser", action="store_true", help="only write the address of the page")
     return parser.parse_args()

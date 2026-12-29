@@ -24,7 +24,8 @@ python3 -m core.google login --client ~/Downloads/client.json \
    Without Hermes: run it in the folder of the calendar, and give your own folder with `--data`.
 
 5. Switch on **Settings, Google copy** in the calendar. The first copy comes in a few minutes.
-6. Delete the JSON file from step 3. The key file has all that the program needs.
+6. Delete the JSON file from step 3. The key file `google-token` in the folder of the data has all that the program needs, also
+   for a new sign-in.
 
 - **What comes back:** a new time, a new title, a delete and a new event from the phone. When both sides changed, the version
   here wins. All of it is in "Changes" with an undo, and a delete goes to the bin. You can switch the way back off.
@@ -37,5 +38,7 @@ python3 -m core.google login --client ~/Downloads/client.json \
 - **Hermes on another machine, without a browser:** sign in on your laptop with `--token FILE`, and copy the file.
 - **Hermes without internet:** run `python3 -m core.google run` in another place on the same data, or `once` from a timer.
   It needs only `oauth2.googleapis.com` and `www.googleapis.com`.
+- **When the access has ended,** for example after six months without use: sign in again with the command of step 4. Give the old
+  key file with `--client`: Google shows the secret of a client only one time.
 - **End it:** `python3 -m core.google logout --data ...` ends the access and removes the key. Delete the calendar in Google by
   hand.
