@@ -319,6 +319,16 @@ class Back(Copying):
         self.assertIn("Trip north", self.titles())
         self.assertEqual(len(self.google.shown()), 4)
 
+    def test_the_list_for_new_events_was_removed(self):
+        phone = self.cal.put_simple("list", {"name": "Phone"}, "you")["id"]
+        self.set(list=phone)
+        self.cal.drop_simple("list", phone, "you")
+        self.set(on=False)
+        setting = self.cal.settings()["google"]
+        self.assertEqual((setting["on"], setting["list"]), (False, "inbox"))
+        with self.assertRaisesRegex(Wrong, "this list does not exist"):
+            self.set(list=phone)
+
     def test_both_sides_changed(self):
         key = self.add("Call Ana", "2026-12-24T14:00", 30)
         self.go()

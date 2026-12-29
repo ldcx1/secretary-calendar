@@ -170,12 +170,16 @@ class SettingsPart:
         return {key: number(minutes, 1, LONGEST, "lengths") for key, minutes in known.items()}
 
     def _clean_google(self, value):
-        if not self.store.get("list", value["list"]):
-            raise Wrong("this list does not exist")
+        chosen = value["list"]
+        if not self.store.get("list", chosen):
+            was_removed = chosen == self.settings()["google"]["list"]
+            if not was_removed:
+                raise Wrong("this list does not exist")
+            chosen = "inbox"
         switches = {name: bool(value[name]) for name in ("on", "back", "notes", "habits", "places")}
         return {
             "name": line(value["name"], 80) or "Secretary Calendar",
-            "list": value["list"],
+            "list": chosen,
             "new": one_of(value["new"], IN_GOOGLE, "new"),
             **switches,
         }
