@@ -42,8 +42,16 @@ def show(cal, args):
         "now": data["now"],
         "zone": data["zone"],
         "days": days,
+        "stays": [_stay(cal, stay) for stay in data["stays"]],
         "need_a_time": [_habit_without_a_time(habit) for habit in data["to_place"]],
     }
+
+
+def _stay(cal, stay):
+    weekdays = [number for number, parts in enumerate(stay["week"]) if parts is not None]
+    is_each_day = len(weekdays) == len(stay["week"])
+    entry = {"id": stay["id"], "what": cal.name_of_stay(stay), "first": stay["first"], "last": stay["last"]}
+    return entry if is_each_day else {**entry, "weekdays": weekdays}
 
 
 def _empty_days(cal, room, start, end):

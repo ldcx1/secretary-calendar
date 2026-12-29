@@ -3,7 +3,7 @@
 DAY = {"type": "string", "description": "A day, YYYY-MM-DD. Without it: today"}
 UNTIL = {"type": "string", "description": "The last day, YYYY-MM-DD. Without it: only the first day"}
 MOST_CHANGES = 50
-KINDS_OF_CHANGE = ("add", "place", "edit", "done")
+KINDS_OF_CHANGE = ("add", "place", "edit", "done", "stay")
 
 
 def _tool(name, description, arguments, required=()):
@@ -25,7 +25,8 @@ SCHEMAS = [
         "Show the calendar of some days (31 at most): events, tasks and habits with their hours, the place of each day "
         "(home, office, ...), free time, and habits that still need a time. A block with `frame` is a habit in which "
         "other things may stand, for example the hours at work: they do not overlap with it. Use the owner and key of "
-        "a block to change it with calendar_change. The answer says what day and hour it is.",
+        "a block to change it with calendar_change. `stays`: times with other places than in the normal week. The "
+        "answer says what day and hour it is.",
         {"from": DAY, "to": UNTIL},
     ),
     _tool(
@@ -71,7 +72,8 @@ SCHEMAS = [
     ),
     _tool(
         "calendar_change",
-        "Add or change tasks and events. The changes become a proposal, and the person says yes or no in the calendar. "
+        "Add or change tasks and events, and where the person will be. The changes become a proposal, and the person "
+        "says yes or no in the calendar. "
         "Times are on the clock of the person, without a zone. "
         'Each change is one of: {"do":"add","item":{"title","kind":"task|event","start":"YYYY-MM-DDTHH:MM" (or '
         '"YYYY-MM-DD" for the whole day),"end" or "minutes","list":"its name","note","steps":[text],"tags":[text],'
@@ -82,8 +84,12 @@ SCHEMAS = [
         'time; owner and key come from calendar_show), {"do":"edit","owner","set":{"title","note","tags","minutes",'
         '"priority","steps":[text],"special","add_to_note":"one more line below the note"}} (minutes only for a task '
         "without an hour, else use place. note replaces the old one, so give note or add_to_note, not both), "
-        '{"do":"done","owner","key"} (it closes the open subtasks too). Give a short why for each. There is no delete, '
-        "and a new repeat is only possible on the page.",
+        '{"do":"done","owner","key"} (it closes the open subtasks too), {"do":"stay","place":"its name" (or '
+        '"new_place" for one that is not there yet, or "no place"),"first":"YYYY-MM-DD","last":"YYYY-MM-DD","hours":'
+        '["11:00","19:00"] (only for a part of the day),"weekdays":[0-6] (0 is Monday, only for some days of the week)} (the '
+        "person is at another place than in the normal week, for one day, a trip or some weeks. With the id of a stay "
+        'from calendar_show it changes that one, and with "remove":true it takes it away). Give a short why for each. '
+        "There is no delete for tasks, and a new repeat is only possible on the page.",
         {
             "title": {"type": "string", "description": "What these changes do, in a few words"},
             "changes": {
@@ -100,6 +106,14 @@ SCHEMAS = [
                         "minutes": {"type": "integer"},
                         "set": {"type": "object"},
                         "item": {"type": "object"},
+                        "place": {"type": "string"},
+                        "new_place": {"type": "string"},
+                        "first": {"type": "string"},
+                        "last": {"type": "string"},
+                        "hours": {"type": "array", "items": {"type": "string"}},
+                        "weekdays": {"type": "array", "items": {"type": "integer"}},
+                        "id": {"type": "string", "description": "The id of a stay"},
+                        "remove": {"type": "boolean"},
                         "why": {"type": "string"},
                     },
                     "required": ["do"],

@@ -2,7 +2,7 @@
 
 from datetime import timedelta
 
-from . import clock, special
+from . import clock, proposal_places, special
 from .clock import MINUTES_OF_A_DAY, Wrong
 from .fields import body, note_with, number, tags
 from .fields import line as one_line
@@ -94,7 +94,9 @@ def check(cal, value):
             return line | _check_new_item(cal, value.get("item"))
         case "order":
             return line | _check_order(cal, value.get("ids"))
-    raise Wrong("do must be place, edit, add, done or order")
+        case "stay":
+            return line | proposal_places.check(cal, value)
+    raise Wrong("do must be place, edit, add, done, order or stay")
 
 
 def _check_change(cal, value):

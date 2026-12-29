@@ -7,12 +7,14 @@ A line is one change that you accept or refuse alone:
   add    {item: {title, start, end, minutes, list_id, parent_id, note, tags, priority, kind, special}}
   done   {owner, key}
   order  {list_id, ids}
+  stay   {stay: {id, place, first, last, hours, weekdays, name}, new_place, remove}
+                                              where you will be, on one day or on more (proposal_places.py)
 Each line keeps what was there before. If that changed since, the line is not used."""
 
 import json
 import logging
 
-from . import clock
+from . import clock, proposal_places
 from .clock import Wrong
 from .fields import body, note_with
 from .fields import line as one_line
@@ -133,6 +135,8 @@ def _subject(line):
     """Two lines with the same subject are two versions of one change."""
     if line.get("owner"):
         return line["do"], line["owner"], line.get("key")
+    if line["do"] == "stay":
+        return line["do"], line["stay"].get("id") or line["start"]
     return line["do"], line["title"]
 
 
@@ -199,6 +203,8 @@ def use_line(cal, line, who):
             _use_edit(cal, line, who)
         case "place":
             _use_place(cal, line, who)
+        case "stay":
+            proposal_places.use(cal, line, who)
 
 
 def _unchanged_row(cal, line):
