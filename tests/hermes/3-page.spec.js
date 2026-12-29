@@ -111,8 +111,8 @@ const idOf = async (backend, name) => {
 test('pull a place from the side onto a day, and take it back', async ({ backend, calendar, today }) => {
   const before = await partsOf(backend, today)
   await calendar.open()
-  const chip = middle(await calendar.placeToTake('Studio').boundingBox())
-  await calendar.pull(chip, middle(await calendar.dayHead(today).boundingBox()))
+  const studio = await calendar.placeInHand('Studio')
+  await calendar.pull(studio, middle(await calendar.dayHead(today).boundingBox()))
   await calendar.expectMessage('Studio: ')
   expect(await partsOf(backend, today)).toEqual([['00:00', await idOf(backend, 'Studio')]])
   await calendar.undo()
