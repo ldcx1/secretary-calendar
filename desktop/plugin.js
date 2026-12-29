@@ -2734,7 +2734,7 @@ function co() {
 function lo() {
 	let { act: e } = h(), [t, n] = l(!1);
 	return t ? /* @__PURE__ */ f("p", { children: [
-		/* @__PURE__ */ d("span", { children: "Empty the bin? This cannot be undone. " }),
+		/* @__PURE__ */ d("span", { children: "Empty the bin? You can undo this in Settings, Changes. " }),
 		/* @__PURE__ */ d(k, {
 			kind: "bad",
 			onClick: () => {

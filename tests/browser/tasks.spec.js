@@ -263,8 +263,15 @@ test('the bin: a task comes back with its subtasks, and an empty bin asks before
   await calendar.button('Keep it').click()
   await expect(entries(page, 'Prepare the reading')).toBeVisible()
   await calendar.button('Empty the bin').click()
+  await expect(page.getByText('You can undo this in Settings, Changes.')).toBeVisible()
   await calendar.button('Empty it').click()
   await expect(page.getByText('The bin is empty.')).toBeVisible()
+
+  await calendar.menu('Changes')
+  const emptied = calendar.window.getByRole('listitem').filter({ hasText: /^Empty the bin/ })
+  await emptied.getByRole('button', { name: 'Undo' }).click()
+  await expect(emptied).toContainText('undone')
+  expect((await server.api('GET', '/bin')).items.map(({ title }) => title)).toContain('Prepare the reading')
 })
 
 test('a list as a board, then "Today": the tasks have their groups again', async ({ calendar, page }) => {

@@ -46,7 +46,7 @@ function EmptyBin() {
   }
   return (
     <p>
-      <span>Empty the bin? This cannot be undone. </span>
+      <span>Empty the bin? You can undo this in Settings, Changes. </span>
       <Button kind="bad" onClick={empty}>
         Empty it
       </Button>{' '}

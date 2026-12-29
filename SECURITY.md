@@ -39,6 +39,7 @@ repository can read that. Say what an attacker needs, what is possible then, and
 
 The plugin makes the folder with the rights 0700. It refuses a `data.db` or a `*.lock` that is a link.
 The data is not encrypted. It is in the backup of Hermes (`hermes backup`), so that file has your calendar too.
+A text that you removed stays in `data.db` until 5000 newer changes push it out, also after "Empty the bin". "Undo" needs it.
 
 ## Who can call it
 

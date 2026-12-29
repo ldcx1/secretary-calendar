@@ -106,7 +106,7 @@ order of the fields does not count.
 | `PATCH /item/{id}` | write | `{"set": {fields}}`, and for one day of a repeat `"key"` and `"scope"` (`one`, `following`, `all`) | `item`, `change` |
 | `POST /item/{id}/state` | write | `{"state": "done"}`, and `"key"` for one day of a repeat | `below` (how many subtasks were done with it), `change` |
 | `POST /item/{id}/step` | write | `{"step": "<id of the step>", "done": true}` | `change` |
-| `POST /item/{id}/remove` | write | `{}`, and `"key"`, `"scope"` for a repeat. It goes into the bin for 30 days | `change` |
+| `POST /item/{id}/remove` | write | `{}`, and `"key"`, `"scope"` for a repeat. It goes into the bin, and stays there until the person empties it | `change` |
 | `POST /item/{id}/restore` | write | `{}` | `change` |
 | `POST /item/{id}/copy` | write | `{"start": "2026-12-25T18:00"}`, or `{}` | `item`, `change` |
 | `POST /many` | write | `{"items": [{"id": "..."}], "do": "day", "value": "2026-12-25"}`. `do`: `done open wont remove day priority list` | `count`, `change` |
@@ -140,7 +140,7 @@ answer was lost: it stays one item.
 | `PUT /talk` | person | "Discuss" |
 | `POST /talk/drop` | person | The same |
 | `GET /bin` | person | The bin |
-| `POST /bin` | person | Empty the bin. This has no undo |
+| `POST /bin` | person | Empty the bin. The list "Changes" can undo it |
 | `GET /changes` | person | The list "Changes" |
 | `POST /undo` | person | Take back a change |
 | `PUT /settings` | person | The settings. They say where the calendar sends reminders, and what it reads |
