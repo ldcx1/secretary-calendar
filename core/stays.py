@@ -104,7 +104,8 @@ def view_of(stay, home):
     hours = set(spans[place])
     is_at_some_hours = len(hours) == 1 and hours != {ALL_DAY}
     same = [day_parts.hour_of(minute) for minute in min(hours)] if is_at_some_hours else None
-    return {**stay, "place": place, "hours": same}
+    shown = {name: value for name, value in stay.items() if name != "ord"}  # The order of the answer says it.
+    return {**shown, "place": place, "hours": same}
 
 
 class StaysPart:
