@@ -28,7 +28,8 @@ def wanted_entries(cal, setting):
 
     entries = {}
     for block in _blocks(cal, setting, first, last):
-        choice = choices.get(block.get("list_id"), "all")
+        list_id = block.get("list_id")  # a habit has none
+        choice = choices.get(list_id, "none") if list_id else "all"
         is_special_in_a_busy_list = choice == "busy" and block["kind"] == "special"
         if choice == "none" or block["state"] in ("wont", "skipped") or is_special_in_a_busy_list:
             continue

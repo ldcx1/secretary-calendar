@@ -94,7 +94,8 @@ def _shared_fields(table, data, old):
 
 
 def _put_tasks_into_the_bin(change, list_id):
-    """Their list goes away, so they wait in the bin as tasks of the inbox."""
+    """Their list goes away, so they wait in the bin as tasks of the inbox, also the ones that are there already."""
     now = clock.stamp()
-    for item in change.all("item", "list_id = ? AND deleted_at IS NULL", (list_id,)):
-        change.put("item", {"id": item["id"], "deleted_at": now, "list_id": "inbox"})
+    for item in change.all("item", "list_id = ?", (list_id,)):
+        deleted_at = item["deleted_at"] or now
+        change.put("item", {"id": item["id"], "deleted_at": deleted_at, "list_id": "inbox", "section_id": None})

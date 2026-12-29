@@ -124,6 +124,15 @@ class There(Copying):
         self.assertEqual(self.titles(), ["✓ Done thing"])
         self.assertNotIn("secret text", json.dumps(self.google.shown()))
 
+    def test_an_entry_of_a_list_that_is_not_there_is_not_sent(self):
+        mine = self.cal.put_simple("list", {"name": "Mine", "google": "none"}, "you")["id"]
+        key = self.add("Mail", "2026-12-23T12:00", 30, rrule="FREQ=DAILY;COUNT=2")
+        self.cal.change(key, {"title": "Diary", "list_id": mine}, "you", "2026-12-23", "one")
+        self.habit("Run", time="18:00", goal={"kind": "days", "days": [2]})
+        self.cal.drop_simple("list", mine, "you")
+        self.go()
+        self.assertEqual(self.titles(), ["Mail", "Run"])
+
     def test_a_special_day_never_sends_its_details_or_the_year(self):
         self.add(
             "Mira",

@@ -115,6 +115,17 @@ class Items(Case):
         with self.assertRaises(Wrong):
             self.cal.drop_simple("list", "inbox", "you")
 
+    def test_what_was_in_the_bin_before_its_list_went_comes_back_into_the_inbox(self):
+        where = self.cal.put_simple("list", {"name": "Garden"}, "you")["id"]
+        section = self.cal.put_simple("section", {"name": "Spring", "list_id": where}, "you")["id"]
+        key = self.add("Rake", list_id=where, section_id=section)
+        with mock.patch.object(clock, "stamp", return_value="2026-12-01T08:00:00Z"):
+            self.cal.remove(key, "you")
+        self.cal.drop_simple("list", where, "you")
+        self.assertEqual(self.cal.item(key)["deleted_at"], "2026-12-01T08:00:00Z", "only with the ones of its time")
+        self.cal.restore(key, "you")
+        self.assertEqual([self.cal.item(key)[field] for field in ("list_id", "section_id")], ["inbox", None])
+
     def names(self, query):
         return sorted(task["title"] for task in self.cal.tasks(query))
 
