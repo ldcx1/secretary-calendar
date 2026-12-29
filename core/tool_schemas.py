@@ -86,9 +86,10 @@ SCHEMAS = [
         "without an hour, else use place. note replaces the old one, so give note or add_to_note, not both), "
         '{"do":"done","owner","key"} (it closes the open subtasks too), {"do":"stay","place":"its name" (or '
         '"new_place" for one that is not there yet, or "no place"),"first":"YYYY-MM-DD","last":"YYYY-MM-DD","hours":'
-        '["11:00","19:00"] (only for a part of the day),"weekdays":[0-6] (0 is Monday, only for some days of the week)} (the '
-        "person is at another place than in the normal week, for one day, a trip or some weeks. With the id of a stay "
-        'from calendar_show it changes that one, and with "remove":true it takes it away). Give a short why for each. '
+        '["11:00","19:00"] (only for a part of the day),"weekdays":[0-6] (0 is Monday, only for some days of the '
+        "week)} (the person is at another place than in the normal week, for one day, a trip or some weeks. With the "
+        'id of a stay from calendar_show it changes that one, and with "remove":true it takes it away). Give a short '
+        "why for each. "
         "There is no delete for tasks, and a new repeat is only possible on the page.",
         {
             "title": {"type": "string", "description": "What these changes do, in a few words"},

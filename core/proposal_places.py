@@ -4,12 +4,13 @@ from datetime import timedelta
 
 from .agent_view import names_of
 from .clock import Wrong, to_day
+from .fields import COLORS
 from .fields import line as one_line
 from .quick_places import NAMES_OF_NO_PLACE
 
 GIVEN = ("first", "last", "hours", "weekdays", "name")
 KEPT = ("first", "last", "begin", "end", "name", "week")
-COLOR_OF_A_NEW_PLACE = "cyan"
+NOT_FOR_A_NEW_PLACE = ("red", "gray")
 
 
 def check(cal, value):
@@ -32,7 +33,7 @@ def check(cal, value):
         raise Wrong(f"{stay['last']} is in the past")
     line = {"stay": given | ({"id": old["id"]} if old else {}), "before": before, **_seen(cal, stay)}
     if new_place:
-        line |= {"new_place": new_place, "color": COLOR_OF_A_NEW_PLACE, "title": f"{new_place} (a new place)"}
+        line |= {"new_place": new_place, "color": _free_color(cal), "title": f"{new_place} (a new place)"}
     return line | {"warn": _days_that_stay(cal, stay)}
 
 
@@ -87,7 +88,12 @@ def use(cal, line, who):
         cal.be_at(given, who)
 
 
+def _free_color(cal):
+    used = {place["color"] for place in cal.store.all("place")}
+    return next((color for color in COLORS if color not in used and color not in NOT_FOR_A_NEW_PLACE), "gray")
+
+
 def _made_place(cal, name, who):
     """Two lines can name the same new place."""
     there = next((key for key, known in names_of(cal, "place").items() if known.lower() == name.lower()), None)
-    return there or cal.put_simple("place", {"name": name, "color": COLOR_OF_A_NEW_PLACE}, who)["id"]
+    return there or cal.put_simple("place", {"name": name, "color": _free_color(cal)}, who)["id"]

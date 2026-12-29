@@ -8,6 +8,7 @@ from datetime import timedelta
 
 from . import clock, day_parts
 from .clock import MINUTES_OF_A_DAY, Wrong
+from .days import wanted_places
 from .fields import line
 from .limits import FIRST_YEAR, LAST_YEAR, LONGEST_DAYS
 from .store import new_id
@@ -116,14 +117,9 @@ class StaysPart:
         found = {}
         for block in data["blocks"]:
             if block["wrong_place"] and data["places"][block["start"][:10]].get("stay") == stay["id"]:
-                about = {
-                    "owner": block["owner"],
-                    "kind": block["kind"],
-                    "title": block["title"],
-                    "starts": [],
-                    "keys": [],
-                }
-                entry = found.setdefault(block["owner"], about)
+                about = {name: block[name] for name in ("owner", "kind", "title")}
+                new = {**about, "places": wanted_places(block), "starts": [], "keys": []}
+                entry = found.setdefault(block["owner"], new)
                 entry["starts"].append(block["start"])
                 entry["keys"].append(block["key"])
         return list(found.values())
@@ -142,6 +138,8 @@ class StaysPart:
             stay["week"] = self._clean_week(data["week"])
         elif "place" in data:
             stay["week"] = self._week_with_place(stay, data)
+        elif old:
+            stay["week"] = self._week_with_more_days(stay)
         _check_that_it_counts(stay)
         return stay if old else {**stay, "id": new_id(), "ord": self._next_ord()}
 
@@ -215,8 +213,9 @@ class StaysPart:
         return [None if parts is None else self.clean_parts(parts) for parts in week]
 
     def _week_with_place(self, stay, data):
-        """What the days have below this stay, with the hours of the place in it."""
-        weekdays = data.get("weekdays") or DAYS_OF_THE_WEEK
+        """What the days have below this stay, with the hours of the place in it. Some hours from Monday to Wednesday
+        are for these three days, and a trip is for each day that it gets later."""
+        weekdays = data.get("weekdays") or (_weekdays_of(stay) if data.get("hours") else DAYS_OF_THE_WEEK)
         below = [other for other in self.stays(stay["first"], _day_after(stay)) if other["id"] != stay.get("id")]
         first = clock.to_day(stay["first"])
         week = [None] * len(DAYS_OF_THE_WEEK)
@@ -225,6 +224,16 @@ class StaysPart:
                 parts = self.day_without_exceptions(day, below)
                 week[day.weekday()] = self.parts_with_place(parts, day, data)
         return week
+
+    def _week_with_more_days(self, stay):
+        """The same hours on the days that are new in it. From the second week on, the first one repeats."""
+        view = self.view_of_stay(stay)
+        weekdays = _weekdays_of(stay)
+        is_one_week = clock.to_day(stay["last"]) - clock.to_day(stay["first"]) < A_WEEK
+        is_complete = all(stay["week"][number] is not None for number in weekdays)
+        if not view["hours"] or not is_one_week or is_complete:
+            return stay["week"]
+        return self._week_with_place(stay, {"place": view["place"], "hours": view["hours"], "weekdays": weekdays})
 
     def _next_ord(self):
         with self.store.open() as db:
@@ -253,6 +262,12 @@ def _check_that_it_counts(stay):
     days = clock.days(first, min(last + A_DAY, first + A_WEEK))
     if all(stay["week"][day.weekday()] is None for day in days):
         raise Wrong("none of these days is in it")
+
+
+def _weekdays_of(stay):
+    """The days of the week that it has: all of them, or fewer when it is shorter than a week."""
+    first, last = clock.to_day(stay["first"]), clock.to_day(stay["last"])
+    return sorted({day.weekday() for day in clock.days(first, min(last + A_DAY, first + A_WEEK))})
 
 
 def _days_in_words(stay):

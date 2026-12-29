@@ -69,6 +69,23 @@ class Layers(StaysCase):
         self.assertEqual(self.on("2027-01-22"), "H/11 O/19 H")
         self.assertEqual(self.on("2027-01-25"), "H/09 O/17 H")
 
+    def test_a_week_with_other_hours_gets_longer(self):
+        """More days in the same week have the same hours. From the second week on, the first one repeats."""
+        key = self.stay(self.office, "2027-01-04", "2027-01-05", hours=["11:00", "19:00"])
+        self.assertEqual(self.on("2027-01-06"), "H/09 O/17 H")
+        self.cal.put_stay({"id": key, "last": "2027-01-06"}, "you")
+        self.assertEqual(self.on("2027-01-06"), "H/11 O/19 H")
+        self.cal.put_stay({"id": key, "last": "2027-01-20"}, "you")
+        self.assertEqual(
+            [self.on(f"2027-01-{day}") for day in (13, 14, 16, 20)],
+            [
+                "H/11 O/19 H",
+                "H/09 O/17 H",
+                "H",
+                "H/11 O/19 H",
+            ],
+        )
+
     def test_the_shorter_one_is_on_top_in_each_order(self):
         for is_short_first in (True, False):
             with self.subTest(is_short_first=is_short_first):

@@ -47,7 +47,7 @@ def _mark_overlaps(blocks):
             unmarked.append((block["end"], number, block))
 
 
-def _wanted_places(block):
+def wanted_places(block):
     """A habit can have more than one place, an item has one."""
     if block.get("places"):
         return block["places"]
@@ -90,7 +90,7 @@ class DaysPart:
         }
 
     def _is_at_wrong_place(self, block, places):
-        wanted = _wanted_places(block)
+        wanted = wanted_places(block)
         if not wanted or block["all_day"] or block["state"] != "open":
             return False
         return not self.at_place(places, block["start"], block["end"], wanted)
