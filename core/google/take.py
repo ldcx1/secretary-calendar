@@ -176,7 +176,9 @@ class Taker:
 
     def _take_new_version(self, row, event, seen):
         key, entry = row["key"], self.wanted.get(row["key"])
-        if seen == row["seen"]:  # only a colour or an alarm
+        if event.get("recurrence"):
+            self._refuse_repeat(row, event, is_too_old=entry is None and not is_near(seen, self.cal.now().date()))
+        elif seen == row["seen"]:  # only a colour or an alarm
             self.memory.save_event(key, event, sent=row["sent"])
         elif is_same(entry, seen):  # the same change on both sides
             self.memory.save_event(key, event, sent=entry)
@@ -202,6 +204,15 @@ class Taker:
             self.taken[key] = event
         except (Wrong, OverflowError) as problem:
             self._refuse(row, event, title, problem)
+
+    def _refuse_repeat(self, row, event, is_too_old):
+        """All days of a repeat go when the copy deletes its first day. So the event loses the repeat before that. When
+        this program did not run for so long that the first day is too old already, the event is not ours any more."""
+        if is_too_old:
+            self.memory.forget_event(row["key"])
+            self.others[event["id"]] = line(event.get("summary"))
+        else:
+            self._refuse(row, event, event.get("summary"), "Make a repeat in the calendar, not in Google")
 
     def _refuse(self, row, event, title, why):
         self.store.note("google", f"Not taken from Google: {line(title)}. {why}")
@@ -237,7 +248,8 @@ class Taker:
             if key in self.wanted:  # from a round that broke
                 self._connect(key, event)
                 return
-            if not self._is_newer_than_the_data(key):
+            is_own_repeat = event.get("recurrence")
+            if not is_own_repeat and not self._is_newer_than_the_data(key):
                 if self.setting["back"]:
                     self._bring_back(key, seen)
                 self._connect(key, event)  # if nobody wants it here, the next step removes it there

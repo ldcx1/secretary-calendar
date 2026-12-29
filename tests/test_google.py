@@ -303,6 +303,37 @@ class Back(Copying):
         self.assertIsNone(self.item(key)["deleted_at"])
         self.assertEqual((self.titles(), self.writes()), (["Call Ana"], []))
 
+    def test_a_repeat_that_the_phone_gives_to_an_entry(self):
+        for back in (True, False):
+            with self.subTest(back=back):
+                self.set(back=back)
+                title = f"Swim {back}"
+                key = self.add(title, "2026-12-24T14:00", 30)
+                self.go()
+                self.google.edit(title, recurrence=["RRULE:FREQ=WEEKLY"], colorId="7")
+                self.go()
+                event = self.google.shown()[title]
+                self.assertEqual((event.get("recurrence"), event["colorId"]), (None, "7"))
+                self.assertIsNone(self.item(key)["rrule"])
+                self.assertEqual(
+                    self.cal.store.changes(1)[0]["title"],
+                    f"Not taken from Google: {title}. Make a repeat in the calendar, not in Google",
+                )
+                self.assertEqual(self.writes(), [])
+
+    def test_a_repeat_of_the_phone_that_began_long_ago_stays_there(self):
+        """This program did not run for some weeks. To delete the first day would delete all days."""
+        self.add("Swim", "2026-12-24T14:00", 30)
+        self.go()
+        self.google.edit("Swim", recurrence=["RRULE:FREQ=WEEKLY"])
+        self.at("2027-02-20T10:00")
+        self.go()
+        self.google.edit("Swim", colorId="7")
+        self.go()
+        self.google.oldest_mark = 10**6
+        self.go()
+        self.assertEqual(self.google.shown()["Swim"]["recurrence"], ["RRULE:FREQ=WEEKLY"])
+
     def test_a_new_event(self):
         phone = self.cal.put_simple("list", {"name": "Phone"}, "you")["id"]
         self.set(list=phone)

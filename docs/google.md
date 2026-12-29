@@ -31,8 +31,9 @@ python3 -m core.google login --client ~/Downloads/client.json \
 - **The place and the text of a new event** go into its note here. When you change them later in Google, they do not come back.
   The copy keeps 30 days back: after that, only the calendar has the entry.
 - **When a lot disappears in Google at one time,** nothing is removed here. The calendar asks you first.
-- **A repeat** is one event for each day in Google, from 30 days back to 180 days ahead. A new repeat that you make in Google
-  is not taken over.
+- **A repeat** is one event for each day in Google, from 30 days back to 180 days ahead. So make a repeat here, not in Google.
+  A new event with a repeat stays only in Google. When you give a repeat to an event that is here too, Google loses this repeat
+  in the next round, and "Changes" says so.
 - **Hermes on another machine, without a browser:** sign in on your laptop with `--token FILE`, and copy the file.
 - **Hermes without internet:** run `python3 -m core.google run` in another place on the same data, or `once` from a timer.
   It needs only `oauth2.googleapis.com` and `www.googleapis.com`.

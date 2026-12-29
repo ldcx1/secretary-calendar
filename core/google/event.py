@@ -134,6 +134,7 @@ def write(key, entry, zone, sent=None, event=None):
 
     `event` is the one that is there already, and `sent` is the entry that made it."""
     body = dict(event) if event else {"transparency": "transparent" if is_day(entry["start"]) else "opaque"}
+    body.pop("recurrence", None)  # each day of a repeat is an event of its own
     extended = body.get("extendedProperties") or {}
     private = {**(extended.get("private") or {}), MARK: key}
     body["summary"] = entry["title"]
