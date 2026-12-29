@@ -28,6 +28,8 @@ python3 -m core.google login --client ~/Downloads/client.json \
 
 - **What comes back:** a new time, a new title, a delete and a new event from the phone. When both sides changed, the version
   here wins. All of it is in "Changes" with an undo, and a delete goes to the bin. You can switch the way back off.
+- **The place and the text of a new event** go into its note here. When you change them later in Google, they do not come back.
+  The copy keeps 30 days back: after that, only the calendar has the entry.
 - **When a lot disappears in Google at one time,** nothing is removed here. The calendar asks you first.
 - **A repeat** is one event for each day in Google, from 30 days back to 180 days ahead. A new repeat that you make in Google
   is not taken over.

@@ -328,6 +328,23 @@ class Back(Copying):
         self.assertIn("Trip north", self.titles())
         self.assertEqual(len(self.google.shown()), 4)
 
+    def test_the_place_and_the_text_of_a_new_event_are_in_its_note(self):
+        self.go()
+        self.google.add(
+            "Doctor",
+            "2026-12-24T10:00:00Z",
+            "2026-12-24T11:00:00Z",
+            location="Main street 12",
+            description="Bring the papers",
+        )
+        self.set(notes=True)
+        self.assertEqual(self.writes(), [])
+        [row] = self.cal.store.all("item")
+        self.assertEqual(row["note"], "Main street 12\nBring the papers")
+        self.at("2027-02-20T10:00")
+        self.go()
+        self.assertEqual((self.titles(), self.item(row["id"])["note"]), ([], row["note"]))
+
     def test_the_list_for_new_events_was_removed(self):
         phone = self.cal.put_simple("list", {"name": "Phone"}, "you")["id"]
         self.set(list=phone)

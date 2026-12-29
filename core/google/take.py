@@ -1,6 +1,7 @@
 """The way back: what changed in Google goes into the calendar.
 
-Back come only a new time, a new title, a delete, and a new event. When both sides changed, the version here wins."""
+Back come only a new time, a new title, a delete, and a new event with its place and its text. When both sides changed,
+the version here wins."""
 
 import contextlib
 import time
@@ -275,7 +276,8 @@ class Taker:
         list_id = self.setting["list"] if self.store.get("list", self.setting["list"]) else "inbox"
         try:
             with self.store.change("google", f"New in Google: {title}"):
-                data = {"kind": "event", "title": title, "list_id": list_id, **self._times_here(seen)}
+                note = "\n".join(filter(None, (seen["place"], seen["note"])))
+                data = {"kind": "event", "title": title, "list_id": list_id, "note": note, **self._times_here(seen)}
                 item = self.cal.add(data, "google")
                 key = f"i:{item['id']}:"
                 self.memory.save_event(key, event)

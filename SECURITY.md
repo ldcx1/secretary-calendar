@@ -188,7 +188,7 @@ What stands here is also so for each other person who can write into the copy, f
 - It speaks only with `accounts.google.com` (your browser), `oauth2.googleapis.com` and `www.googleapis.com`, with the
   certificate checked, and follows no redirect. When this computer has a proxy (`https_proxy`), the calls go through it. The proxy sees
   the names of the servers, and not what is said.
-- Titles that come from Google are data, as all other texts here.
+- Titles and texts that come from Google are data, as all other texts here.
 
 ## Limits
 
