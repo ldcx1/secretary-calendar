@@ -57,6 +57,18 @@ def _is_same(row, remembered):
     return row == {**dict.fromkeys(row), **remembered}
 
 
+def _form_of(db):
+    """The number of the form of the data. Stop when it is newer than this program: it would empty the new columns."""
+    form = db.execute("PRAGMA user_version").fetchone()[0]
+    if form > VERSION:
+        raise Wrong(
+            "this data comes from a newer version of the calendar "
+            f"(form {form}, and this one knows form {VERSION}). "
+            "Nothing was changed. Start this program again with the newer version"
+        )
+    return form
+
+
 class Store:
     def __init__(self, path):
         self.path = str(path)
@@ -65,14 +77,7 @@ class Store:
         if not os.path.exists(self.path):
             tables.make_private_file(self.path)
         with self.open() as db:
-            version = db.execute("PRAGMA user_version").fetchone()[0]
-            if version > VERSION:
-                raise Wrong(
-                    "this data comes from a newer version of the calendar "
-                    f"(form {version}, and this one knows form {VERSION}). "
-                    "Nothing was changed. Install the newer version again"
-                )
-            if version < VERSION:
+            if _form_of(db) < VERSION:
                 tables.build(db, self.path)
 
     def _open_change(self):
@@ -125,6 +130,7 @@ class Store:
         with self.open() as db:
             db.execute("BEGIN IMMEDIATE")
             try:
+                _form_of(db)  # an upgrade can come while this program runs
                 change = Change(db)
                 self.of_this_thread.change = change
                 yield change

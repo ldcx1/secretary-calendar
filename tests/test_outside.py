@@ -479,6 +479,9 @@ class Upgrade(Case):
         db.close()
         with self.assertRaisesRegex(Wrong, "newer version"):
             type(self.cal)(self.folder / "data.db")
+        with self.assertRaisesRegex(Wrong, "newer version"):  # a program that was open before the upgrade
+            self.add("Lost")
+        self.assertEqual([task["title"] for task in self.cal.tasks()], ["Keep me"])
 
 
 class Sample(Case):
