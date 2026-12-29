@@ -60,9 +60,12 @@ days come first.
 | Address | Right | You send | You get |
 |---|---|---|---|
 | `GET /start` | read | | `api`, `now`, `settings`, `lists`, `folders`, `sections`, `places`, `habits`, `tags`, `focus` (what runs now) |
-| `GET /range` | read | `?from=2026-12-21&to=2026-12-28`, without the last day, 400 days at most | `blocks` (all that has a day: see above), `places` of each day (`{"parts": [["00:00", "<id of the place>"]]}`), `focus`, `to_place` (habits without a time), `is_cut` (`true` when these days have more entries than the 20,000 of one answer) |
-| `GET /year` | read | `?year=2026` | `count` of the blocks of each day, `places` |
+| `GET /range` | read | `?from=2026-12-21&to=2026-12-28`, without the last day, 400 days at most | `blocks` (all that has a day: see above), `places` of each day (`{"parts": [["00:00", "<id of the place>"]]}`, with `own` when this day differs alone, and `stay` with the id of the stay that you see on it), `stays` (from the lowest to the one on top), `focus`, `to_place` (habits without a time), `is_cut` (`true` when these days have more entries than the 20,000 of one answer) |
+| `GET /year` | read | `?year=2026` | `count` of the blocks of each day, `places`, `stays` |
 | `GET /week` | read | `?day=2026-12-24` | `days`: the places of the normal week, from Monday |
+| `GET /places` | read | | What differs from the normal week from today on: `stays`, and `days` that differ alone |
+| `GET /places/words` | read | `?text=home 3 to 17 January` | `place`, `first`, `last`, `hours`, `weekdays`, and in `unknown` the words that are left. It changes nothing |
+| `GET /stay/{id}` | read | | `stay`, `days` (the ones in it that differ alone), `on_top` (shorter stays), `elsewhere` (what needs another place) |
 | `GET /special` | read | | `cards`: the special days that come |
 | `POST /special` | read | The fields of a special day | What it would be: `day`, `years`, `words`. It saves nothing |
 | `GET /quick` | read | `?text=Call Ana tomorrow 15:00 30m` | How the calendar reads this line: `title`, `day`, `time`, `minutes`, `rrule`, `tags` |
@@ -114,8 +117,11 @@ order of the fields does not count.
 | `PUT /habit` | write | `{"name": "Run", "minutes": 30, "goal": {"kind": "times", "n": 3}}`, with `"id"` to change one | `habit`, `change` |
 | `POST /habit/{id}/remove` | write | `{}` | `change` |
 | `POST /habit/{id}/day` | write | `{"key": "2026-12-24", "state": "done"}`, or `"start"` and `"end"`. A new block on a day has the key `new` | `key`, `change` |
-| `PUT /places` | write | `{"days": ["2026-12-24"], "parts": [["00:00", "<id of the place>"]]}` | `change` |
+| `PUT /places` | write | `{"days": ["2026-12-24"], "parts": [["00:00", "<id of the place>"]]}`, and with `null` the days follow the stays and the normal week again. Or `{"place", "first", "last", "hours": ["11:00", "19:00"], "weekdays": [0, 1, 2, 3, 4]}`: one day changes only this day, more days make a stay | `change`, `stay` |
 | `PUT /week` | write | `{"days": [seven lists of parts], "since": "2026-12-21"}` | `change` |
+| `PUT /stay` | write | `{"place", "first", "last", "hours", "weekdays", "name", "begin", "end"}`. With `id` it changes a stay. `begin` and `end`: the hour on the first and on the last day. `week` in the place of `place`: seven lists of parts, and `null` for a day that stays as it is. `clear`: days that follow the stay again | `change`, `stay` |
+| `POST /stay/{id}/skip` | write | `{"habit": "<id>"}`: skip this habit on the days when it is at another place. They come back when the stay goes away | `change`, `count` |
+| `POST /stay/{id}/remove` | write | | `change` |
 | `POST /focus` | write | `{"owner": "item:3f2a..."}`, or `{"title": "Reading"}` | The focus that runs |
 | `POST /focus/stop` | write | `{"note": "..."}`, or `{}` | The focus that ended |
 | `POST /focus/add` | write | `{"start": "...", "end": "...", "title": "Reading"}` | The focus |

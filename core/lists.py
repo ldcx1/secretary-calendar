@@ -7,7 +7,16 @@ from .settings import IN_GOOGLE
 from .task_filter import clean_query
 
 # How much fits in. More than this is a mistake or an attack, and it would make the page slow.
-MOST = {"item": 50_000, "habit": 300, "list": 300, "folder": 100, "section": 1000, "place": 60, "filter": 200}
+MOST = {
+    "item": 50_000,
+    "habit": 300,
+    "list": 300,
+    "folder": 100,
+    "section": 1000,
+    "place": 60,
+    "stay": 500,
+    "filter": 200,
+}
 
 
 class ListsPart:
@@ -37,6 +46,8 @@ class ListsPart:
             change.drop(table, key)
             if table == "list":
                 _put_tasks_into_the_bin(change, key)
+            if table == "place":
+                self.drop_stays_at(change, key, who)
             if table == "folder":
                 for one in change.all("list", "folder_id = ?", (key,)):
                     change.put("list", {"id": one["id"], "folder_id": None})

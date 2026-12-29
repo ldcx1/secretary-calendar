@@ -9,7 +9,23 @@ import secrets
 from datetime import date
 from itertools import chain
 
-from . import clock, google, ics, importer, keys, layers, numbers, planner, propose, quick, remind, rights, talk, tools
+from . import (
+    clock,
+    google,
+    ics,
+    importer,
+    keys,
+    layers,
+    numbers,
+    planner,
+    propose,
+    quick,
+    quick_places,
+    remind,
+    rights,
+    talk,
+    tools,
+)
 from .clock import Wrong
 from .many import change_many
 
@@ -106,14 +122,29 @@ def _answer(cal, method, parts, query, body, who, is_person):  # noqa: C901, PLR
             new = {name: body[name] for name in ("start", "end", "state", "day") if name in body}
             return _changed(cal, key=cal.set_occurrence(key, body.get("key") or "new", new, who))
 
+        case "GET", "places":
+            return cal.planned_places()
         case "PUT", "places":
+            if "place" in body:
+                return _changed(cal, stay=cal.be_at(body, who))
             cal.set_places(body.get("days") or [], body.get("parts"), who)
+            return _changed(cal)
+        case "GET", "places", "words":
+            return quick_places.read(query.get("text", ""), cal.now(), cal.store.all("place"))
+        case "PUT", "stay":
+            return _changed(cal, stay=cal.put_stay(body, who))
+        case "GET", "stay", key:
+            return cal.stay(key)
+        case "POST", "stay", key, "skip":
+            return _changed(cal, count=cal.skip_in_stay(key, str(body.get("habit")), who))
+        case "POST", "stay", key, "remove":
+            cal.drop_stay(key, who)
             return _changed(cal)
         case "GET", "week":
             return {"days": cal.week(query.get("day") or _today(cal))}
         case "PUT", "week":
             clear = (body.get("clear") or [])[:60]
-            cal.set_week(body.get("days") or [], body.get("since") or _today(cal), who, clear)
+            cal.set_week(body.get("days") or [], body.get("since") or _today(cal), who, clear, body.get("stay"))
             return _changed(cal)
 
         case "PUT", "simple", table if table in SIMPLE:
@@ -257,7 +288,13 @@ def _year(cal, year):
         day = (block["start"] or block["key"])[:10]
         if block["state"] != "wont" and str(start) <= day < str(end):
             count[day] = count.get(day, 0) + 1
-    return {"year": number, "count": count, "places": cal.places(start, end), "today": _today(cal)}
+    return {
+        "year": number,
+        "count": count,
+        "places": cal.places(start, end),
+        "stays": cal.stays_in_view(start, end),
+        "today": _today(cal),
+    }
 
 
 def _new_secret(cal, on):

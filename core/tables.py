@@ -22,6 +22,7 @@ TABLES = {
     "place": "id name color ord",
     "place_week": "since days",
     "place_day": "day parts",
+    "stay": "id name first last begin end week skipped ord",
     "proposal": "id kind by title note scope lines state error created_at",
     "filter": "id name query ord",
     "setting": "key value",
@@ -43,7 +44,7 @@ GOOGLE_TABLE = (
 SECONDS_FOR_ANOTHER_ONE = 15
 INDEXED = ("item(list_id)", "item(start)", "item(source)", "item(parent_id)", "occ(owner)", "focus(start)")
 # A new column, table or meaning needs a new number. Then `build` runs one time on older data.
-VERSION = 2
+VERSION = 3
 
 IN_JSON = {
     "tags",
@@ -54,6 +55,8 @@ IN_JSON = {
     "patch",
     "days",
     "parts",
+    "week",
+    "skipped",
     "scope",
     "lines",
     "query",

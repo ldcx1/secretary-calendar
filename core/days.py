@@ -83,6 +83,7 @@ class DaysPart:
             "blocks": blocks,
             "is_cut": len(items) == limits.MOST_IN_A_VIEW,
             "places": places,
+            "stays": self.stays_in_view(start, end),
             "focus": self.focus_blocks(start, end),
             "to_place": self.to_place(start, end, habits),
             "coming": coming[:MOST_COMING],

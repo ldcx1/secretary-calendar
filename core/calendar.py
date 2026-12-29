@@ -26,6 +26,7 @@ from .places import PlacesPart
 from .repeated_items import RepeatedItemsPart
 from .settings import SETTINGS, SettingsPart
 from .special_days import SpecialDaysPart
+from .stays import StaysPart
 from .store import Store
 from .task_list import TaskListPart
 
@@ -33,6 +34,7 @@ from .task_list import TaskListPart
 class Calendar(
     SettingsPart,
     PlacesPart,
+    StaysPart,
     ListsPart,
     ItemFieldsPart,
     ItemsPart,
