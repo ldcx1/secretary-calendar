@@ -263,7 +263,7 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 16px;
-  padding: 4px 2px 18px;
+  padding: 4px 4px 18px; /* A field in the focus has a line around it. */
   align-content: start;
 }
 .wd .places-panel > header {
