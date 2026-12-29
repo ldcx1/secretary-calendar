@@ -54,6 +54,10 @@ Is a sign new to you? Point at the block with the mouse, or tap it: the words ar
 
 ## Places
 
+| Three weeks from 11 to 19, and a trip | The same trip on a phone |
+|---|---|
+| ![](places.png) | ![](places-phone.png) |
+
 Your normal week says where you are on each day. All that differs from it lies on it, for example two weeks at the sea. When you take that away,
 the normal week is there again.
 

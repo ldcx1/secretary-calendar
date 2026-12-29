@@ -141,6 +141,55 @@ picture('side-open', async calendar => {
 })
 picture('place-day', calendar => calendar.headOfToday.click())
 picture('place-week', calendar => calendar.menu('Places and the normal week'))
+const openTheMonthAhead = async calendar => {
+  await calendar.openPlaces()
+  await goForward(calendar, 1)
+}
+picture('places-month', openTheMonthAhead, { view: 'Month' })
+picture(
+  'places-trip',
+  async calendar => {
+    await openTheMonthAhead(calendar)
+    await calendar.bar('Porto').click()
+    await expect(calendar.panel.getByLabel('Last day')).toBeVisible()
+  },
+  { view: 'Month' },
+)
+picture(
+  'places-weeks',
+  async (calendar, { page }) => {
+    await openTheMonthAhead(calendar)
+    await calendar.bar('Studio 11:00').first().click()
+    await expect(calendar.panel.getByLabel('Last day')).toBeVisible()
+    if (calendar.phone) await calendar.panel.getByText('weeks', { exact: true }).scrollIntoViewIfNeeded()
+    await page.mouse.move(0, 0)
+  },
+  { view: 'Month' },
+)
+picture('places-day', async (calendar, { today }) => {
+  await calendar.openPlaces()
+  await calendar.placeToTake('Home').click()
+  const day = calendar.phone ? today : dayAfter(today, 1)
+  const from = await calendar.slot(day, '11:00')
+  if (calendar.phone) {
+    await calendar.page.touchscreen.tap(from.x, from.y)
+    await expect(calendar.panel).toContainText('Only this day differs')
+  } else await calendar.pull(from, { ...from, y: (await calendar.slot(day, '14:00')).y - 6 }, { letGo: false })
+})
+picture(
+  'places-year',
+  async (calendar, { page }) => {
+    await calendar.openPlaces()
+    await calendar.button('Forward', { exact: true }).click()
+    await expect(page.locator('.year [data-date="2027-01-08"]')).toHaveClass(/c-/)
+  },
+  { view: 'Year' },
+)
+picture('places-words', async calendar => {
+  await calendar.openPlaces()
+  await calendar.panel.getByRole('textbox', { name: 'Write where and when' }).fill('Home 3 to 17 February')
+  await expect(calendar.panel).toContainText('Home: 3 to 17 Feb')
+})
 picture('special-day', async calendar => {
   await specialDay('Aunt Vera 14 March')(calendar)
   await calendar.window.getByRole('textbox', { name: 'Year of birth' }).fill('1968')

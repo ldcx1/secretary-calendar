@@ -13,8 +13,8 @@ export default defineConfig({
   // On a computer with much other work, a test takes three times as long as alone. The longest one then needs 30 seconds.
   timeout: 60_000,
   maxFailures: process.env.CI ? 30 : 0,
-  // With one for each processor they wait for each other. Six of them need about 2.7 GB.
-  workers: Number(process.env.WORKERS) || Math.ceil(availableParallelism() * 0.75),
+  // With one for each processor they wait for each other. Six of them need more than the 3 GB of run.sh.
+  workers: Number(process.env.WORKERS) || Math.ceil(availableParallelism() * 0.6),
   reporter: [['list'], ['html', { outputFolder: 'report/html', open: 'never' }]],
   use: {
     locale: 'en-GB',

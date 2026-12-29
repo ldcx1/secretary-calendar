@@ -12,7 +12,7 @@ import { SelectField, TextToCopy, useSettings } from './fields.jsx'
 const NEW_LAYER = { name: '', url: '', color: 'gray', private: false }
 
 const PLACES = [
-  ['changes', 'What differs from the normal week'],
+  ['changes', 'Only what differs'],
   ['all', 'Each day'],
   ['none', 'No'],
 ]
@@ -52,7 +52,7 @@ function InOtherPrograms() {
         </button>
       )}
       <SelectField
-        hint="A line at the top of the day, for example “Office 11:00 to 19:00”. A trip is one long line"
+        hint="A line at the top of the days that differ from your normal week, or of each day. A trip is one long line"
         label="Your places in it"
         name="Your places in it"
         onChange={feed_places => change({ feed_places })}
