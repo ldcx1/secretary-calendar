@@ -3,6 +3,7 @@
 from unittest import mock
 
 from core import api, clock
+from core.calendar import Calendar
 from core.clock import Wrong
 from tests.base import Case
 
@@ -48,6 +49,22 @@ class Items(Case):
         self.assertEqual(self.cal.item(down)["state"], "done")
         with self.assertRaises(Wrong):
             self.cal.change(up, {"parent_id": down}, "you")
+
+    def test_two_steps_that_are_ticked_at_the_same_moment(self):
+        key = self.add("Party", checklist=["Cake", "Candles"])
+        cake, candles = (step["id"] for step in self.cal.item(key)["checklist"])
+        phone = Calendar(self.folder / "data.db")
+        ticks_of_the_phone = [lambda: phone.tick(key, candles, True, "you")]
+        change = self.cal.store.change
+
+        def change_after_the_phone(who, title):
+            if ticks_of_the_phone:
+                ticks_of_the_phone.pop()()
+            return change(who, title)
+
+        with mock.patch.object(self.cal.store, "change", change_after_the_phone):
+            self.cal.tick(key, cake, True, "you")
+        self.assertEqual([step["done"] for step in self.cal.item(key)["checklist"]], [True, True])
 
     def test_bin(self):
         key = self.add("Old")

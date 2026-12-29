@@ -111,13 +111,13 @@ class ItemsPart:
 
     def tick(self, key, step_id, done, who, day=None):
         """One step is done, or open again. A step of a repeated task is done only on this day."""
-        row = self.item(key, day)
-        steps = row["checklist"] or []
+        steps = self.item(key, day)["checklist"] or []
         name = next((step["text"] for step in steps if step["id"] == step_id), None)
         if name is None:
             raise Wrong("this step is not there any more")
-        steps = [{**step, "done": bool(done)} if step["id"] == step_id else step for step in steps]
         with self.store.change(who, f"{'Done' if done else 'Open again'}: {name}"):
+            row = self.item(key, day)  # another step can be ticked since the first look
+            steps = [{**step, "done": bool(done)} if step["id"] == step_id else step for step in row["checklist"] or []]
             self.change(key, {"checklist": steps}, who, day if row["rrule"] else None)
 
     def copy(self, key, who, start=None):
