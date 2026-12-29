@@ -246,6 +246,36 @@ export function measureContrast({ colors, look }) {
     ])
   }
 
+  /** The mode for places: a bar over some days, the hours of a place, and the place in the hand. */
+  function measureStay(color) {
+    for (const [state, name] of [
+      ['', 'a time at a place'],
+      ['chosen', 'the chosen time at a place'],
+    ]) {
+      const example = make(
+        inWeek(`<div class="ev stay all c-${color} ${state}"><span class="tt"><b>Name</b> Mon to Fri</span></div>`),
+      )
+      const bar = example.querySelector('.stay')
+      readAll(example, fills(bar, dayOf[color]), [
+        [`${color}: ${name}`, 'b'],
+        [`${color}: ${name}, its days`, '.tt'],
+      ])
+    }
+    const hours = make(`
+      <div class="fcbox arranging lanes"><div class="v-time"><div class="ln"><div class="pl c-${color}">
+        <span class="band"><b>Name</b><small>11:00–19:00</small></span>
+      </div></div></div></div>`)
+    readAll(hours, fills(hours.querySelector('.pl'), [paper]), [
+      [`${color}: the hours at a place, name`, 'b'],
+      [`${color}: the hours at a place, time`, 'small'],
+    ])
+    const held = make(
+      `<div class="place-chips"><button aria-pressed="true" class="place chip c-${color}">x</button></div>`,
+    )
+    const chip = held.querySelector('.place')
+    read(`${color}: the place in the hand`, fills(chip, light), chip)
+  }
+
   function measureSmallThings(color) {
     const proposal = make(
       `<div class="fcbox"><div class="ev k-task ghost c-${color}"><span class="tm">10:00</span></div></div>`,
@@ -516,6 +546,7 @@ export function measureContrast({ colors, look }) {
     for (const state of ['open', 'done', 'skipped', 'ghost']) measureFrame({ color, state, anyDay })
     for (const kind of ['', 'live', 'plan', 'slim', 'slim live']) measureRun({ color, kind })
     for (const now of ['', 'now']) measureSpecialDay({ color, now, anyDay })
+    measureStay(color)
     measureSmallThings(color)
   }
   measureBars()

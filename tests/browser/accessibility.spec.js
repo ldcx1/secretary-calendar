@@ -61,6 +61,20 @@ test('each control has a name for a screen reader', async ({ calendar, page }) =
   }
 })
 
+test('each control of the mode for places has a name', { tag: '@phone' }, async ({ calendar, page }) => {
+  await calendar.open()
+  await calendar.openPlaces()
+  await expectNames(page, 'the mode')
+  await calendar.view('Month')
+  await calendar.button('Forward', { exact: true }).click()
+  await calendar.bar('Studio 11:00').first().click()
+  await expect(calendar.panel.getByLabel('Last day')).toBeVisible()
+  await expectNames(page, 'the card of some weeks')
+  await calendar.panel.getByRole('button', { name: 'Close', exact: true }).click()
+  await calendar.placeToTake('Home').click()
+  await expectNames(page, 'a place in the hand')
+})
+
 test('a screen reader gets the name of each day and the habits behind other things', async ({ calendar }) => {
   await calendar.open()
   await expect(calendar.grid.getByRole('button', { name: /^Thursday 24 December.*Change the place/ })).toBeVisible()

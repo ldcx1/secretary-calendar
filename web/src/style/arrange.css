@@ -113,8 +113,6 @@
 }
 .wd .ev.stay.chosen {
   outline: none;
-  background: var(--c);
-  color: var(--paper);
 }
 .wd .ev.stay.drag {
   box-shadow: var(--shadow-3);
@@ -187,8 +185,6 @@
   margin: 7px 10px;
   padding: 2px 9px;
   border-radius: 99px;
-  background: var(--c, var(--accent));
-  color: var(--paper);
   font-size: 12.5px;
   font-weight: 600;
   white-space: nowrap;
@@ -217,14 +213,20 @@
   -webkit-touch-callout: none;
 }
 .wd .place-chips .nowhere {
+  --c: var(--ink2);
   padding-left: 14px;
   color: var(--ink2);
 }
+.wd .place-chips .place[aria-pressed='true'] {
+  font-weight: 600;
+}
+/* White words need a colour that is a little darker. */
+.wd .ev.stay.chosen,
+.wd .sweep b,
 .wd .place-chips .place[aria-pressed='true'],
 .wd .place-chips .place[aria-pressed='true']:hover {
-  background: var(--c, var(--ink2));
+  background: light-dark(color-mix(in oklab, var(--c, var(--accent)) 92%, #000), var(--c, var(--accent)));
   color: var(--paper);
-  font-weight: 600;
 }
 .wd .place-chips .place[aria-pressed='true'] .swatch {
   background: var(--paper);
