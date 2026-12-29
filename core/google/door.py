@@ -17,6 +17,7 @@ SECONDS_BETWEEN_REQUESTS = 0.12  # Google allows 600 requests a minute for one p
 SECONDS_BEFORE_THE_NEXT_TRY = (1, 2, 4, 8, 16, 32)
 MOST_LOST_REQUESTS = 2
 ERRORS_WITH_A_MEANING = (400, 404, 409, 410, 412)
+NOT_THE_ORGANIZER = "forbiddenForNonOrganizer"  # it is about one event: another person made it
 TOO_FAST = ("rateLimitExceeded", "userRateLimitExceeded")
 SIGN_IN = "python3 -m core.google login"
 
@@ -103,7 +104,8 @@ class Door:
         lost_requests = 0
         for seconds in (*SECONDS_BEFORE_THE_NEXT_TRY, None):
             status, answer = self._ask_once(method, url, headers, data)
-            if 200 <= status < 300 or status in ERRORS_WITH_A_MEANING:
+            is_about_one_event = status == 403 and reason_of(answer) == NOT_THE_ORGANIZER
+            if 200 <= status < 300 or status in ERRORS_WITH_A_MEANING or is_about_one_event:
                 return status, answer
             if status == 401 and not has_new_token:
                 self.access_token = None

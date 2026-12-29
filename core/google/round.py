@@ -128,6 +128,8 @@ class Sender:
             status, _ = self.door.ask("DELETE", f"{self.events_path}/{row['gid']}")
             if status < 300 or status in (404, 410):
                 self.memory.forget_event(row["key"])
+            else:
+                self.refused += 1
 
     def _make(self, key, entry, deleted_gid=None):
         """Make an event. A name can be used up by a deleted event: then take the next one."""
@@ -173,7 +175,7 @@ class Sender:
             return CHANGED
         if status == 200:
             self.memory.save_event(key, answer, sent=entry)
-        elif status == 400:
+        elif status in (400, 403):
             self.refused += 1
         else:
             return GONE

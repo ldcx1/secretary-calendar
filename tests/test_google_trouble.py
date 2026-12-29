@@ -158,6 +158,23 @@ class Trouble(Copying):
         self.go()
         self.assertEqual((self.titles(), google.state(self.cal)["refused"]), (["Refused", "Taken"], None))
 
+    def test_an_event_of_another_organizer_stops_no_other(self):
+        """Google lets only the organizer write it. The version here waits, and the settings count it."""
+        key = self.add("Clinic", "2026-12-24T10:00", 30)
+        self.go()
+        self.cal.change(key, {"title": "Clinic, moved"}, "you")
+        self.add("Later", "2026-12-28T10:00", 30)
+        refused = (403, "forbiddenForNonOrganizer")
+        self.google.faults = [None, None, refused]  # the look, the event, the write
+        self.go()
+        self.assertEqual((self.titles(), google.state(self.cal)["refused"]), (["Clinic", "Later"], 1))
+        self.cal.remove(key, "you")
+        self.google.faults = [None, refused]
+        self.go()
+        self.assertEqual((self.titles(), google.state(self.cal)["refused"]), (["Clinic", "Later"], 1))
+        self.go()
+        self.assertEqual((self.titles(), google.state(self.cal)["refused"]), (["Later"], None))
+
     def test_changed_here_and_deleted_there_in_the_same_moment(self):
         key = self.add("Call Ana", "2026-12-24T10:00", 30)
         self.go()
