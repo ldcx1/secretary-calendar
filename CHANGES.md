@@ -3,6 +3,31 @@
 One part for each version. A line that begins with **Breaks** can stop a program with a key, a host or an AI program that worked before. It
 says what to do. Without such a line, all of them go on.
 
+## 0.2.0
+
+The API and the form of the data stay the same.
+
+**Scroll through the days**
+
+- Day, 3 days, work week and week scroll to the side: with two fingers on a trackpad, with a finger on a phone, or with Shift and the wheel
+  of a mouse. The days go on without an end, and the page stops at the edge of a day.
+- The arrow keys go one day. Shift with an arrow goes one page, like the two buttons beside "Today".
+- Pull a task to the left or the right edge and wait: the next day comes in.
+
+**Choose a day**
+
+- The month that opens below a day is our own: with the colours of the calendar, your first day of the week, and the same look as the list
+  of the hours. You can also write the day: `30 dec`, `30/12`, `friday`, `tomorrow`.
+- An end of a repeat in the past, and a last day before the first one, cannot be chosen.
+
+**Everything at its place**
+
+- A menu, a list and a window stay inside the page, also when Hermes shows its page larger or smaller (its setting from 50 % to 200 %).
+  A task that you pull stays under the hand there.
+- The head of a day stands exactly above its day, in each view and at each size.
+- You can pull something from the panel at the side into the room for a whole day.
+- A form closes without a question when each value is the same again as before.
+
 ## 0.1.1
 
 Only repairs. The API and the form of the data stay the same.

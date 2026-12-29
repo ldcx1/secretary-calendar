@@ -54,8 +54,19 @@ Is a sign new to you? Point at the block with the mouse, or tap it: the words ar
 hold, then pull). When you move the frame of one day, the things inside stay where they are. In the settings of a frame you choose
 lists: "Plan" fills the frame with their tasks that have no day.
 
+**Go through the days.** Day, 3 days, work week and week say how many days you see. Scroll to the side with two fingers on a trackpad, with
+a finger on a phone, or with Shift and the wheel of a mouse: the days go on without an end, and the page stops at the edge of a day. The
+arrow keys go one day, and Shift with an arrow goes one page, like the two buttons beside "Today". "Today" comes back to the day, week or
+month of today. Pull something to the left or the right edge and wait: the next day comes in. Two or three weeks and the month go one page at
+a time, because there a line is a week.
+
 **Times** go by one minute: 14:37 stays 14:37. Write the time, or take the hour and the minute from the lists. On a phone
 you turn the lists with the finger. The calendar goes from the year 1601 to 2199, and one entry is at most two years long.
+
+**A day** opens its month when you click on it. It begins on your first day of the week. The arrow keys, Home and End go through the days,
+Page Up and Page Down through the months, and with Shift through the years. Enter takes the day. You can also write it: `30`, `30 dec`,
+`Dec 30`, `30.12.`, `30/12/2026`, `2026-12-30`, `friday`, `tomorrow`. The day comes before the month. On a phone the pencil opens the
+keyboard.
 
 **What you write is not lost.** A form with words asks before it closes. When the page loads again, when the line is lost or when
 your session ends, the form opens again with your words, for three days. They stay in this browser and go away with "Add",

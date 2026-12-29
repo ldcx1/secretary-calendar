@@ -54,6 +54,9 @@ tests/run.sh pictures             # a picture of each view and each form, in tes
   `bash web/build.sh`, and commit `desktop/plugin.js` and `THIRD_PARTY.txt`. Dependabot does not see the image of Node in
   `web/container.sh`.
 
+  `fullcalendar` stays at its exact version: `web/src/grid/interaction.js` changes parts of it that are not public. After another version
+  look at that file, and run `tests/run.sh browser moving odd-pulls side-scroll day-heads zoom`.
+
 **A new version** has a part in [CHANGES.md](../CHANGES.md). A change of [API.md](../API.md), of [the host](host.md) or of
 [a tool](mcp.md) that can stop a program of another person gets a line there that begins with **Breaks**.
 
