@@ -25,10 +25,12 @@ location / {
     proxy_pass http://127.0.0.1:9100;
     proxy_set_header Host $host;
     proxy_set_header X-Forwarded-Proto $scheme;
+    client_max_body_size 25m;
 }
 ```
 
-The two headers must be there: with them the server knows its own address and that the line is HTTPS.
+The two headers must be there: with them the server knows its own address and that the line is HTTPS. The last line lets the import of a
+large file through: without it, nginx refuses each file above 1 MB.
 
 **Give the calendar a host name of its own,** for example `calendar.home.example`. Two other ways work too, but then a neighbour can get in:
 

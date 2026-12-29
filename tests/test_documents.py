@@ -12,7 +12,7 @@ import sys
 import threading
 import unittest
 
-from core import VERSION, api, propose
+from core import VERSION, api, propose, serve
 from core.calendar import Calendar
 from tests import contract
 from tests.base import Case
@@ -176,6 +176,10 @@ class Words(unittest.TestCase):
                 is_said = any(pattern.fullmatch(sentence) for pattern in patterns)
                 is_begin = any(text.startswith(sentence) for text in texts)
                 self.assertTrue(is_said or is_begin, f"{name}: nothing in core/ says: {sentence}")
+
+    def test_the_proxy_lets_as_much_through_as_the_server_takes(self):
+        [megabytes] = re.findall(r"client_max_body_size (\d+)m;", document("docs/without-hermes.md"))
+        self.assertGreaterEqual(int(megabytes) * 1024**2, serve.MOST_BYTES)
 
     def test_each_version_has_a_part_in_the_changes(self):
         self.assertIn(f"\n## {VERSION}\n", document("CHANGES.md"))
