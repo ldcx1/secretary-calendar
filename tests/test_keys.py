@@ -219,10 +219,11 @@ class Keys(Web):
             self.assertEqual(self.status("GET", "/api/habits", **quiet), 200)
 
     def test_the_size_of_a_request(self):
+        """The head alone says it. The server closes the line at once, and who still sends can lose the answer."""
         headers = self.with_key(self.make(right="write")["key"])
-        large = {"title": "x", "note": "y" * serve_programs.MOST_BYTES}
+        headers["Content-Length"] = str(serve_programs.MOST_BYTES + 1)
         for path in ("/api/item", "/mcp"):
-            code, body, _ = self.ask("POST", path, large, **headers)
+            code, body, _ = self.ask("POST", path, {"title": "x"}, **headers)
             self.assertEqual((code, json.loads(body)["error"]), (400, "this is larger than 2,000,000 bytes"))
         self.assertEqual(self.cal.tasks(), [])
 

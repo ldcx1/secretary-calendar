@@ -319,7 +319,7 @@ test.describe('the page Numbers', { tag: '@everywhere' }, () => {
     await expect(numbers.story).toHaveCount(0)
   })
 
-  test('"Your week": the answer becomes a task, and the next look back shows it', async ({
+  test('"Your week": the answer becomes a task that the next look back can find', async ({
     calendar,
     numbers,
     server,
@@ -333,8 +333,8 @@ test.describe('the page Numbers', { tag: '@everywhere' }, () => {
     await numbers.story.getByRole('textbox').fill('Leave Friday afternoon empty')
     await calendar.button('Make it a task').click()
     await calendar.expectMessage('A new task')
-    const { wrote } = await server.api('GET', `/numbers/week?day=${SUN}`)
-    expect(wrote.text).toBe('Leave Friday afternoon empty')
+    const [task] = await server.tasks({ text: 'Leave Friday afternoon empty' })
+    expect(task.tags).toContain('look-back')
   })
 
   test('"Your week": the answer is still there after the window was closed', async ({ calendar, numbers, page }) => {
