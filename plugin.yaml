@@ -1,5 +1,5 @@
 name: secretary-calendar
-version: "0.2.0"
+version: "0.3.0"
 description: >-
   A calendar and task app inside Hermes. The background of each day shows the place where you must be, habits are blocks with a length,
   and a planner puts habits and tasks into your free time. Agents propose changes, and you say yes or no.

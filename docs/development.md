@@ -91,7 +91,7 @@ Hermes looks there one time a day. It cannot follow a tag or another branch. So 
 4. Put the same commit on `main`, with its name:
 
    ```bash
-   V=v0.2.0
+   V=v0.3.0
    git tag $V next
    git push origin next:main $V
    ```

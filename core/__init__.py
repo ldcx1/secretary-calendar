@@ -4,4 +4,4 @@ Nothing here knows Hermes. The interface is `api.call(calendar, method, path, qu
 (../dashboard/plugin_api.py) and the small web server (serve.py) both use it. host.py is what the program around the
 calendar gives, and mcp.py is the way in for an AI."""
 
-VERSION = "0.2.0"
+VERSION = "0.3.0"
