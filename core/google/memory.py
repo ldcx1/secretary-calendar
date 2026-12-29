@@ -2,7 +2,8 @@
 
 The table google_state has single values. The table google_event knows for each event:
   key    the block       gid, etag   its name and its version in Google
-  sent   what we sent    seen        what Google answered. No title in `sent`, or no etag: send it again"""
+  sent   what we sent    seen        what Google answered. No title in `sent`, or no etag: send it again
+The table google_name has the number of the next free name, for a block whose events were deleted (event.py, gid_of)."""
 
 import json
 import time
@@ -87,10 +88,20 @@ class Memory:
         with self.store.open() as db:
             db.execute("DELETE FROM google_event WHERE key = ?", (key,))
 
+    def first_free_name(self, key):
+        with self.store.open() as db:
+            row = db.execute("SELECT number FROM google_name WHERE key = ?", (key,)).fetchone()
+        return row["number"] if row else 0
+
+    def set_first_free_name(self, key, number):
+        with self.store.open() as db:
+            db.execute("INSERT OR REPLACE INTO google_name (key, number) VALUES (?,?)", (key, number))
+
     def forget_calendar(self):
         """Begin with a new calendar. The answer of the owner goes last, so a round that breaks here does it again."""
         with self.store.open() as db:
             db.execute("DELETE FROM google_event")
+            db.execute("DELETE FROM google_name")
         self.put(calendar=None, sync=None, others=None, deletes=None, paused=None, answer=None)
 
 

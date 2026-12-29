@@ -7,6 +7,7 @@ from core import google
 from core.clock import Wrong
 from core.google import door
 from core.google.event import wanted_entries
+from core.google.round import MOST_NAMES
 from tests.base import Case
 from tests.google_server import Google, span
 
@@ -63,6 +64,26 @@ class Copying(Case):
 
 
 class There(Copying):
+    def days(self):
+        return sorted(event["start"]["date"] for event in self.google.events())
+
+    def test_a_plan_that_goes_back_and_forth_does_not_cost_more_each_time(self):
+        """In Google the name of a deleted event is never free again. After more plans than names to try (60), each day
+        is still there."""
+        home, lake = self.place("Home"), self.place("Lake", "cyan")
+        self.cal.set_week([[["00:00", home]]] * 7, "2026-12-28", "you")
+        self.set(places=True)
+        self.go()
+        days = self.days()
+        costs = []
+        for _ in range(MOST_NAMES + 1):
+            key = self.cal.put_stay({"place": lake, "first": "2027-01-04", "last": "2027-01-05"}, "you")["id"]
+            self.go()
+            self.cal.drop_stay(key, "you")
+            costs.append(len(self.writes()))
+        self.assertEqual(set(costs), {3}, "one delete and two new events")
+        self.assertEqual(self.days(), days)
+
     def test_a_quiet_round_looks_one_time_at_the_calendar(self):
         self.add("Call Ana", "2026-12-24T14:37", 23)
         self.go()

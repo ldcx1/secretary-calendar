@@ -127,6 +127,8 @@ class Sender:
         for row in rows:
             status, _ = self.door.ask("DELETE", f"{self.events_path}/{row['gid']}")
             if status < 300 or status in (404, 410):
+                if row["sent"] and row["sent"]["end"][:10] > str(self.today):  # one that is over does not come back
+                    self.memory.set_first_free_name(row["key"], self._name_after(row["key"], row["gid"]))
                 self.memory.forget_event(row["key"])
             else:
                 self.refused += 1
@@ -134,12 +136,13 @@ class Sender:
     def _make(self, key, entry, deleted_gid=None):
         """Make an event. A name can be used up by a deleted event: then take the next one."""
         event = write(key, entry, self.zone)
-        first = _number_after(key, deleted_gid) if deleted_gid else 0
+        first = self._name_after(key, deleted_gid) if deleted_gid else self.memory.first_free_name(key)
         for number in range(first, first + MOST_NAMES):
             gid = gid_of(key, number)
             status, answer = self.door.ask("POST", self.events_path, {**event, "id": gid})
             if status == 200:
                 self.memory.save_event(key, answer, sent=entry)
+                self._remember_name(key, number)
                 return
             if status == 404:
                 raise Problem("The calendar in Google is not there")
@@ -147,8 +150,20 @@ class Sender:
             if not is_name_in_use:
                 break
             if self._take_over(key, entry, gid):
+                self._remember_name(key, number)
                 return
+            self._remember_name(key, number + 1)
         self.refused += 1
+
+    def _remember_name(self, key, number):
+        """Most blocks have one event for all of their life: nothing is stored for the first name."""
+        if number:
+            self.memory.set_first_free_name(key, number)
+
+    def _name_after(self, key, deleted_gid):
+        first = self.memory.first_free_name(key)
+        names = [gid_of(key, number) for number in range(first, first + MOST_NAMES)]
+        return first + names.index(deleted_gid) + 1 if deleted_gid in names else first
 
     def _take_over(self, key, entry, gid):
         """An event from a round that broke has the name already: use it. False: it is a deleted one."""
@@ -180,8 +195,3 @@ class Sender:
         else:
             return GONE
         return SENT
-
-
-def _number_after(key, gid):
-    names = [gid_of(key, number) for number in range(MOST_NAMES)]
-    return names.index(gid) + 1 if gid in names else 0
