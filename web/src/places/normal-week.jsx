@@ -12,10 +12,10 @@ import { Dialog } from '../ui/window.jsx'
 import { NO_PLACE, Parts, partsInOrder } from './parts.jsx'
 import { placeClass } from './place-of-day.js'
 
-const LONGEST_NAME = 60
+export const LONGEST_NAME = 60
 const NOT_FOR_A_NEW_PLACE = ['red', 'gray']
 
-const freeColor = (colors, places) => {
+export const freeColor = (colors, places) => {
   const isFree = color => !NOT_FOR_A_NEW_PLACE.includes(color) && !places.some(place => place.color === color)
   return colors.find(isFree) || 'gray'
 }

@@ -1,8 +1,9 @@
 import { cardsOfDay, dayWords } from '../boards/lines.js'
-import { initialsOf, placeClass, placesOf, placeText } from '../places/place-of-day.js'
+import { cellPlacesOf, headPlacesOf, initialsOf, placeClass, placeText } from '../places/place-of-day.js'
 import { dayLong, dayShort, toDay } from '../time.js'
 import { button, element, icon } from './draw.js'
 import { pickDays } from './pick-days.js'
+import { isSwept } from './place-bars.js'
 import { isInRows } from './views.js'
 
 const numberOf = day => Number(day.slice(8))
@@ -47,7 +48,7 @@ const laneHead = (info, { data, places }) => {
       title: titleWith(words),
     },
     element('span', 'dt', dateSign(info, String(numberOf(day))), element('span', 'wn', weekday)),
-    isLoading ? emptyPlaceSign() : placeSign(placesOf(placesHere, places)),
+    isLoading ? emptyPlaceSign() : placeSign(headPlacesOf(placesHere, places)),
   )
 }
 
@@ -57,7 +58,7 @@ const cellHead = (info, { app, data, places, agentBoards }) => {
   const words = placeText(placesHere, places)
   const agents = dayWords(cardsOfDay(agentBoards, day))
   const showsMonth = numberOf(day) === 1 && !app.narrow
-  const letters = placesOf(placesHere, places).map(place => initialsOf(place.name))
+  const letters = cellPlacesOf(placesHere, places).map(place => initialsOf(place.name))
   return button(
     'dc',
     {
@@ -68,13 +69,17 @@ const cellHead = (info, { app, data, places, agentBoards }) => {
     },
     dateSign(info, showsMonth ? withoutWeekday(dayShort(day)) : String(numberOf(day))),
     agents && agentsSign(agents),
-    placeSign(placesOf(placesHere, places)),
+    placeSign(cellPlacesOf(placesHere, places)),
     letters.length > 0 && element('span', 'pi', letters.join('·')),
   )
 }
 
-const placeClassOf = (info, { app, data, places }) =>
-  app.start.settings.show.places ? placeClass(data?.places?.[toDay(info.date)], places) : ''
+const placeClassOf = (info, { app, data, places }) => {
+  const day = toDay(info.date)
+  const { arranging } = app
+  const color = arranging || app.start.settings.show.places ? placeClass(data?.places?.[day], places) : ''
+  return `${color} ${isSwept(arranging?.span, day) ? 'picked' : ''}`
+}
 
 // The calendar library keeps these functions as long as it lives, so `latest` gives the data of now.
 export const dayHeads = (latest, root) => {

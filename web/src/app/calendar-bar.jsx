@@ -58,13 +58,24 @@ function ViewChoice() {
 }
 
 export function CalendarBar() {
-  const { narrow, wide, setOpen, side, setSide } = useApp()
+  const { arrange, arranging, narrow, wide, setOpen, side, setSide } = useApp()
   return (
     <div className="bar second">
       {!narrow && <Heading />}
       <StepDays />
       <span className="gap" />
       {narrow ? <ViewList /> : <ViewChoice />}
+      {!narrow && (
+        <Button
+          aria-pressed={!!arranging}
+          icon="place"
+          kind="line"
+          label="Places: change where you are (O)"
+          onClick={() => (arranging ? arranging.stop() : arrange())}
+        >
+          {wide ? 'Places' : null}
+        </Button>
+      )}
       <Button
         icon="plan"
         kind="soft"

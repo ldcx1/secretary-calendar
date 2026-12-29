@@ -15,13 +15,28 @@ export const initialsOf = name => {
   return words.length > 1 ? firstLetters[0] + firstLetters.at(-1) : firstLetters[0]
 }
 
+// Home, the office, and home again: the office says what this day is. So the two ends have no name and no colour.
+export const tellingPlaces = ({ parts }) => {
+  const isBetween = parts.length > 2 && parts[0][1] === parts.at(-1)[1]
+  return isBetween ? parts.slice(1, -1) : parts
+}
+
+/** The places for the head of a day. `placeText` has all of them. */
+export const headPlacesOf = (info, places) => placesOf(info && { parts: tellingPlaces(info) }, places)
+
+/** A small cell has room for two of them. */
+export const cellPlacesOf = (info, places) => {
+  const all = headPlacesOf(info, places)
+  return all.length > 2 ? all.slice(1, -1) : all
+}
+
 export const placeText = (info, places) =>
   placesOf(info, places)
     .map(({ name, time }, index) => (index === 0 && time === '00:00' ? name : `from ${timeText(time)} ${name}`))
     .join(', ')
 
 export const placeClass = (info, places) => {
-  const colors = (info?.parts || []).map(([, id]) => places[id]?.color || NO_COLOR)
+  const colors = (info ? tellingPlaces(info) : []).map(([, id]) => places[id]?.color || NO_COLOR)
   if (colors.every(color => color === NO_COLOR)) {
     return ''
   }

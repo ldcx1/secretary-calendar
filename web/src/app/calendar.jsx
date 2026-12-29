@@ -5,6 +5,7 @@ import { rpc } from '../door.js'
 import { Grid } from '../grid/grid.jsx'
 import { isGrid, isInRows, VIEWS } from '../grid/views.js'
 import { PlacesKey } from '../places/key.jsx'
+import { PlacesPanel } from '../places/panel.jsx'
 import { ghostsOf } from '../plan/ghosts.js'
 import { Proposal } from '../plan/proposal.jsx'
 import { FirstSteps } from '../side/first-steps.jsx'
@@ -68,7 +69,15 @@ function GridView() {
         last={last}
         now={now}
         onDay={(day, element) => setOpen({ is: 'day', day, at: where(element) })}
-        onDays={(days, element) => setOpen({ is: 'places', days, at: where(element) })}
+        onDays={(days, element) => {
+          if (!app.arranging) {
+            setOpen({ is: 'places', days, at: where(element) })
+          } else if (days.length > 1) {
+            app.arranging.sweepDays(days)
+          } else {
+            app.arranging.tap(days[0])
+          }
+        }}
         onFirst={app.sayFirst}
         onHint={(text, bad) => setHint(text && { text, bad })}
         onLater={startLater}
@@ -81,7 +90,7 @@ function GridView() {
         agentBoards={agentBoards}
         view={view}
       />
-      {narrow && isInRows(VIEWS[view]) && data && <PlacesKey infoByDay={data.places} />}
+      {narrow && !app.arranging && isInRows(VIEWS[view]) && data && <PlacesKey infoByDay={data.places} />}
       {hint && (
         <p aria-live="polite" className={`hint ${hint.bad ? 'bad' : ''}`}>
           {hint.text}
@@ -99,7 +108,10 @@ function NearSpecialDay() {
   return <Near last={last} />
 }
 
-const contentOfPanel = ({ shown, talk }) => {
+const contentOfPanel = ({ arranging, shown, talk }) => {
+  if (arranging) {
+    return ['Places', <PlacesPanel />]
+  }
   if (talk) {
     return ['Secretary', <Talk key={talk.about + (talk.key || '')} />]
   }
@@ -116,8 +128,8 @@ function SidePanel({ className }) {
 }
 
 export function Calendar() {
-  const { narrow, showRange, shown, side, talk, view, wide } = useApp()
-  const isSideFree = !side && !shown && !talk
+  const { arranging, narrow, showRange, shown, side, talk, view, wide } = useApp()
+  const isSideFree = !side && !shown && !talk && !arranging
   return (
     <>
       {!wide && isSideFree && <FirstSteps />}
@@ -127,8 +139,9 @@ export function Calendar() {
         {view === 'agenda' && <Agenda onRange={showRange} />}
         {view === 'year' && <Year />}
       </section>
-      {!narrow && (talk || (side && view !== 'year')) && <SidePanel className="side" />}
-      {narrow && (talk || side) && <SidePanel className="side low" />}
+      {!narrow && (talk || arranging || (side && view !== 'year')) && <SidePanel className="side" />}
+      {narrow && arranging && <SidePanel className="side tray" />}
+      {narrow && !arranging && (talk || side) && <SidePanel className="side low" />}
     </>
   )
 }

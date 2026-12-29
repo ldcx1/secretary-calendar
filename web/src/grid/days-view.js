@@ -130,7 +130,7 @@ export const makeDaysView = ({ box, scroller, root }, latest) => {
       return
     }
     setChanged(calendar, {
-      dayMaxEventRows: isInRows(VIEWS[view]) || mostOfWholeDay(scroller.clientHeight),
+      dayMaxEventRows: isInRows(VIEWS[view]) || mostOfWholeDay(scroller.clientHeight, latest().app),
     })
     if (hasLanes()) {
       strip.measure(isHidden)

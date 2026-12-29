@@ -2,8 +2,9 @@ import { useApp } from '../app/context.js'
 import { TimeField } from '../picker/time-field.jsx'
 import { Button } from '../ui/button.jsx'
 import { Icon } from '../ui/icon.jsx'
+import { PlaceSelect } from './place-select.jsx'
 
-const MIDNIGHT = '00:00'
+export const MIDNIGHT = '00:00'
 const MOST_PARTS = 4
 const HOURS_TO_THE_NEXT = 3
 const LAST_HOUR = 23
@@ -49,41 +50,31 @@ function PlaceChoice({ chosen, onChange, hasFirstFocus }) {
 }
 
 function LaterPart({ part: [hour, place], onChange, onRemove }) {
-  const { start } = useApp()
   return (
     <div className="then">
       <span>From</span>
       <TimeField name="Time when the place changes" onChange={next => next && onChange([next, place])} value={hour} />
-      <select
-        aria-label="Place after this hour"
-        onChange={e => onChange([hour, e.target.value || null])}
-        value={place || ''}
-      >
-        {start.places.map(({ id, name }) => (
-          <option key={id} value={id}>
-            {name}
-          </option>
-        ))}
-        <option value="">No place</option>
-      </select>
+      <PlaceSelect label="Place after this hour" onChange={next => onChange([hour, next])} value={place} />
       <Button icon="close" label="Take this hour away" onClick={onRemove} />
     </div>
   )
 }
 
-export function Parts({ parts, onChange, hasFirstFocus }) {
+/** `isSmall`: the first place is one line too, and not a button for each place. */
+export function Parts({ parts, onChange, hasFirstFocus, isSmall }) {
   const { start } = useApp()
   const [first, ...later] = parts.length ? parts : NO_PLACE
   const all = [first, ...later]
   const [firstHour, firstPlace] = first
   const change = (n, part) => onChange(all.with(n, part))
+  const setFirst = id => change(0, [later.length ? firstHour : MIDNIGHT, id])
   return (
     <div className="parts">
-      <PlaceChoice
-        chosen={firstPlace}
-        hasFirstFocus={hasFirstFocus}
-        onChange={id => change(0, [later.length ? firstHour : MIDNIGHT, id])}
-      />
+      {isSmall ? (
+        <PlaceSelect label="Place" onChange={setFirst} value={firstPlace} />
+      ) : (
+        <PlaceChoice chosen={firstPlace} hasFirstFocus={hasFirstFocus} onChange={setFirst} />
+      )}
       {later.map((part, n) => (
         <LaterPart
           key={n}

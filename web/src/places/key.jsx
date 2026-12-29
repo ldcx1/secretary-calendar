@@ -3,7 +3,7 @@ import { initialsOf } from './place-of-day.js'
 
 // Where a day has only the colour and the letters of its places, this line says which place they are.
 export function PlacesKey({ infoByDay }) {
-  const { places, start } = useApp()
+  const { arrange, narrow, places, start } = useApp()
   const ids = new Set(Object.values(infoByDay).flatMap(({ parts }) => parts.map(([, id]) => id)))
   const shown = Object.entries(places).filter(([id, place]) => ids.has(id) && place.color)
   if (!start.settings.show.places || !shown.length) {
@@ -16,6 +16,13 @@ export function PlacesKey({ infoByDay }) {
           <b className={`pl c-${color}`}>{initialsOf(name)}</b> {name}
         </li>
       ))}
+      {narrow && (
+        <li>
+          <button className="link" onClick={() => arrange()} type="button">
+            Change
+          </button>
+        </li>
+      )}
     </ul>
   )
 }

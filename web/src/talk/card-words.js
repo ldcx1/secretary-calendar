@@ -1,5 +1,5 @@
 // All that a yes in a talk writes, in words. When it is more than the card can show, the card has no "Accept".
-import { cut, dayOfDone, FIELDS, placeWords, signOf, spanWords, valueWords } from '../plan/words.js'
+import { cut, dayOfDone, FIELDS, placeWords, signOf, spanWords, stayWords, valueWords } from '../plan/words.js'
 
 const MOST_LINES = 4
 const MOST_LETTERS = 320 // of all lines together
@@ -15,6 +15,8 @@ const time = (line, moved) => {
       return [signOf(line), dayOfDone(line) && spanWords(dayOfDone(line))].filter(Boolean).join(', ')
     case 'place':
       return spanWords(moved?.start || line.start, moved?.end || line.end)
+    case 'stay':
+      return line.remove ? 'Place, as in the normal week' : `Place, ${stayWords({ ...line, title: '' })}`
     default:
       return ''
   }
@@ -42,6 +44,7 @@ const WORDS = {
   done: wordsOfDone,
   order: ({ titles }) => [titles.join(', ')],
   place: () => [],
+  stay: ({ before }) => [before && `Before: ${stayWords(before)}`],
 }
 
 // The old note goes, and the order has more tasks than the line has titles.

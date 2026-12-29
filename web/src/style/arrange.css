@@ -1,0 +1,422 @@
+/* The mode "Places" (places/arranging.js). What you do is about places, so the tasks step back and do not react. */
+.wd .arranging :is(.ev:not(.stay), .fr, .rn, .fo) {
+  opacity: 0.32;
+  pointer-events: none !important;
+}
+.wd .arranging :is(.ev:not(.stay), .fr) * {
+  pointer-events: none !important;
+}
+.wd .holding {
+  --held: var(--c);
+}
+/* With a place in the hand, each day is a day: also where a bar lies. */
+.wd .holding .ev.stay {
+  pointer-events: none !important;
+}
+.wd .arranging .mirror {
+  visibility: hidden;
+}
+.wd .arranging .track {
+  position: relative;
+}
+/* What you sweep over has the colour of the place in your hand. For the hours it is the rectangle of grid/sweep.js. */
+.wd .arranging .drawn {
+  --fc-classic-highlight: color-mix(in oklab, var(--c, var(--accent)) 30%, transparent);
+}
+.wd .arranging.lanes .drawn {
+  --fc-classic-highlight: transparent;
+}
+.wd .arranging .picked {
+  outline-color: var(--held, var(--accent));
+}
+.wd .arranging :is(.cl, .ln, .dh, .dc) {
+  cursor: cell;
+}
+.wd .arranging .ln .pl {
+  --at-low: 17%;
+  --at-low-k: 24%;
+}
+
+/* The small days of a year */
+.wd .year.arranging .mini button {
+  cursor: cell;
+}
+.wd .year.arranging .mini button.usual:not(.today) {
+  background: var(--fill-1);
+  color: var(--ink3);
+}
+.wd .year.arranging .mini button.usual.pl:not(.today) {
+  background: var(--p3);
+}
+.wd .year.arranging .mini button:not(.usual, .today) {
+  --at-mid: 46%;
+  --at-mid-k: 58%;
+  --at-top: 46%;
+  --at-top-k: 58%;
+  font-weight: 600;
+}
+
+/* A bar: from a day to a day at another place */
+.wd .ev.stay {
+  padding: 3px 11px;
+  margin-block: 1px 2px;
+  border-radius: 99px;
+  background: light-dark(
+    color-mix(in oklab, var(--c) 30%, var(--paper)),
+    color-mix(in oklab, var(--c) 42%, var(--paper))
+  );
+  color: var(--name);
+  font-size: 13px;
+  line-height: 18px;
+  cursor: grab;
+}
+.wd .ev.stay .tt {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  mask-image: none;
+}
+.wd .ln .ev.stay {
+  padding: 6px 11px;
+  border-radius: var(--r-box);
+}
+.wd .lanes .ev.stay {
+  overflow: clip;
+}
+.wd .lanes .ev.stay .in {
+  position: sticky;
+  left: calc(var(--rail) + 14px);
+  width: fit-content;
+  max-width: 100%;
+}
+.wd .ev.stay b {
+  font-weight: 600;
+}
+.wd .ev.stay.chosen {
+  outline: none;
+  background: var(--c);
+  color: var(--paper);
+}
+.wd .ev.stay.drag {
+  box-shadow: var(--shadow-3);
+}
+
+/* The hours of a place, and the grip where it changes */
+.wd .band {
+  position: absolute;
+  inset: 6px 10px auto;
+  overflow: hidden;
+  color: var(--name);
+  font-size: 12.5px;
+  line-height: 17px;
+}
+.wd .band b,
+.wd .band small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wd .band b {
+  font-weight: 600;
+}
+.wd .edge {
+  position: absolute;
+  z-index: 5;
+  inset: -11px 0 auto;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  cursor: ns-resize;
+  pointer-events: auto;
+  touch-action: none;
+}
+.wd .edge::before {
+  content: '';
+  position: absolute;
+  inset: 10px 6px;
+  border-radius: 1px;
+  background: color-mix(in oklab, var(--c, var(--ink3)) 55%, transparent);
+}
+.wd .edge i {
+  position: relative;
+  width: 34px;
+  height: 8px;
+  border-radius: 99px;
+  background: var(--paper);
+  box-shadow:
+    0 0 0 1.5px var(--c, var(--edge)),
+    var(--shadow-1);
+}
+
+/* The hours that you sweep over */
+.wd .sweep,
+.wd .swept {
+  border-radius: var(--r-box);
+  background: color-mix(in oklab, var(--c, var(--accent)) 26%, transparent);
+  box-shadow: inset 0 0 0 2px var(--c, var(--accent));
+}
+.wd .sweep {
+  position: absolute;
+  z-index: 6;
+  pointer-events: none;
+}
+.wd .sweep b {
+  position: sticky;
+  left: calc(var(--rail) + 10px);
+  display: inline-block;
+  margin: 7px 10px;
+  padding: 2px 9px;
+  border-radius: 99px;
+  background: var(--c, var(--accent));
+  color: var(--paper);
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.wd .sweep.c-gray {
+  --c: var(--accent);
+}
+.wd .swept {
+  --c: var(--accent);
+}
+
+/* The places as chips. Each one can be pulled. */
+.wd .place-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.wd .place-chips .place {
+  width: auto;
+  height: 34px;
+  padding: 0 14px 0 11px;
+  color: var(--ink);
+  cursor: grab;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.wd .place-chips .nowhere {
+  padding-left: 14px;
+  color: var(--ink2);
+}
+.wd .place-chips .place[aria-pressed='true'],
+.wd .place-chips .place[aria-pressed='true']:hover {
+  background: var(--c, var(--ink2));
+  color: var(--paper);
+  font-weight: 600;
+}
+.wd .place-chips .place[aria-pressed='true'] .swatch {
+  background: var(--paper);
+}
+.wd > .place.chip {
+  z-index: 40;
+  box-shadow: var(--shadow-3);
+}
+.wd .place-chips .new-place {
+  width: 128px;
+  height: 34px;
+  border-radius: 99px;
+}
+
+/* The panel of the mode */
+.wd .places-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  padding: 4px 2px 18px;
+  align-content: start;
+}
+.wd .places-panel > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-left: 12px;
+}
+.wd .places-panel > .quiet {
+  padding: 0 12px;
+}
+.wd .card-of-places {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  padding: 14px;
+  background: var(--paper);
+  border-radius: 18px;
+  box-shadow: var(--shadow-1);
+}
+.wd .card-of-places > header {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.wd .card-of-places > header select {
+  flex: 1;
+  height: 32px;
+  padding-left: 8px;
+  background-color: transparent;
+  font-size: 16px;
+  font-weight: 600;
+}
+.wd .card-of-places > header select:hover {
+  background-color: var(--fill);
+}
+.wd .card-of-places > .link {
+  justify-self: start;
+}
+.wd .card-of-places > header .swatch {
+  margin-inline: 4px;
+}
+.wd .card-of-places > header .b {
+  height: 30px;
+}
+.wd .card-of-places > header .b.only {
+  width: 30px;
+}
+.wd .card-of-places > footer {
+  display: flex;
+}
+.wd .from-to {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+}
+.wd .from-to.hours {
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto;
+}
+.wd .from-to > .info {
+  grid-column: 1 / -1;
+}
+.wd .card-of-places .days.small {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+.wd .card-of-places .days.small button {
+  max-width: none;
+  padding: 0;
+  border-radius: 10px;
+  font-size: 12.5px;
+}
+.wd .until {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+}
+.wd .chips-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.wd .chips-row .chip {
+  padding: 0 10px;
+}
+.wd .card-of-places .notes {
+  display: grid;
+  gap: 8px;
+  padding-top: 10px;
+  border-top: var(--hair) solid var(--line);
+  font-size: 13px;
+  color: var(--ink2);
+}
+.wd .notes li {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+.wd .notes li span {
+  flex: 1;
+}
+.wd .notes .link {
+  font-size: 13px;
+}
+.wd .typed-place {
+  display: grid;
+  gap: 6px;
+}
+.wd .typed-place .line {
+  display: flex;
+  gap: 6px;
+}
+.wd .typed-place .quiet {
+  padding: 0 12px;
+}
+.wd .planned h3 {
+  padding: 0 12px 6px;
+}
+.wd .planned > .quiet {
+  padding: 0 12px;
+}
+.wd .planned > .link {
+  margin: 10px 12px 0;
+}
+.wd .planned li button {
+  display: flex;
+  align-items: baseline;
+  gap: 11px;
+  width: 100%;
+  padding: 8px 12px;
+  border-radius: 14px;
+  text-align: left;
+}
+.wd .planned li small {
+  display: block;
+}
+.wd .planned li .swatch {
+  width: 11px;
+  height: 11px;
+}
+@media (hover: hover) {
+  .wd .planned li button:hover {
+    background: var(--fill);
+  }
+}
+
+/* On a phone the panel stands below the calendar, near the thumb. */
+.wd.phone .side.tray {
+  width: auto;
+  flex: 0 0 47%; /* Always the same height: the days must not move between two touches. */
+  padding: 10px 14px calc(12px + env(safe-area-inset-bottom));
+  border-radius: 26px 26px 0 0;
+  background: var(--window);
+  box-shadow: 0 -8px 30px rgb(0 0 0 / 0.1);
+  z-index: 5;
+}
+.wd.phone:has(.side.tray) .tabs.low {
+  display: none;
+}
+.wd.phone .stage:has(+ .side.tray) {
+  border-radius: 26px 26px 0 0;
+}
+.wd.phone .stage:has(+ .side.tray) .v-rows {
+  padding-bottom: 12px !important;
+}
+.wd.phone .stage:has(+ .side.tray) .fcbox.lanes {
+  --free: 0px;
+}
+.wd.phone .stage:has(+ .side.tray) .hint {
+  bottom: 12px;
+}
+.wd.phone:has(.side.tray) .toasts p:not(:last-child) {
+  display: none;
+}
+.wd.phone .tray .place-chips {
+  flex-wrap: nowrap;
+  margin-inline: -14px;
+  padding-inline: 14px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.wd.phone .tray .place-chips > * {
+  flex: none;
+}
+.wd.phone .v-rows .ev.stay {
+  margin-block: 0 1px;
+  padding: 0 7px;
+  font-size: 11.5px;
+  line-height: 16px;
+}

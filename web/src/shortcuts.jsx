@@ -11,6 +11,7 @@ const KEYS = [
   ['Shift and the wheel', 'The days to the side'],
   ['T', 'Today'],
   ['L', 'Place of the day'],
+  ['O', 'Places: change where you are'],
   ['P', 'Plan'],
   ['S', 'Panel at the side'],
   ['/', 'Search'],

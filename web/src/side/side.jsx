@@ -2,6 +2,7 @@ import { useRef } from 'react'
 import { useApp } from '../app/context.js'
 import { WaitsForYou } from '../boards/waits.jsx'
 import { useDragSource } from '../grid/drag-source.js'
+import { PlacesOfSide } from '../places/side.jsx'
 import { Coming } from '../special/coming.jsx'
 import { Button } from '../ui/button.jsx'
 import { FirstSteps } from './first-steps.jsx'
@@ -22,6 +23,7 @@ export function Side() {
         </header>
       )}
       <Coming />
+      <PlacesOfSide />
       <FirstSteps />
       <WaitingForYou />
       <WaitsForYou />

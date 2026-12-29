@@ -1,7 +1,9 @@
 import { overlaps, overlapWords } from '../inside.js'
 import { isElsewhere } from '../places/place-of-day.js'
 import { addDays, dayShort, length, minutesBetween, timeText, toDay, toWall } from '../time.js'
+import { isPlace, placeDrops, placePointer } from './place-pointer.js'
 import { pressedPart } from './pressed.js'
+import { makeSweep } from './sweep.js'
 import { isInRows } from './views.js'
 
 const DAY_LENGTH = 10
@@ -87,11 +89,12 @@ const watchEscape = latest => {
   }
 }
 
-const pulls = (latest, root, showHint, escape = watchEscape(latest)) => ({
+const pulls = (latest, root, showHint, escape) => ({
   select: selected => latest().onNew({ ...timeOf(selected), drawn: true }, null, selected.jsEvent),
+  selectAllow: () => true,
   eventAllow: (span, event) => {
     const block = event?.extendedProps.block
-    if (escape.isPressed() || (span.allDay && block?.kind === 'habit')) {
+    if (span.allDay && block?.kind === 'habit') {
       return false
     }
     const to = { start: toWall(span.start), end: toWall(span.end), all_day: span.allDay }
@@ -109,10 +112,6 @@ const pulls = (latest, root, showHint, escape = watchEscape(latest)) => ({
   },
   eventResizeStop: () => latest().onHint(null),
   eventDrop: ({ event, revert, el, jsEvent }) => {
-    if (escape.isPressed()) {
-      revert()
-      return
-    }
     const copy = jsEvent?.ctrlKey || jsEvent?.altKey
     latest().onMove(event.extendedProps, timeOf(event), { revert, el, copy })
   },
@@ -127,4 +126,23 @@ const pulls = (latest, root, showHint, escape = watchEscape(latest)) => ({
   },
 })
 
-export const pointerOptions = (latest, root, showHint) => ({ ...clicks(latest), ...pulls(latest, root, showHint) })
+// The same hand does other things in the mode "Places".
+export const pointerOptions = (latest, root, showHint) => {
+  const escape = watchEscape(latest)
+  const usual = { ...clicks(latest), ...pulls(latest, root, showHint, escape) }
+  const inMode = { ...usual, ...placePointer(latest, makeSweep(root)) }
+  const drops = placeDrops(latest)
+  const now = () => (latest().app.arranging ? inMode : usual)
+  const handlers = Object.fromEntries(Object.keys(usual).map(name => [name, (...given) => now()[name](...given)]))
+  return {
+    ...handlers,
+    eventAllow: (span, event) => {
+      if (escape.isPressed()) {
+        return false
+      }
+      return isPlace(event) ? drops.allow(span, event) : now().eventAllow(span, event)
+    },
+    eventDrop: info => (escape.isPressed() ? info.revert() : now().eventDrop(info)),
+    eventReceive: info => (isPlace(info.event) ? drops.receive(info) : usual.eventReceive(info)),
+  }
+}

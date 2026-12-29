@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { door } from '../door.js'
 import { setClock, setToday } from '../time.js'
 import { draftFor } from '../tasks/queries.js'
+import { useArranging } from '../places/arranging.js'
 import { useStored } from '../ui/stored.js'
 import { useAgents } from './agents.js'
 import { blockActions } from './blocks.js'
@@ -35,6 +36,15 @@ export const useAppState = page => {
   const windows = useOpenWindow({ page, act: changes.act, folder: calendar.start?.folder })
   const { setOpen, where } = windows
   const panel = useSidePanel({ wide: size.wide, proposals: calendar.proposals, setTab, setOpen, setPicked })
+  const mode = useArranging({
+    ...calendar,
+    ...shownDays,
+    act: changes.act,
+    view,
+    setTab,
+    setOpen,
+    setPicked,
+  })
   const blocks = blockActions({ act: changes.act, setOpen, setPicked, where, work: agents.work })
 
   useWordsOfBefore({ folder: calendar.start?.folder, say: messages.say, setOpen })
@@ -98,6 +108,7 @@ export const useAppState = page => {
     ...agents,
     ...windows,
     ...panel,
+    ...mode,
     ...blocks,
   }
 }

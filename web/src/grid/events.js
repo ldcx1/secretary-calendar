@@ -1,6 +1,7 @@
 import { isAtSameTime, nest } from '../inside.js'
 import { countOf } from '../special/words.js'
 import { addDays, timeText } from '../time.js'
+import { barsOfGhosts, placeBars } from './place-bars.js'
 
 const NO_HOSTS = { hosts: [], idsInside: new Set(), idsInsideTheirTask: new Set(), idsOnFullHosts: new Set() }
 const RANK = { layer: 0, event: 1 }
@@ -100,11 +101,11 @@ const ghostEvents = (ghosts, layout, today) =>
 
 const background = (id, { start, end }, extendedProps) => ({ id, start, end, display: 'background', extendedProps })
 
-const placeEvents = (infoByDay, places) =>
+const placeEvents = (infoByDay, places, hasBands) =>
   Object.entries(infoByDay).flatMap(([day, { parts }]) =>
     parts.flatMap(([time, id], index) => {
       const place = places[id]
-      if (!place?.color) {
+      if (!place?.color && !hasBands) {
         return []
       }
       const before = parts[index - 1]
@@ -115,8 +116,9 @@ const placeEvents = (infoByDay, places) =>
         `p:${day}:${index}`,
         { start: `${day}T${time}`, end },
         {
-          cls: `pl c-${place.color} ${beforeClass} ${after ? '' : 'end'}`,
-          placeName: before ? `from ${timeText(time)} ${place.name}` : null,
+          cls: `pl c-${place?.color || 'none'} ${beforeClass} ${after ? '' : 'end'}`,
+          placeName: before && !hasBands ? `from ${timeText(time)} ${place.name}` : null,
+          band: hasBands ? { day, index, parts } : null,
         },
       )
     }),
@@ -135,20 +137,40 @@ const focusEvents = rounds =>
     .filter(round => round.end > round.start)
     .map(round => background(`f:${round.id}`, round, { cls: `fo c-${round.color}`, focus: round }))
 
-export const eventsOf = ({ data, ghosts, lines, places, picked, showsPlaces, hasHours }) => {
+// A small page has no room for the bars of the places and for the tasks. Those with an hour do not stand in the way.
+const withRoomForBars = ({ data, ghosts, hasHours, ...others }) => {
+  const isInTheHours = block => hasHours && !block.all_day
+  return {
+    ...others,
+    hasHours,
+    data: { ...data, blocks: data.blocks.filter(isInTheHours) },
+    ghosts: ghosts.filter(isInTheHours),
+  }
+}
+
+export const eventsOf = given => {
+  const isSmall = given.arranging && given.narrow
+  return drawnEvents(isSmall ? withRoomForBars(given) : given)
+}
+const drawnEvents = ({ data, ghosts: allGhosts, lines, places, picked, arranging, showsPlaces, hasHours }) => {
   const today = data.now.slice(0, 10)
+  const ghosts = allGhosts.filter(ghost => !ghost.isStay)
   const layout = makeLayout({ data, ghosts, lines, hasHours })
   const events = [
     ...hostEvents(layout, picked),
     ...blockEvents(data.blocks, layout, today),
     ...ghostEvents(ghosts, layout, today),
+    ...barsOfGhosts(allGhosts.filter(ghost => ghost.isStay)),
   ]
   if (hasHours) {
     events.push(
-      ...placeEvents(showsPlaces ? data.places : {}, places),
+      ...placeEvents(showsPlaces || arranging ? data.places : {}, places, !!arranging),
       ...agentEvents(lines),
       ...focusEvents(data.focus),
     )
+  }
+  if (arranging) {
+    events.push(...placeBars({ data, places, arranging, hasHours }))
   }
   return { events, hosts: layout.hosts }
 }

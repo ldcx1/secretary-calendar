@@ -63,6 +63,9 @@ export function Grid(props) {
   const { box, scroller, root, draw } = useDaysView({ ...props, settings }, latest)
   const hasHours = !isInRows(VIEWS[view])
   const today = now.slice(0, 10)
+  const brush = app.arranging?.brush
+  const heldClass = brush ? `holding c-${places[brush.place]?.color || 'gray'}` : ''
+  const modeClass = app.arranging ? `arranging ${heldClass}` : ''
   const isTodayVisible = first <= today && today <= last
 
   useEffect(() => {
@@ -75,16 +78,18 @@ export function Grid(props) {
       lines,
       places,
       picked: app.picked,
+      arranging: app.arranging,
       showsPlaces: settings.show.places,
+      narrow: app.narrow,
       hasHours,
     })
     hosts.current = found.hosts
     keepFocus(box.current, () => draw(found.events))
-  }, [data, places, ghosts, lines, view, app.picked])
+  }, [data, places, ghosts, lines, view, app.picked, app.arranging])
 
   return (
     <>
-      <div className={`fcbox ${hasHours ? 'lanes' : 'rows'}`} ref={box}>
+      <div className={`fcbox ${hasHours ? 'lanes' : 'rows'} ${modeClass}`} ref={box}>
         <div className="roll" ref={scroller}>
           <div className="track">
             {hasHours && <Rail now={isTodayVisible ? now : null} />}

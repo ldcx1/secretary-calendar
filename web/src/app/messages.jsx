@@ -27,8 +27,9 @@ export const useMessages = () => {
   return { messages, say, removeUndo, removeOldMessages }
 }
 
-const BUTTONS = 'button, .tabs.low, .many, footer, .head, header, input, select, textarea'
-const SCROLLS = '.dialog > .in, .card > .in, .fcbox, .side, .page:not(.tasks), .scroll, .lists, .board, .agenda, .year'
+const BUTTONS = 'button, .tabs.low, .tray, .many, footer, .head, header, input, select, textarea'
+const SCROLLS =
+  '.dialog > .in, .card > .in, .fcbox, .side:not(.tray), .page:not(.tasks), .scroll, .lists, .board, .agenda, .year'
 const DISTANCE_TO_THE_BOTTOM = 52
 const MOST_STEPS = 20
 
@@ -89,7 +90,7 @@ export function Messages({ messages, onUndo }) {
     const watch = new ResizeObserver(put)
     watch.observe(page)
     watch.observe(box)
-    const card = page.querySelector('.pop, .sheet, .dialog')
+    const card = page.querySelector('.pop, .sheet, .dialog, .tray')
     if (card) {
       watch.observe(card)
     }

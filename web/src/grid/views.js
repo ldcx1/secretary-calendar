@@ -33,8 +33,8 @@ export const mostBeside = widthOfLane => Math.max(2, Math.floor(widthOfLane / NA
 // Things of a whole day above the hours: on a low page the hours need the room.
 const LOW_PAGE = 700
 const VERY_LOW_PAGE = 420
-export const mostOfWholeDay = height => {
-  if (height < VERY_LOW_PAGE) {
+export const mostOfWholeDay = (height, { arranging }) => {
+  if (height < VERY_LOW_PAGE && !arranging) {
     return 1
   }
   return height < LOW_PAGE ? 3 : 4

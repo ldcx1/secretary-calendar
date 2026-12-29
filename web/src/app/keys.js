@@ -24,6 +24,8 @@ const keysOfPage = app => ({
   Escape: () => {
     if (app.picked.size) {
       app.setPicked(new Map())
+    } else if (app.arranging) {
+      app.arranging.stepBack()
     } else if (app.shownProposalId) {
       app.show(null)
     }
@@ -37,6 +39,7 @@ const keysOfCalendar = app => {
     ArrowRight: isShift => (isShift ? app.turn(1) : app.step(1)),
     k: () => app.turn(-1),
     j: () => app.turn(1),
+    o: () => (app.arranging ? app.arranging.stop() : app.arrange()),
     l: () => app.setOpen({ is: 'places', days: [app.day], at: app.where(null) }),
     s: () => app.setSide(!app.side),
     p: () => app.setOpen({ is: 'plan' }),

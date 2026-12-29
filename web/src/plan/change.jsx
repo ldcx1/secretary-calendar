@@ -1,9 +1,9 @@
 import { useApp } from '../app/context.js'
 import { Button } from '../ui/button.jsx'
 import { Icon } from '../ui/icon.jsx'
-import { dayOfDone, FIELDS, placeWords, signOf, spanWords, valueWords } from './words.js'
+import { dayOfDone, FIELDS, placeWords, signOf, spanWords, stayWords, valueWords } from './words.js'
 
-const DIFFS = { place: NewTime, add: NewTime, edit: NewFields, done: AllThatIsDone, order: NewOrder }
+const DIFFS = { place: NewTime, add: NewTime, edit: NewFields, done: AllThatIsDone, order: NewOrder, stay: NewStay }
 
 export function Change({ line, ownTime, isRefused, onOpen, onRefuse, onYes }) {
   const Diff = DIFFS[line.do]
@@ -79,6 +79,17 @@ function NewTime({ line, ownTime }) {
 function WhereItGoes({ line }) {
   const words = placeWords(line, useApp().start.lists)
   return words.length > 0 && <em>{words.join(' · ')}</em>
+}
+
+function NewStay({ line }) {
+  const { before } = line
+  const isSameTitle = before?.title === line.title
+  return (
+    <>
+      {before && <del>{stayWords(isSameTitle ? { ...before, title: '' } : before)}</del>}
+      <ins>{line.remove ? 'As in the normal week' : stayWords({ ...line, title: '' })}</ins>
+    </>
+  )
 }
 
 function AllThatIsDone({ line }) {

@@ -29,6 +29,10 @@
 .wd .b.line {
   background: var(--fill);
 }
+.wd .b.line[aria-pressed='true'] {
+  background: var(--accent-soft);
+  color: var(--on-soft);
+}
 .wd .b.main {
   background: var(--solid);
   color: var(--on-solid);

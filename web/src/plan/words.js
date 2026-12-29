@@ -1,3 +1,4 @@
+import { weekdaysText } from '../places/stay-words.js'
 import { addDays, dayWithYear, length, timeText } from '../time.js'
 
 const DAY_LENGTH = 10
@@ -23,6 +24,10 @@ export const spanWords = (start, end) => {
   const lastDay = isLongerThanADay ? `${dayWithYear(end.slice(0, DAY_LENGTH))}, ` : ''
   return `${from} to ${lastDay}${timeText(end)}`
 }
+
+/** Where the person will be, for how long and on which days of the week. */
+export const stayWords = stay =>
+  stay && [stay.title, spanWords(stay.start, stay.end), weekdaysText(stay.stored)].filter(Boolean).join(', ')
 
 /** The names of what an edit changes, in the talk and beside its new values. */
 export const FIELDS = {
@@ -54,7 +59,7 @@ export const valueWords = (key, value) => {
   return key === 'tags' ? value.map(tag => `#${tag}`).join(' ') : value
 }
 
-const SIGNS = { add: 'New', done: 'Done' }
+const SIGNS = { add: 'New', done: 'Done', stay: 'Place' }
 const SIGNS_OF_NEW = { event: 'New event', note: 'New note' }
 
 export const signOf = line => SIGNS_OF_NEW[line.item?.kind] || SIGNS[line.do]

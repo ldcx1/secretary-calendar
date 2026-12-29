@@ -1,10 +1,13 @@
 import { useState } from 'react'
 import { useApp } from '../app/context.js'
 import { get, put } from '../door.js'
+import { DayField } from '../picker/day-field.jsx'
 import { addDays, dayLong, DAYS, dayShort, range, startOfWeek, weekday } from '../time.js'
-import { Button, Switch } from '../ui/button.jsx'
+import { Button, Choice } from '../ui/button.jsx'
 import { Popover } from '../ui/window.jsx'
 import { NO_PLACE, Parts, partsInOrder } from './parts.jsx'
+import { daysText, nameOfStay } from './stay-words.js'
+import { isOnDay, weekOfDays, weekOfTheseDays } from './weeks.js'
 
 const MOST_DAYS = 14
 
@@ -74,36 +77,92 @@ const setNormalWeek = async (chosen, parts, today) => {
   return put('/week', { days: days.map((old, number) => (isChosen(number) ? parts : old)), since, clear: chosen })
 }
 
+const areInARow = days => days.length > 1 && addDays(days[0], days.length - 1) === days.at(-1)
+
+const weekdayNames = days => [...new Set(days.map(day => DAYS[weekday(day)]))]
+
+/** What to send for these days, and the words for it. */
+const changeFor = ({ chosen, howLong, until, parts, today }) => {
+  const names = weekdayNames(chosen).join(', ')
+  const stay = (last, week) => () => put('/stay', { first: chosen[0], last, week, clear: chosen })
+  if (howLong === 'weekly') {
+    return until
+      ? [stay(until, weekOfTheseDays(chosen, parts)), `Every ${names} until ${dayShort(until)}`]
+      : [() => setNormalWeek(chosen, parts, today), `Every ${names}`]
+  }
+  const last = howLong === 'until' ? until : chosen.at(-1)
+  if (howLong === 'until' || areInARow(chosen)) {
+    return [stay(last, weekOfDays(parts)), daysText(chosen[0], last)]
+  }
+  const which = chosen.length === 1 ? dayShort(chosen[0]) : `${chosen.length} days`
+  return [() => put('/places', { days: chosen, parts }), which]
+}
+
+function HowLong({ chosen, value, until, onChange, onUntil }) {
+  const [name, ...others] = weekdayNames(chosen)
+  const options = [
+    ['days', chosen.length === 1 ? 'This day' : 'These days'],
+    ['until', 'Until a day'],
+    ['weekly', others.length ? 'Each week' : `Each ${name}`],
+  ]
+  return (
+    <>
+      <Choice label="How long" onChange={onChange} options={options} value={value} />
+      {value !== 'days' && (
+        <div className="until">
+          <span>Until</span>
+          <DayField
+            min={chosen.at(-1)}
+            name="Until this day"
+            none={value === 'weekly' ? 'Always' : 'The last day'}
+            onChange={onUntil}
+            value={until}
+          />
+        </div>
+      )}
+    </>
+  )
+}
+
+function PartOfAStay({ stay }) {
+  const { arrange, places } = useApp()
+  return (
+    <p className="quiet">
+      Part of {nameOfStay(stay, places)}, {daysText(stay.first, stay.last)}.{' '}
+      <button className="link" onClick={() => arrange({ chosen: { stay: stay.id } })} type="button">
+        Change all of it
+      </button>
+    </p>
+  )
+}
+
 function PlacesOfDays({ days, at }) {
-  const { start, data, close, act, narrow, setOpen, now } = useApp()
+  const { start, data, close, act, arrange, narrow, places, setOpen, now } = useApp()
   const [chosen, setChosen] = useState(days)
-  const [isEachWeek, setEachWeek] = useState(false)
-  const before = data?.places?.[days[0]]?.parts
-  const [parts, setParts] = useState(before?.length ? before : NO_PLACE)
+  const [howLong, setHowLong] = useState('days')
+  const [until, setUntil] = useState(null)
+  const info = data?.places?.[days[0]]
+  const [parts, setParts] = useState(info?.parts.length ? info.parts : NO_PLACE)
   const isException = chosen.some(day => data?.places?.[day]?.own)
+  const below = data?.stays?.findLast(stay => isOnDay(stay, days[0]))
+  const asBefore = below ? `As in ${nameOfStay(below, places)}` : 'As in the normal week'
 
   const save = next => {
     const tidied = partsInOrder(next)
-    const words = wordsOf(tidied, start.places)
+    const [send, when] = changeFor({ chosen, howLong, until, parts: tidied, today: now.slice(0, 10) })
     close()
-    if (isEachWeek) {
-      const names = new Set(chosen.map(day => DAYS[weekday(day)]))
-      act(() => setNormalWeek(chosen, tidied, now.slice(0, 10)), `Every ${[...names].join(', ')}: ${words}`)
-    } else {
-      const which = chosen.length === 1 ? dayShort(chosen[0]) : `${chosen.length} days`
-      act(() => put('/places', { days: chosen, parts: tidied }), `${which}: ${words}`)
-    }
+    act(send, `${when}: ${wordsOf(tidied, start.places)}`)
   }
   const changeParts = next => {
     setParts(next)
-    const isOneClick = next.length === 1 && parts.length === 1
+    const isOneClick = next.length === 1 && parts.length === 1 && howLong === 'days'
     if (isOneClick) {
       save(next)
     }
   }
-  const backToNormalWeek = () => {
+  const takeBack = () => {
     close()
-    act(() => put('/places', { days: chosen, parts: null }), 'As in the normal week again')
+    act(() => put('/places', { days: chosen, parts: null }), `${asBefore} again`)
   }
 
   return (
@@ -120,22 +179,25 @@ function PlacesOfDays({ days, at }) {
             onToggle={day => setChosen(old => toggle(old, day))}
           />
           <Parts hasFirstFocus onChange={changeParts} parts={parts} />
-          <Switch on={isEachWeek} onChange={setEachWeek}>
-            Each week from now on
-          </Switch>
+          <HowLong chosen={chosen} onChange={setHowLong} onUntil={setUntil} until={until} value={howLong} />
+          {below && !isException && <PartOfAStay stay={below} />}
         </div>
         <footer>
-          {isException && !isEachWeek && (
-            <button className="link" onClick={backToNormalWeek} type="button">
-              As in the normal week
+          {isException && howLong === 'days' ? (
+            <button className="link" onClick={takeBack} type="button">
+              {asBefore}
+            </button>
+          ) : (
+            <button className="link" onClick={() => arrange()} type="button">
+              Change more days
             </button>
           )}
           <button className="link" onClick={() => setOpen({ is: 'week' })} type="button">
             Normal week
           </button>
           <span className="gap" />
-          {(parts.length > 1 || isEachWeek) && (
-            <Button kind="main" onClick={() => save(parts)}>
+          {(parts.length > 1 || howLong !== 'days') && (
+            <Button disabled={howLong === 'until' && !until} kind="main" onClick={() => save(parts)}>
               Save
             </Button>
           )}

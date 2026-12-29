@@ -1,4 +1,4 @@
-import { addMinutes } from '../time.js'
+import { addDays, addMinutes } from '../time.js'
 
 const DAY_LENGTH = 10
 const SHORT = 30 // minutes
@@ -34,10 +34,21 @@ const ghostOf = (line, moved, blocks) => {
   }
 }
 
+const ghostOfStay = line => ({
+  id: `g:${line.id}`,
+  title: line.title,
+  color: line.color,
+  first: line.start,
+  last: addDays(line.end, -1),
+  all_day: true,
+  isStay: true,
+  isRemoved: !!line.remove,
+})
+
 export const ghostsOf = (proposal, moved, refused, data) => {
-  const standsInTheGrid = line => line.start && ['place', 'add'].includes(line.do)
+  const standsInTheGrid = line => line.start && ['place', 'add', 'stay'].includes(line.do)
   const waits = line => line.state === 'open' && !refused.includes(line.id)
   return (proposal?.lines || [])
     .filter(line => waits(line) && standsInTheGrid(line))
-    .map(line => ghostOf(line, moved[line.id], data?.blocks))
+    .map(line => (line.do === 'stay' ? ghostOfStay(line) : ghostOf(line, moved[line.id], data?.blocks)))
 }

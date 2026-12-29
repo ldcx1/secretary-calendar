@@ -45,7 +45,8 @@ export function Proposal() {
     }
     setDay(start.slice(0, 10))
     const hasHours = isGrid(view) && !isInRows(VIEWS[view])
-    if (!hasHours) {
+    const needsHours = line.do !== 'stay' || !isGrid(view)
+    if (!hasHours && needsHours) {
       setView('week')
     }
   }
@@ -79,7 +80,7 @@ export function Proposal() {
       </ul>
       {!waiting.length && <p className="quiet">There is nothing to put on the calendar.</p>}
       {missed.length > 0 && <Missed things={missed} />}
-      {waiting.some(line => line.start) && (
+      {waiting.some(line => line.start && line.do !== 'stay') && (
         <p className="quiet">Pull a dashed block to another hour if you want a change.</p>
       )}
       <Foot answer={answer} proposal={proposal} waiting={waiting} />

@@ -3,11 +3,14 @@ import theme from 'fullcalendar/themes/classic'
 import timeGrid from 'fullcalendar/timegrid'
 import { timeText, toDay } from '../time.js'
 import { agentLine } from './agent-line.js'
+import { bandContent } from './band.js'
 import { blockContent } from './block-content.js'
 import { blockWords, signWords } from './block-words.js'
 import { element } from './draw.js'
 import { hostContent } from './host-content.js'
 import interaction from './interaction.js'
+import { barClass, barContent, barWords } from './place-bars.js'
+import { isPlace } from './place-pointer.js'
 import { makeHint, pointerOptions } from './pointer.js'
 import { daysAhead, isInRows, OWN_VIEWS, VIEWS } from './views.js'
 
@@ -103,12 +106,15 @@ const heightClass = (minutes, view) => {
 
 const blockClass = (info, picked) => {
   const { event } = info
-  const { block, count, ghost, old, lies } = event.extendedProps
+  const { bar, block, color, count, ghost, old, lies } = event.extendedProps
   if (event.display === 'background') {
     return ''
   }
+  if (bar) {
+    return barClass(info)
+  }
   if (!block) {
-    return 'ev mirror'
+    return isPlace(event) ? `ev stay drag c-${color}` : 'ev mirror'
   }
   const minutes = minutesOf(event, block)
   return [
@@ -138,8 +144,16 @@ const mouseWords = (block, count) => {
   return block.kind === 'special' ? blockWords(block, count) : ''
 }
 
+const describeBar = (event, el) => {
+  el.setAttribute('aria-label', barWords(event))
+  el.dataset.id = event.id
+}
+
 const describeBlock = ({ event, el }) => {
-  const { block, count } = event.extendedProps
+  const { bar, block, count } = event.extendedProps
+  if (bar) {
+    describeBar(event, el)
+  }
   if (block) {
     el.setAttribute('aria-label', blockWords(block, count))
     el.title = mouseWords(block, count)
@@ -151,8 +165,8 @@ const describeBlock = ({ event, el }) => {
 // The library hides the heads of the days and each background from a screen reader. Ours have buttons and names.
 const showHeadToReaders = ({ el }) => el.querySelector(':scope > [aria-hidden]')?.removeAttribute('aria-hidden')
 const describeBackground = ({ event, el }) => {
-  const { focus, host, agents, placeName } = event.extendedProps
-  if (host || agents || placeName) {
+  const { band, focus, host, agents, placeName } = event.extendedProps
+  if (host || agents || placeName || band) {
     el.closest('[aria-hidden]')?.removeAttribute('aria-hidden')
   }
   if (focus) {
@@ -164,6 +178,9 @@ const backgroundContent = (props, tools) => {
   if (props.agents) {
     return { domNodes: [agentLine(props.agents, tools.latest)] }
   }
+  if (props.band) {
+    return { domNodes: bandContent(props.band, tools.latest) }
+  }
   if (props.placeName) {
     return { domNodes: [element('span', 'bn', props.placeName)] }
   }
@@ -172,6 +189,9 @@ const backgroundContent = (props, tools) => {
 
 const blockOptions = tools => ({
   eventContent: info => {
+    if (info.event.extendedProps.bar) {
+      return { domNodes: [barContent(info)] }
+    }
     tools.fitSoon()
     return { domNodes: blockContent(info) }
   },
