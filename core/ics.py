@@ -90,7 +90,7 @@ def _lines_of_places(cal, start, end, made_at):
     for line_of_days in place_lines.lines(cal, start, end, every_day=which == "all"):
         yield from (
             "BEGIN:VEVENT",
-            _uid(line_of_days["key"]),
+            _uid_of_places(line_of_days),
             f"DTSTAMP:{made_at}",
             *_whole_days(line_of_days["start"], line_of_days["end"]),
             "SUMMARY:" + _escape(line_of_days["title"]),
@@ -99,6 +99,12 @@ def _lines_of_places(cal, start, end, made_at):
         if line_of_days["place"]:
             yield "LOCATION:" + _escape(line_of_days["place"])
         yield "END:VEVENT"
+
+
+def _uid_of_places(line_of_days):
+    """With the id of the place or of the stay: the same day in the feed of another person has another UID."""
+    key, place_id = line_of_days["key"], line_of_days["place_id"]
+    return _uid(f"{key}:{place_id}" if key.startswith("p:") and place_id else key)
 
 
 def _uid(key):

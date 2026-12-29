@@ -65,7 +65,7 @@ def _answer(cal, method, parts, query, body, who, is_person):  # noqa: C901, PLR
         case "GET", "changes":
             return {"changes": cal.store.changes_for_the_page(60)}
         case "POST", "undo":
-            return {"undone": cal.store.undo(int(body.get("id") or 0), who)}
+            return {"undone": cal.undo(int(body.get("id") or 0), who)}
         case "GET", "google":
             return google.state(cal)
         case "POST", "google":
@@ -139,15 +139,17 @@ def _answer(cal, method, parts, query, body, who, is_person):  # noqa: C901, PLR
             return cal.stay(key)
         case "POST", "stay", key, "skip":
             return _changed(cal, count=cal.skip_in_stay(key, str(body.get("habit")), who))
+        case "POST", "stay", key, "always":
+            return _changed(cal, instead_of=cal.make_always(key, who))
         case "POST", "stay", key, "remove":
             cal.drop_stay(key, who)
             return _changed(cal)
         case "GET", "week":
-            return {"days": cal.week(query.get("day") or _today(cal))}
+            day = query.get("day") or _today(cal)
+            return {"days": cal.week(day), "later": cal.later_weeks(day)}
         case "PUT", "week":
-            clear = (body.get("clear") or [])[:60]
-            cal.set_week(body.get("days") or [], body.get("since") or _today(cal), who, clear, body.get("stay"))
-            return _changed(cal)
+            since = body.get("since") or _today(cal)
+            return _changed(cal, instead_of=cal.set_week(body.get("days"), since, who, body.get("clear")))
 
         case "PUT", "simple", table if table in SIMPLE:
             return _changed(cal, row=cal.put_simple(table, body, who))

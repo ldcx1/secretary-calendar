@@ -17,12 +17,12 @@ TABLES = {
     " minutes rrule after_done remind state done_at ord pinned color source work special"
     " created_by created_at updated_by updated_at deleted_at",
     "habit": "id name note color plans remind goal archived ord created_at deleted_at",
-    "occ": "id owner key start end state amount patch done_at",
+    "occ": "id owner key start end state amount patch done_at away",
     "focus": "id round owner key title start end kind note state",
     "place": "id name color ord",
     "place_week": "since days",
     "place_day": "day parts",
-    "stay": "id name first last begin end week skipped ord",
+    "stay": "id name first last begin end week ord",
     "proposal": "id kind by title note scope lines state error created_at",
     "filter": "id name query ord",
     "setting": "key value",
@@ -33,6 +33,7 @@ NOTES = {
     "sent": "key at what",
     "remind_state": "key value",
     "google_state": "key value",
+    "google_name": "key number",
 }
 CHANGE_TABLE = (
     "CREATE TABLE IF NOT EXISTS change "
@@ -56,7 +57,6 @@ IN_JSON = {
     "days",
     "parts",
     "week",
-    "skipped",
     "scope",
     "lines",
     "query",
@@ -65,7 +65,7 @@ IN_JSON = {
     "special",
 }
 JSON_COLUMNS = {table: [column for column in columns.split() if column in IN_JSON] for table, columns in TABLES.items()}
-NUMBERS = {"ord", "priority", "all_day", "minutes", "after_done", "pinned", "archived", "amount"}
+NUMBERS = {"ord", "priority", "all_day", "minutes", "after_done", "pinned", "archived", "amount", "away", "number"}
 
 
 def columns_of(table):

@@ -311,7 +311,8 @@ class Taker:
                 self.memory.save_event(key, event, sent=entries[key])
 
     def _parts_of(self, key):
-        """The kind, the id and the day in the key of a block: "i:<item>:<day>", "h:<habit>:<day>" or "p:<day>".
+        """The kind, the id and the day in the key of a block: "i:<item>:<day>", "h:<habit>:<day>", and "p:<day>" or
+        "s:<stay>" for places.
 
         The kind "fixed" cannot change from Google: a special day, the places of a day, or an item without a row."""
         letter, _, rest = key.partition(":")

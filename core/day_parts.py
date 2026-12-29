@@ -9,6 +9,7 @@ from .clock import MINUTES_OF_A_DAY, Wrong
 
 MIDNIGHT = "00:00"
 NO_PLACE = "No place"
+AWAY = "Away"  # no place, and the person said so
 
 
 def spans_of(parts):
@@ -64,13 +65,22 @@ def at_place(parts, place, begin, end, home=None):
     return lay_over(_parts_of(span for span in freed if span[0] < span[1]), [[MIDNIGHT, place]], begin, end)
 
 
-def words(parts, names):
-    """ "Office, from 14:00 Home". A day that begins and ends at home says only "Office 11:00 to 19:00"."""
+def with_place(parts, place, hours, home=None):
+    """The same day with this place in it: for all of the day, or only for these `hours`."""
+    if not hours:
+        return [[MIDNIGHT, place]]
+    begin, end = (clock.minutes_of(hour) for hour in hours)
+    return at_place(parts, place, begin, end, home)
+
+
+def words(parts, names, nothing=NO_PLACE):
+    """ "Office, from 14:00 Home". A day that begins and ends at home says only "Office 11:00 to 19:00".
+    `nothing`: the word for a time without a place."""
     named = [(begin, names.get(place)) for begin, place in parts]
     if len(named) == 3 and named[0][1] == named[2][1]:
-        return f"{named[1][1] or NO_PLACE} {named[1][0]} to {named[2][0]}"
-    told = [name or NO_PLACE if begin == MIDNIGHT else f"from {begin} {name or NO_PLACE}" for begin, name in named]
-    return ", ".join(told[1:] if len(told) > 1 and not named[0][1] else told) or NO_PLACE
+        return f"{named[1][1] or nothing} {named[1][0]} to {named[2][0]}"
+    told = [name or nothing if begin == MIDNIGHT else f"from {begin} {name or nothing}" for begin, name in named]
+    return ", ".join(told[1:] if len(told) > 1 and not named[0][1] else told) or nothing
 
 
 def week_on(weeks, day):
@@ -83,17 +93,18 @@ def home_of(week):
     return next((parts[-1][1] for parts in reversed(week) if parts and parts[-1][1]), None)
 
 
-def clean(value, is_place):
-    """The parts that a person or a program sent. `is_place(id)` says if a place exists."""
+def clean(value, check_place):
+    """The parts that a person or a program sent. `check_place(id)` stops with Wrong when a place does not exist."""
+    is_a_list_of_pairs = isinstance(value or [], list) and all(isinstance(p, list) and len(p) == 2 for p in value or [])
+    if not is_a_list_of_pairs:
+        raise Wrong('the parts of a day must be a list, for example [["00:00", "<id of a place>"]]')
     parts = []
     last_minute = -1
     for begin, place in value or []:
         minute = clock.minutes_of(begin)
         if minute <= last_minute:
             raise Wrong("the parts of a day must be in order")
-        if place and not is_place(place):
-            raise Wrong("this place does not exist")
-        parts.append([begin, place or None])
+        parts.append([begin, check_place(place)])
         last_minute = minute
     if parts and parts[0][0] != MIDNIGHT:
         parts.insert(0, [MIDNIGHT, None])

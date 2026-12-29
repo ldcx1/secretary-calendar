@@ -45,6 +45,7 @@ OF_ADDRESS = {
     "PUT /week": "write",
     "PUT /stay": "write",
     "POST /stay/{id}/skip": "write",
+    "POST /stay/{id}/always": "write",
     "POST /stay/{id}/remove": "write",
     "POST /focus": "write",
     "POST /focus/stop": "write",

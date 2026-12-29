@@ -4,7 +4,7 @@ A habit with `frame` has room for other things in its block. `inside` names the 
 
 from . import clock
 from .clock import MINUTES_OF_A_DAY, Wrong
-from .fields import COLORS, PARTS, body, id_of_new, line, number, one_of
+from .fields import COLORS, PARTS, body, id_of_new, line, number, one_of, weekdays
 
 EVERY_DAY = {"kind": "days", "days": [0, 1, 2, 3, 4, 5, 6]}
 HIGHEST_GOAL = {"times": 21, "hours": 100}  # in a week
@@ -25,10 +25,7 @@ def _clean_goal(goal):
     kind = one_of(goal.get("kind"), ("days", "times", "hours"), "goal")
     if kind != "days":
         return {"kind": kind, "n": number(goal.get("n"), 1, HIGHEST_GOAL[kind], f"the number of {kind}")}
-    weekdays = sorted({number(day, 0, 6, "day") for day in goal.get("days") or []})
-    if not weekdays:
-        raise Wrong("choose at least one day")
-    return {"kind": kind, "days": weekdays}
+    return {"kind": kind, "days": weekdays(goal.get("days") or [])}
 
 
 class HabitsPart:

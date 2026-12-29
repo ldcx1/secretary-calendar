@@ -231,7 +231,7 @@ def undo(cal, who, talk=None):
         if not made["undone_at"] and not made["title"].startswith(("Undo", "Proposal")):
             with cal.store.change(who, f"Undo: {made['title']}"):
                 _check_lists_of(cal, made["id"])
-                return {"undone": cal.store.undo(made["id"], who)}
+                return {"undone": cal.undo(made["id"], who)}
     raise Wrong("you made no change that can be taken back")
 
 

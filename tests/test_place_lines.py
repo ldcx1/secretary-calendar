@@ -6,6 +6,7 @@ from datetime import date
 from unittest import mock
 
 from core import api, ics, importer, place_lines
+from core.calendar import Calendar
 
 from .base import Case
 
@@ -72,25 +73,44 @@ class Lines(Case):
         ]
         self.assertEqual(first_week, expected)
 
-    def test_no_place_is_a_line_only_beside_a_normal_week_that_nobody_sees(self):
+    def test_no_place_on_purpose_is_away(self):
         self.cal.set_places(["2027-01-06"], [], "you")
-        self.assertEqual(self.changes(), [("No place", "2027-01-06", "2027-01-07")])
-        self.assertNotIn("No place", [title for title, _, _ in self.lines()])
+        self.cal.put_stay({"place": None, "first": "2027-01-11", "last": "2027-01-12"}, "you")
+        self.cal.put_stay({"place": None, "first": "2027-01-18", "last": "2027-01-19", "name": "Holiday"}, "you")
+        expected = [
+            ("Away", "2027-01-06", "2027-01-07"),
+            ("Away", "2027-01-11", "2027-01-13"),
+            ("Holiday", "2027-01-18", "2027-01-20"),
+        ]
+        self.assertEqual(self.changes(), expected)
+
+    def test_a_normal_day_without_a_place_has_no_line(self):
+        self.cal.set_week([*[None] * 6, []], "2026-12-21", "you")
+        self.assertNotIn("2026-12-27", [start for _, start, _ in self.lines()])
 
     def test_the_uid_stays_when_the_days_go_on(self):
         self.cal.set_settings({"feed_places": "all"}, "you")
-        self.cal.put_stay({"place": self.lake, "first": "2026-12-20", "last": "2027-03-10"}, "you")
+        trip = self.cal.put_stay({"place": self.lake, "first": "2026-12-20", "last": "2027-03-10"}, "you")["id"]
         before = self.feed_of("2027-02-20")  # the feed begins 60 days before: inside the trip
-        self.assertIn("p-2026-12-20@secretary-calendar", before)
+        self.assertIn(f"s-{trip}@secretary-calendar", before)
         for day in ("2027-02-21", "2027-02-24", "2027-03-01"):
             after = self.feed_of(day)
             self.assertEqual({key: after.get(key) for key in before}, before, day)
 
+    def test_the_uid_stays_when_a_trip_begins_on_another_day(self):
+        trip = self.cal.put_stay({"place": self.lake, "first": "2027-01-04", "last": "2027-01-17"}, "you")["id"]
+        self.cal.set_places(["2027-01-06"], [["00:00", self.home]], "you")
+        before = self.feed_of("2026-12-24")
+        self.cal.put_stay({"id": trip, "first": "2027-01-05"}, "you")
+        after = self.feed_of("2026-12-24")
+        self.assertEqual(after.keys(), before.keys())
+        self.assertEqual(len(after), 3)
+
     def test_the_feed_says_it_as_a_day_that_is_free(self):
-        self.cal.put_stay({"place": self.lake, "first": "2027-01-04", "last": "2027-01-17"}, "you")
+        trip = self.cal.put_stay({"place": self.lake, "first": "2027-01-04", "last": "2027-01-17"}, "you")["id"]
         [event] = self.feed_of("2026-12-24").values()
         for row in (
-            "UID:p-2027-01-04@secretary-calendar",
+            f"UID:s-{trip}@secretary-calendar",
             "DTSTART;VALUE=DATE:20270104",
             "DTEND;VALUE=DATE:20270118",
             "TRANSP:TRANSPARENT",
@@ -107,10 +127,23 @@ class Lines(Case):
         self.cal.put_stay({"place": self.lake, "first": "2027-01-04", "last": "2027-01-17"}, "you")
         self.assertEqual(self.feed_of("2026-12-24"), {})
 
+    def plan_a_trip_and_a_day(self, cal, lake):
+        cal.put_stay({"place": lake, "first": "2027-01-04", "last": "2027-01-17"}, "you")
+        cal.set_places(["2027-01-06"], [["00:00", lake], ["12:00", None]], "you")
+
     def test_the_import_of_our_own_feed_leaves_the_places_out(self):
-        self.cal.put_stay({"place": self.lake, "first": "2027-01-04", "last": "2027-01-17"}, "you")
+        self.plan_a_trip_and_a_day(self.cal, self.lake)
         found = importer.look(self.cal, ics.feed(self.cal).decode())
-        self.assertEqual([entry["present"] for entry in found["rows"]], [True])
+        self.assertEqual([entry["present"] for entry in found["rows"]], [True] * 3)
+
+    def test_the_places_in_the_feed_of_another_person_come_in(self):
+        other = Calendar(self.folder / "other.db", zone=self.zone)
+        self.plan_a_trip_and_a_day(
+            other, other.put_simple("place", {"name": "Lake house", "color": "cyan"}, "you")["id"]
+        )
+        self.plan_a_trip_and_a_day(self.cal, self.lake)
+        found = importer.look(self.cal, ics.feed(other).decode())
+        self.assertEqual([entry["present"] for entry in found["rows"]], [False] * 3)
 
 
 class AddressOfTheFeed(Case):

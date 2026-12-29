@@ -128,6 +128,7 @@ class HabitDaysPart:
 
     def set_occurrence(self, habit_id, key, data, who):
         """One day of a habit: another time or length, done, skipped, or gone. The other days do not change.
+        `away`: it is skipped because of a stay (elsewhere.py).
         `key` "new": a block on the day of `data`. The answer is the key of the block."""
         habit = self.present_habit(habit_id)
         words = IN_WORDS.get(data.get("state"), "One day")
@@ -151,7 +152,8 @@ class HabitDaysPart:
             row = {**row, **_new_hours(habit, day, data)}
         if "state" in data:
             state = one_of(data["state"], STATES, "state")
-            row = {**row, "state": state, "done_at": clock.wall(self.now()) if state == "done" else None}
+            done_at = clock.wall(self.now()) if state == "done" else None
+            row = {**row, "state": state, "done_at": done_at, "away": 1 if data.get("away") else None}
             if state == "done" and not row.get("start"):
                 row = {**row, **self._planned_hours(habit, key)}
         return row

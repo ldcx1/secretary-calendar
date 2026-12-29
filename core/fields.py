@@ -2,7 +2,7 @@
 
 import re
 
-from .clock import Wrong
+from .clock import Wrong, minutes_of
 from .store import new_id
 
 COLORS = ("red", "orange", "amber", "green", "teal", "cyan", "blue", "violet", "pink", "gray")
@@ -66,6 +66,27 @@ def one_of(value, choice, name):
     if value not in choice:
         raise Wrong(f"{name} must be one of: {', '.join(map(str, choice))}")
     return value
+
+
+def hours(value):
+    """["11:00", "19:00"], or None for all day."""
+    if not value:
+        return None
+    if not isinstance(value, list) or len(value) != 2:
+        raise Wrong('hours must be two times, for example ["11:00", "19:00"]')
+    begin, end = value
+    if minutes_of(begin) >= minutes_of(end):
+        raise Wrong("the last hour is before the first one")
+    return [begin, end]
+
+
+def weekdays(value):
+    if not isinstance(value, list):
+        raise Wrong("the days of the week must be a list, for example [0, 1] for Monday and Tuesday")
+    found = sorted({number(day, 0, 6, "a day of the week") for day in value})
+    if not found:
+        raise Wrong("choose at least one day")
+    return found
 
 
 def id_of_new(data):

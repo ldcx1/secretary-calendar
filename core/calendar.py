@@ -12,6 +12,7 @@ import pathlib
 from . import VERSION, clock, special
 from .bin import BinPart
 from .days import DaysPart
+from .elsewhere import ElsewherePart
 from .fields import COLORS
 from .focus import FocusPart
 from .habit_days import HabitDaysPart
@@ -35,6 +36,7 @@ class Calendar(
     SettingsPart,
     PlacesPart,
     StaysPart,
+    ElsewherePart,
     ListsPart,
     ItemFieldsPart,
     ItemsPart,

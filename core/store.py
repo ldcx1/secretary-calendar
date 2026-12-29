@@ -123,7 +123,9 @@ class Store:
 
     @contextmanager
     def change(self, who, title):
-        """One change. A change inside a change is a part of it: one step for "undo"."""
+        """One change. A change inside a change is a part of it: one step for "undo".
+
+        `title`: the words for the list of changes, or a function that gives them when only the change knows them."""
         if self._open_change():
             yield self._open_change()
             return
@@ -134,7 +136,7 @@ class Store:
                 change = Change(db)
                 self.of_this_thread.change = change
                 yield change
-                change.write_down(who, title)
+                change.write_down(who, title() if callable(title) else title)
                 self.of_this_thread.last_change = change.id or self.of_this_thread.last_change
                 db.execute("COMMIT")
             except BaseException:

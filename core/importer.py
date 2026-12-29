@@ -18,7 +18,7 @@ MOST_PROBLEMS = 200
 MOST_SAMPLES = 12
 SECONDS_FOR_REPEATS = 2
 OUR_FEED = re.compile(r"ics:([ih]-\w+)-.*@secretary-calendar")
-PLACE_IN_OUR_FEED = re.compile(r"ics:p-[\d-]+@secretary-calendar")
+PLACE_IN_A_FEED = re.compile(r"ics:(?:s|p-\d{4}-\d\d-\d\d)-([0-9a-f]{12})[\d-]*@secretary-calendar")
 COLORS_OF_NEW_LISTS = ("blue", "teal", "violet", "orange", "green", "pink", "cyan", "amber", "red", "gray")
 FIELDS_OF_AN_ITEM = (
     "kind",
@@ -125,13 +125,12 @@ def _mark_present(cal, entries):
         for row in cal.store.all(kind):
             own.add(f"{kind[0]}-{row['id']}")
             sources.add(row.get("source"))
+    own |= {row["id"] for table in ("place", "stay") for row in cal.store.all(table)}
     with cal.store.open() as db:
         sources |= {f"ics:{row['gid']}@google.com" for row in db.execute("SELECT gid FROM google_event")}
     for entry in entries:
-        from_feed = OUR_FEED.fullmatch(entry["source"])
-        is_place = bool(PLACE_IN_OUR_FEED.fullmatch(entry["source"]))
-        is_own = is_place or (bool(from_feed) and from_feed[1] in own)
-        entry["present"] = entry["source"] in sources or is_own
+        from_feed = OUR_FEED.fullmatch(entry["source"]) or PLACE_IN_A_FEED.fullmatch(entry["source"])
+        entry["present"] = entry["source"] in sources or bool(from_feed and from_feed[1] in own)
 
 
 def _count(entries):

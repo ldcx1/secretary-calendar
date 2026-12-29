@@ -1,28 +1,39 @@
-"""Stays: from a day to a day, other places than in the normal week. A trip has one place. Some weeks with other hours
-have a week of their own: seven days from Monday, and None for a day that stays as it is.
+"""Stays: from a day to a day, other places than in the normal week.
 
-The shorter stay lies on top of the longer one, and one day (`place_day`) on top of all."""
+A stay has a week: an entry for each day of the week, from Monday. An entry is
+  None                                      this day stays as it is
+  {"place": id, "hours": None}              at this place all day
+  {"place": id, "hours": ["11:00", "19:00"]}   only then, and around it is what lies below the stay
+  [["00:00", id], ["13:00", id]]            all the parts of the day (day_parts.py)
 
+The shorter stay lies on top of the longer one, and one day (`place_day`) on top of all. Nothing is copied from below:
+when that changes, the days of the stay change with it."""
+
+import time
 from collections import defaultdict
 from datetime import timedelta
 
-from . import clock, day_parts
+from . import clock, day_parts, fields
 from .clock import MINUTES_OF_A_DAY, Wrong
-from .days import wanted_places
-from .fields import line
 from .limits import FIRST_YEAR, LAST_YEAR, LONGEST_DAYS
 from .store import new_id
 from .tables import columns_of
 
 DAYS_OF_THE_WEEK = range(7)
-MOST_DAYS_TO_LOOK_AT = 92
+ALL_DAY = (0, MINUTES_OF_A_DAY)
 ON_THESE_DAYS = "last >= ? AND first < ?"
+IS_COMPLETE = "first IS NOT NULL AND last IS NOT NULL AND week IS NOT NULL"
 A_DAY = timedelta(days=1)
 A_WEEK = timedelta(days=7)
 
 
+def _ends(stay):
+    return clock.to_day(stay["first"]), clock.to_day(stay["last"])
+
+
 def _length(stay):
-    return clock.to_day(stay["last"]) - clock.to_day(stay["first"])
+    first, last = _ends(stay)
+    return last - first
 
 
 def from_below(stays):
@@ -30,32 +41,51 @@ def from_below(stays):
     return sorted(stays, key=lambda stay: (-_length(stay), stay["ord"]))
 
 
-def day_in(stay, day, below):
+def parts_of(entry, below, home):
+    """The parts of a day with this entry of a week on it."""
+    if isinstance(entry, list):
+        return entry
+    return day_parts.with_place(below, entry["place"], entry["hours"], home)
+
+
+def day_in(stay, day, below, home):
     """The parts of this day with the stay on it, or None when the stay says nothing about this day."""
     name = str(day)
-    parts = stay["week"][day.weekday()]
-    if not stay["first"] <= name <= stay["last"] or parts is None:
+    entry = stay["week"][day.weekday()]
+    if not stay["first"] <= name <= stay["last"] or entry is None:
         return None
     begin = clock.minutes_of(stay["begin"]) if stay["begin"] and name == stay["first"] else 0
     end = clock.minutes_of(stay["end"]) if stay["end"] and name == stay["last"] else MINUTES_OF_A_DAY
-    return day_parts.lay_over(below, parts, begin, end)
+    return day_parts.lay_over(below, parts_of(entry, below, home), begin, end)
 
 
-def places_in(stay):
-    return {place for parts in stay["week"] for _, place in parts or []}
+def days_of(stay):
+    """The days that it changes: a stay from Monday to Friday has no Saturday."""
+    first, last = _ends(stay)
+    return {str(day) for day in clock.days(first, last + A_DAY) if stay["week"][day.weekday()] is not None}
 
 
-def _day_after(stay):
-    return clock.to_day(stay["last"]) + A_DAY
+def weekdays_of(stay):
+    return [number for number in DAYS_OF_THE_WEEK if stay["week"][number] is not None]
 
 
 def _spans_of_places(stay):
     """{place: [(first minute, last minute) for each day of its week]}"""
     found = defaultdict(list)
-    for parts in stay["week"]:
-        for begin, end, place in day_parts.spans_of(parts) if parts is not None else ():
-            found[place].append((begin, end))
+    for entry in stay["week"]:
+        if isinstance(entry, dict):
+            hours = entry["hours"]
+            found[entry["place"]].append(tuple(map(clock.minutes_of, hours)) if hours else ALL_DAY)
+        elif entry is not None:
+            for begin, end, place in day_parts.spans_of(entry):
+                found[place].append((begin, end))
     return found
+
+
+def is_one_place(stay):
+    """Is it the same place for all of its days, without other hours?"""
+    spans = list(_spans_of_places(stay).values())
+    return len(spans) == 1 and set(spans[0]) == {ALL_DAY}
 
 
 def view_of(stay, home):
@@ -66,15 +96,19 @@ def view_of(stay, home):
     minutes = {place: sum(end - begin for begin, end in spans[place]) for place in others or spans}
     place = max(minutes, key=minutes.get)
     hours = set(spans[place])
-    is_whole_day = hours == {(0, MINUTES_OF_A_DAY)}
-    same = None if is_whole_day or len(hours) > 1 else [day_parts.hour_of(minute) for minute in min(hours)]
+    is_at_some_hours = len(hours) == 1 and hours != {ALL_DAY}
+    same = [day_parts.hour_of(minute) for minute in min(hours)] if is_at_some_hours else None
     return {**stay, "place": place, "hours": same}
 
 
 class StaysPart:
     def stays(self, start, end):
         """The stays that touch the days from start to the day before end, the lowest one first."""
-        return from_below(self.store.all("stay", ON_THESE_DAYS, (str(start), str(end))))
+        return from_below(self.stays_where(ON_THESE_DAYS, (str(start), str(end))))
+
+    def stays_where(self, where="1", args=(), order=None):
+        """All stays are read here. One without its days or its week is broken: it stands nowhere, and stops nothing."""
+        return self.store.all("stay", f"{where} AND {IS_COMPLETE}", args, order)
 
     def stay(self, key):
         """A stay, and what a person wants to know about it: the days of their own in it, the shorter stays on it, and
@@ -82,14 +116,17 @@ class StaysPart:
         stay = self.store.get("stay", str(key))
         if not stay:
             return {"stay": None}
-        others = self.stays(stay["first"], _day_after(stay))
+        first, last = _ends(stay)
+        its_days = days_of(stay)
+        others = self.stays(first, last + A_DAY)
         ids = [other["id"] for other in others]
-        days = self.store.all("place_day", "day >= ? AND day <= ?", (stay["first"], stay["last"]), order="day")
+        on_top = [other for other in others[ids.index(key) + 1 :] if its_days & days_of(other)]
+        own_days = self.store.all("place_day", "day >= ? AND day <= ?", (str(first), str(last)), order="day")
         return {
             "stay": self.view_of_stay(stay),
-            "days": days,
-            "on_top": self.views_of_stays(others[ids.index(key) + 1 :]),
-            "elsewhere": self._what_is_elsewhere(stay),
+            "days": [day for day in own_days if day["day"] in its_days],
+            "on_top": self.views_of_stays(on_top),
+            "elsewhere": self.what_is_elsewhere(stay),
         }
 
     def stays_in_view(self, start, end):
@@ -103,97 +140,42 @@ class StaysPart:
         return self.views_of_stays([stay])[0]
 
     def stored_stay(self, key):
-        stay = self.store.get("stay", str(key))
-        if not stay:
+        found = self.stays_where("id = ?", (str(key),))
+        if not found:
             raise Wrong("this time is not there any more")
-        return stay
-
-    def _what_is_elsewhere(self, stay):
-        """The open tasks, events and habits that need another place while this stay lasts, from today on."""
-        today = self.now().date()
-        first = max(clock.to_day(stay["first"]), today)
-        last = min(clock.to_day(stay["last"]), first + timedelta(days=MOST_DAYS_TO_LOOK_AT))
-        if last < first:
-            return []
-        data = self.range(first, last + A_DAY)
-        found = {}
-        for block in data["blocks"]:
-            if block["wrong_place"] and data["places"][block["start"][:10]].get("stay") == stay["id"]:
-                about = {name: block[name] for name in ("owner", "kind", "title")}
-                new = {**about, "places": wanted_places(block), "starts": [], "keys": []}
-                entry = found.setdefault(block["owner"], new)
-                entry["starts"].append(block["start"])
-                entry["keys"].append(block["key"])
-        return list(found.values())
+        return found[0]
 
     def new_stay(self, data):
-        """The row of a stay that is made or changed, when all of it is right: {id, first, last, begin, end, name,
-        week}. In the place of `week` you can name a `place`, with its `hours` and the days of the week (`weekdays`).
-        """
-        old = self.stored_stay(data["id"]) if data.get("id") else {}
+        """The row of a stay that is made or changed: {id, first, last, begin, end, name, week}. What `data` does not
+        say stays as it was. In the place of `week`: a `place`, its `hours`, and the days of the week (`weekdays`)."""
+        old = self.stored_stay(data["id"]) if data.get("id") else None
         if not old:
             self.room_for("stay")
-        fields = {name: data[name] for name in ("first", "last", "begin", "end", "name") if name in data}
-        stay = {**dict.fromkeys(columns_of("stay")), **old, **fields}
-        stay |= {**_checked_days(stay), "name": line(stay["name"], 80)}
-        if "week" in data:
-            stay["week"] = self._clean_week(data["week"])
-        elif "place" in data:
-            stay["week"] = self._week_with_place(stay, data)
-        elif old:
-            stay["week"] = self._week_with_more_days(stay)
+        given = {name: data[name] for name in ("first", "last", "begin", "end", "name") if name in data}
+        stay = {**dict.fromkeys(columns_of("stay")), **(old or {}), **given}
+        stay |= {**_checked_days(stay, given), "name": fields.line(stay["name"], 80)}
+        stay["week"] = self._new_week(stay, old, data)
         _check_that_it_counts(stay)
         return stay if old else {**stay, "id": new_id(), "ord": self._next_ord()}
 
     def put_stay(self, data, who):
         """Make or change a stay: see `new_stay`. `clear`: days of their own that follow it again."""
-        stay = self.new_stay(data)
-        with self.store.change(who, f"Places: {self.words_of_stay(stay)}") as change:
-            for day in data.get("clear") or []:
-                change.drop("place_day", str(clock.to_day(day)))
+        with self.change_of_places(who, lambda: f"Places: {self.words_of_stay(stay)}") as change:
+            stay = self.new_stay(data)
+            for day in clean_days(data.get("clear")):
+                change.drop("place_day", day)
             change.put("stay", stay)
-            self._bring_back(change, stay, who)
-        return self.view_of_stay(self.stored_stay(stay["id"]))
+        return self.view_of_stay(stay)
 
     def drop_stay(self, key, who):
-        stay = self.stored_stay(key)
-        with self.store.change(who, f"Remove places: {self.words_of_stay(stay)}") as change:
-            change.drop("stay", key)
-            self._bring_back(change, stay, who)
+        with self.change_of_places(who, lambda: f"Remove places: {self.words_of_stay(stay)}") as change:
+            stay = self.stored_stay(key)
+            change.drop("stay", stay["id"])
 
-    def skip_in_stay(self, key, habit_id, who):
-        """Skip a habit on the days of this stay where it is at another place."""
-        stay = self.stored_stay(key)
-        owner = f"habit:{habit_id}"
-        entry = next((entry for entry in self._what_is_elsewhere(stay) if entry["owner"] == owner), None)
-        if not entry:
-            raise Wrong("nothing of this habit is at another place")
-        with self.store.change(who, f"Skip {entry['title']}: {self.words_of_stay(stay)}") as change:
-            for day in entry["keys"]:
-                self.set_occurrence(habit_id, day, {"state": "skipped"}, who)
-            skipped = (stay["skipped"] or []) + [[habit_id, day] for day in entry["keys"]]
-            change.put("stay", {"id": stay["id"], "skipped": skipped})
-        return len(entry["keys"])
-
-    def _bring_back(self, change, stay, who):
-        """The habits that were skipped for this stay, on the days that it does not have any more."""
-        is_there = change.get("stay", stay["id"]) is not None
-        kept = []
-        for habit_id, key in stay["skipped"] or []:
-            if is_there and stay["first"] <= key[:10] <= stay["last"]:
-                kept.append([habit_id, key])
-                continue
-            occurrence = change.get("occ", f"{habit_id}|{key}")
-            habit = change.get("habit", habit_id)
-            if habit and not habit["deleted_at"] and occurrence and occurrence["state"] == "skipped":
-                self.set_occurrence(habit_id, key, {"state": "open"}, who)
-        if is_there and stay["skipped"]:
-            change.put("stay", {"id": stay["id"], "skipped": kept})
-
-    def drop_stays_at(self, change, place, who):
-        """A place goes away, and with it the stays that have no other place."""
-        for stay in change.all("stay"):
-            if places_in(stay) == {place}:
+    def drop_stays_at(self, place, who):
+        """A place goes away, and with it the stays that are about this place."""
+        for stay in self.views_of_stays(self.stays_where()):
+            if stay["place"] == place:
                 self.drop_stay(stay["id"], who)
 
     def name_of_stay(self, stay):
@@ -203,47 +185,57 @@ class StaysPart:
         view = self.view_of_stay(stay)
         place = self.store.get("place", view["place"])
         hours = f" {view['hours'][0]} to {view['hours'][1]}" if view["hours"] else ""
-        return f"{place['name'] if place else day_parts.NO_PLACE}{hours}"
+        return f"{place['name'] if place else day_parts.AWAY}{hours}"
 
     def words_of_stay(self, stay):
         """ "Lake house, 14 to 28 January"."""
-        return f"{self.name_of_stay(stay)}, {_days_in_words(stay)}"
+        return f"{self.name_of_stay(stay)}, {_days_in_words(*_ends(stay), self.now().date())}"
+
+    def _new_week(self, stay, old, data):
+        if "week" in data:
+            return self._clean_week(data["week"])
+        if not old and "place" not in data:
+            raise Wrong("a place is missing")
+        week = _week_on_other_days(old, stay) if old else [None] * len(DAYS_OF_THE_WEEK)
+        weekdays = fields.weekdays(data["weekdays"]) if data.get("weekdays") else None
+        if "place" not in data and "hours" not in data:
+            return _on_weekdays(week, weekdays) if weekdays else week
+        before = self.view_of_stay({**stay, "week": week}) if old else {"place": None, "hours": None}
+        entry = {
+            "place": self.known_place(data.get("place", before["place"])),
+            "hours": fields.hours(data.get("hours", before["hours"])),
+        }
+        if not weekdays:
+            weekdays = _usual_weekdays(stay, week, before, entry)
+        return [entry if number in weekdays else None for number in DAYS_OF_THE_WEEK]
 
     def _clean_week(self, week):
         if not isinstance(week, list) or len(week) != len(DAYS_OF_THE_WEEK):
             raise Wrong("a week has seven days")
-        return [None if parts is None else self.clean_parts(parts) for parts in week]
+        return [self._clean_entry(entry) for entry in week]
 
-    def _week_with_place(self, stay, data):
-        """What the days have below this stay, with the hours of the place in it. Some hours from Monday to Wednesday
-        are for these three days, and a trip is for each day that it gets later."""
-        weekdays = data.get("weekdays") or (_weekdays_of(stay) if data.get("hours") else DAYS_OF_THE_WEEK)
-        below = [other for other in self.stays(stay["first"], _day_after(stay)) if other["id"] != stay.get("id")]
-        first = clock.to_day(stay["first"])
-        week = [None] * len(DAYS_OF_THE_WEEK)
-        for day in clock.days(first, first + A_WEEK):
-            if day.weekday() in weekdays:
-                parts = self.day_without_exceptions(day, below)
-                week[day.weekday()] = self.parts_with_place(parts, day, data)
-        return week
-
-    def _week_with_more_days(self, stay):
-        """The same hours on the days that are new in it. From the second week on, the first one repeats."""
-        view = self.view_of_stay(stay)
-        weekdays = _weekdays_of(stay)
-        is_one_week = clock.to_day(stay["last"]) - clock.to_day(stay["first"]) < A_WEEK
-        is_complete = all(stay["week"][number] is not None for number in weekdays)
-        if not view["hours"] or not is_one_week or is_complete:
-            return stay["week"]
-        return self._week_with_place(stay, {"place": view["place"], "hours": view["hours"], "weekdays": weekdays})
+    def _clean_entry(self, entry):
+        if entry is None or isinstance(entry, list):
+            return None if entry is None else self.clean_parts(entry)
+        if not isinstance(entry, dict):
+            raise Wrong("a day of the week must be null, a list of parts, or a place with its hours")
+        return {"place": self.known_place(entry.get("place")), "hours": fields.hours(entry.get("hours"))}
 
     def _next_ord(self):
+        """The moment, so it comes after each other stay, also after one that is removed and comes back with an undo."""
         with self.store.open() as db:
-            return db.execute("SELECT coalesce(max(ord), 0) + 1 FROM stay").fetchone()[0]
+            last = db.execute("SELECT coalesce(max(ord), 0) FROM stay").fetchone()[0]
+        return max(last + 1, time.time_ns() // 1_000_000)
 
 
-def _checked_days(stay):
-    first, last = clock.to_day(stay.get("first")), clock.to_day(stay.get("last"))
+def clean_days(value):
+    if not isinstance(value or [], list):
+        raise Wrong('days must be a list, for example ["2026-12-28"]')
+    return [str(clock.to_day(day)) for day in value or []]
+
+
+def _checked_days(stay, given):
+    first, last = _ends(stay)
     if last < first:
         raise Wrong("the last day is before the first one")
     if last - first > LONGEST_DAYS:
@@ -253,28 +245,65 @@ def _checked_days(stay):
     begin, end = stay["begin"] or None, stay["end"] or None
     is_in_order = clock.minutes_of(begin or "00:00") < clock.minutes_of(end or "24:00")
     if first == last and not is_in_order:
-        raise Wrong("the last hour is before the first one")
+        if "begin" in given or "end" in given:
+            raise Wrong("the last hour is before the first one")
+        begin = end = None  # they were for two days
     return {"first": str(first), "last": str(last), "begin": begin, "end": end}
 
 
-def _check_that_it_counts(stay):
-    if not stay["week"]:
-        raise Wrong("a place is missing")
-    first, last = clock.to_day(stay["first"]), clock.to_day(stay["last"])
-    days = clock.days(first, min(last + A_DAY, first + A_WEEK))
-    if all(stay["week"][day.weekday()] is None for day in days):
-        raise Wrong("none of these days is in it")
-
-
-def _weekdays_of(stay):
-    """The days of the week that it has: all of them, or fewer when it is shorter than a week."""
-    first, last = clock.to_day(stay["first"]), clock.to_day(stay["last"])
+def _weekdays_between(first, last):
+    """The days of the week from the first day to the last one: all of them, or fewer when it is less than a week."""
     return sorted({day.weekday() for day in clock.days(first, min(last + A_DAY, first + A_WEEK))})
 
 
-def _days_in_words(stay):
-    first, last = clock.to_day(stay["first"]), clock.to_day(stay["last"])
+def _check_that_it_counts(stay):
+    if not set(_weekdays_between(*_ends(stay))) & set(weekdays_of(stay)):
+        raise Wrong("none of these days is in it")
+
+
+def _usual_weekdays(stay, week, before, entry):
+    """The days of the week, when nobody named them. A trip is for each day, also for those that it gets later. Some
+    hours from Monday to Wednesday are for these three days."""
+    in_it = _weekdays_between(*_ends(stay))
+    present = weekdays_of({"week": week})
+    has_gaps = not set(in_it) <= set(present)
+    is_the_same_kind = bool(before["hours"]) == bool(entry["hours"])
+    if present and (has_gaps or is_the_same_kind):
+        return present
+    return in_it if entry["hours"] else DAYS_OF_THE_WEEK
+
+
+def _on_weekdays(week, weekdays):
+    """The same week on other days. A new day is as the first one that is there."""
+    usual = next(entry for entry in week if entry is not None)
+    return [None if n not in weekdays else usual if week[n] is None else week[n] for n in DAYS_OF_THE_WEEK]
+
+
+def _week_on_other_days(old, stay):
+    """The week of a stay that gets other days. When all of it moves, "each Friday" becomes "each Saturday". When it
+    gets longer within one week, a new day is as the day beside it. From the second week on, the first one repeats."""
+    week = old["week"]
+    (old_first, old_last), (first, last) = _ends(old), _ends(stay)
+    if last - first == old_last - old_first:
+        moved = (first - old_first).days
+        return [week[(number - moved) % len(week)] for number in DAYS_OF_THE_WEEK]
+    if max(last, old_last) - min(first, old_first) >= A_WEEK:
+        return week
+    beside = {day.weekday(): week[old_last.weekday()] for day in clock.days(old_last + A_DAY, last + A_DAY)}
+    beside |= {day.weekday(): week[old_first.weekday()] for day in clock.days(first, old_first)}
+    return [beside.get(number, week[number]) for number in DAYS_OF_THE_WEEK]
+
+
+def _days_in_words(first, last, today):
+    """ "14 to 28 January". The year stands there when it is not the one of today."""
+    end = f"{last.day} {last:%B}{_year_in_words(last, today)}"
     if first == last:
-        return f"{first.day} {first:%B}"
-    is_one_month = (first.year, first.month) == (last.year, last.month)
-    return f"{first.day}{'' if is_one_month else f' {first:%B}'} to {last.day} {last:%B}"
+        return end
+    if (first.year, first.month) == (last.year, last.month):
+        return f"{first.day} to {end}"
+    is_one_year = first.year == last.year
+    return f"{first.day} {first:%B}{'' if is_one_year else _year_in_words(first, today)} to {end}"
+
+
+def _year_in_words(day, today):
+    return "" if day.year == today.year else f" {day.year}"

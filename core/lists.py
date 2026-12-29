@@ -47,7 +47,7 @@ class ListsPart:
             if table == "list":
                 _put_tasks_into_the_bin(change, key)
             if table == "place":
-                self.drop_stays_at(change, key, who)
+                self.drop_stays_at(key, who)
             if table == "folder":
                 for one in change.all("list", "folder_id = ?", (key,)):
                     change.put("list", {"id": one["id"], "folder_id": None})
