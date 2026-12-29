@@ -97,6 +97,8 @@ export const test = base.extend({
   /** What the storage of the browser has of the plugin: the view, the look. */
   stored: [{}, { option: true }],
   boardPage: [true, { option: true }],
+  /** The size of the interface, from the settings of Hermes. */
+  scale: [1, { option: true }],
 
   timezoneId: async ({}, use) => use(process.env.CALENDAR_ZONE),
 
@@ -122,12 +124,13 @@ export const test = base.extend({
     { scope: 'worker', timeout: 150_000 },
   ],
 
-  storageState: async ({ signedIn, baseURL, stored, boardPage, isMobile }, use) => {
+  storageState: async ({ signedIn, baseURL, stored, boardPage, scale, isMobile }, use) => {
     // The person switches the page of a plugin on one time in each browser.
     const pages = { [PLUGIN]: true, kanban: boardPage }
     const choices = { view: isMobile ? 'day' : 'week', ...stored }
     const localStorage = [
       { name: 'hermes.desktop.pluginDecisions.v2', value: JSON.stringify(pages) },
+      { name: 'hermes:browser:ui-scale:/', value: String(scale * 100) },
       ...Object.entries(choices).map(([name, value]) => ({
         name: STORAGE + name,
         value: JSON.stringify(value),

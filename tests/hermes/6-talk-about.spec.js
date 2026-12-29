@@ -53,7 +53,7 @@ test('a habit, and one day of a habit', async ({ backend, calendar, today }) => 
   const { habits } = await backend.call('GET', '/start')
   for (const { id } of habits) await backend.forgetTalk(`habit:${id}`)
   await calendar.scrollTo('07:00')
-  await calendar.frame('Write the novel', dayAfter(today)).locator('.tt').click()
+  await calendar.clickTitle(calendar.frame('Write the novel', dayAfter(today)))
   await calendar.button('Discuss').click()
   await expect(calendar.talk.locator('header')).toContainText(`Write the novel. ${words(dayAfter(today))}`)
   await firstQuestionIsAnswered(calendar)

@@ -49,7 +49,7 @@ function hermesChangesNothing() {
   test('the windows and the other pages do not have its names', async ({ calendar, page, today }) => {
     await calendar.open()
     for (const block of [calendar.block('Dentist'), calendar.frame('Write the novel', today)]) {
-      await block.locator('.tt').click()
+      await calendar.clickTitle(block)
       await expect(calendar.window).toBeVisible()
       expect(await page.evaluate(sameNames)).toEqual([])
       await calendar.closeWindow()

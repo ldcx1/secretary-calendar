@@ -62,7 +62,7 @@ const openPanel = async calendar => {
 }
 
 const openHabit = async calendar => {
-  await calendar.frame('Write the novel', TODAY).locator('.tt').click()
+  await calendar.clickTitle(calendar.frame('Write the novel', TODAY))
   await expect(calendar.window).toBeVisible()
 }
 

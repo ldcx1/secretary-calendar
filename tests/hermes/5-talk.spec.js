@@ -118,7 +118,7 @@ test('two tasks with the same name have two talks', async ({ calendar, newTask }
   await newTask('Clean the gutter')
   await calendar.open()
   for (const twin of await calendar.block('Clean the gutter').all()) {
-    await twin.locator('.tt').click()
+    await calendar.clickTitle(twin)
     await calendar.window.getByRole('button', { name: 'Discuss' }).click()
     await ask(calendar, 'When is the best time?')
     await answered(calendar)
