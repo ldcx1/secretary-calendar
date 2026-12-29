@@ -165,6 +165,18 @@ test('the groups of the priorities go from high to none', async ({ calendar, pag
   await expect(headings(page)).toHaveText([/^High/, /^Medium/, /^Low/, /^No priority/])
 })
 
+test.describe('a calendar at its first start', () => {
+  test.use({ sample: false })
+
+  test('the list that is always there is the desk, and it says what comes to it', async ({ calendar, page }) => {
+    await calendar.openEmpty()
+    await calendar.tab('Tasks')
+    await page.getByRole('navigation', { name: 'Lists' }).getByRole('button', { name: 'Desk' }).click()
+    await expect(page.getByText('Tasks without a list wait here.')).toBeVisible()
+    await expect(page.getByText(/inbox/i)).toHaveCount(0)
+  })
+})
+
 test('a list that you close is under "Closed", and it can be used again', async ({ calendar, page, server }) => {
   await calendar.open()
   await calendar.tab('Tasks')

@@ -97,7 +97,8 @@ const rowsOf = (task, tasks, deep = 0) => {
 
 const nothingWords = query => {
   if (!isSearch(query)) {
-    return 'Nothing here.'
+    const isDefaultList = query.lists?.length === 1 && query.lists[0] === 'inbox'
+    return isDefaultList ? 'Tasks without a list wait here.' : 'Nothing here.'
   }
   return query.text ? 'Nothing found.' : 'Write a word.'
 }

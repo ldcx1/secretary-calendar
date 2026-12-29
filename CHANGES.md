@@ -18,6 +18,8 @@ The API stays the same and gets more. The form of the data is a new one (form 3)
   this person sees when you are away.** You can switch it off: Settings, Feed and layers, "Your places in it".
 - With `CALENDAR_FEED_ADDRESS`, the settings show the whole address of the feed: [Settings outside the page](docs/settings.md).
 - In the copy in Google a trip is one long line. A day with two places has the title "Home, from 13:00 Office".
+- The list for tasks without a list has the name "Desk". A calendar where it was "Inbox" gets the new name at the first start, and a name that you
+  gave stays. You can give it another name: Tasks, the list, More, "Change the list". Programs, agents and backup files find it by the old name too.
 - When you choose a day, Saturday and Sunday have a soft colour.
 - A long thing that begins before the days on the page has its full height at the top. To pull something in the month makes no error in the browser.
 - You pull a thing from the side and let it go where no day is: the words beside it go away.
@@ -55,7 +57,7 @@ Only repairs. The API and the form of the data stay the same.
 **The calendar**
 
 - A reminder that you set for one day of a repeat comes on this day.
-- You remove a list, and some of its tasks are in the bin already: they come back into the inbox.
+- You remove a list, and some of its tasks are in the bin already: they come back into the list for tasks without a list.
 - When two steps of a task are ticked at the same moment, both stay done.
 - The bin says what is true: "Empty the bin" has an undo in **Settings, Changes**, and nothing goes out of the bin by itself.
 - A program that was open before an upgrade, for example one with MCP, cannot write with the old form into the new data. It says so.

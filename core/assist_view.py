@@ -4,6 +4,7 @@ from . import clock
 from .agent_view import names_of, places_of_day
 from .clock import Wrong
 from .fields import line
+from .tables import NAME_OF_THE_DEFAULT_LIST
 
 PRIORITY = {0: "none", 1: "low", 3: "medium", 5: "high"}
 
@@ -18,7 +19,7 @@ def get_task(cal, key):
 def view_task(cal, task):
     return {
         "title": task["title"],
-        "list": names_of(cal, "list").get(task["list_id"], "Inbox"),
+        "list": names_of(cal, "list").get(task["list_id"], NAME_OF_THE_DEFAULT_LIST),
         "minutes": cal.length(task),
         "tags": task["tags"] or [],
         "priority": PRIORITY[task["priority"] or 0],

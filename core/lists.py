@@ -4,6 +4,7 @@ from . import clock
 from .clock import Wrong
 from .fields import COLORS, id_of_new, line, number, one_of
 from .settings import IN_GOOGLE
+from .tables import NAME_BEFORE_VERSION_3
 from .task_filter import clean_query
 
 # How much fits in. More than this is a mistake or an attack, and it would make the page slow.
@@ -17,6 +18,12 @@ MOST = {
     "stay": 500,
     "filter": 200,
 }
+
+
+def ids_by_name(lists):
+    """{name in small letters: id}. Backups and agents can know the default list by another name than the person, and a
+    list that has this name comes first."""
+    return {NAME_BEFORE_VERSION_3.lower(): "inbox", **{row["name"].lower(): row["id"] for row in lists}}
 
 
 class ListsPart:
@@ -41,7 +48,7 @@ class ListsPart:
     def drop_simple(self, table, key, who):
         row = self._simple_row(table, key)
         if table == "list" and key == "inbox":
-            raise Wrong("the inbox stays")
+            raise Wrong(f"the list {row['name']} stays. You can give it another name")
         with self.store.change(who, f"Remove {table}: {row['name']}") as change:
             change.drop(table, key)
             if table == "list":
@@ -105,7 +112,7 @@ def _shared_fields(table, data, old):
 
 
 def _put_tasks_into_the_bin(change, list_id):
-    """Their list goes away, so they wait in the bin as tasks of the inbox, also the ones that are there already."""
+    """Their list goes away, so they wait in the bin as tasks of the default list, also the ones that are there."""
     now = clock.stamp()
     for item in change.all("item", "list_id = ?", (list_id,)):
         deleted_at = item["deleted_at"] or now

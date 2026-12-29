@@ -239,7 +239,7 @@ test('a habit that needs another place: "Skip" skips it only on these days', asy
   const { places } = await server.state()
   const studio = places.find(place => place.name === 'Studio').id
   await server.api('PUT', '/habit', {
-    name: 'Clean the desk',
+    name: 'Oil the easel',
     minutes: 15,
     time: '12:00',
     since: '2027-01-01',
@@ -248,11 +248,11 @@ test('a habit that needs another place: "Skip" skips it only on these days', asy
   await calendar.open()
   await openJanuary(calendar)
   await calendar.bar('Porto').click()
-  await expect(calendar.panel).toContainText('Clean the desk needs Studio, 5 times')
-  await calendar.panel.getByRole('button', { name: 'Skip Clean the desk' }).click()
-  await calendar.expectMessage('Clean the desk: skipped on these days')
-  await expect(calendar.panel).not.toContainText('Clean the desk needs')
-  const states = async (from, to) => (await server.blocks('Clean the desk', from, to)).map(block => block.state)
+  await expect(calendar.panel).toContainText('Oil the easel needs Studio, 5 times')
+  await calendar.panel.getByRole('button', { name: 'Skip Oil the easel' }).click()
+  await calendar.expectMessage('Oil the easel: skipped on these days')
+  await expect(calendar.panel).not.toContainText('Oil the easel needs')
+  const states = async (from, to) => (await server.blocks('Oil the easel', from, to)).map(block => block.state)
   expect(await states(`${JAN}05`, `${JAN}10`)).toEqual(Array(5).fill('skipped'))
   expect(await states(`${JAN}11`, `${JAN}12`)).toEqual(['open'])
 })

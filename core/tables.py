@@ -76,6 +76,11 @@ def key_of(table):
     return columns_of(table)[0]
 
 
+# The list with the key "inbox" is always there. A person can give it another name.
+NAME_OF_THE_DEFAULT_LIST = "Desk"
+NAME_BEFORE_VERSION_3 = "Inbox"
+
+
 def build(db, path):
     """Make the tables, or bring older data to this version."""
     _use_wal(db)
@@ -93,8 +98,19 @@ def build(db, path):
     for column in INDEXED:
         name = re.sub("[^a-z_]", "_", column)
         db.execute(f'CREATE INDEX IF NOT EXISTS "ix_{name}" ON {column}')
+    if has_data:
+        _rename_the_default_list(db)
     db.execute(f"PRAGMA user_version = {VERSION}")
     db.execute("COMMIT")
+
+
+def _rename_the_default_list(db):
+    """A name that the person gave stays, and two lists never get the same name."""
+    db.execute(
+        "UPDATE list SET name = ? WHERE id = 'inbox' AND name = ? "
+        "AND NOT EXISTS (SELECT 1 FROM list WHERE lower(name) = lower(?))",
+        (NAME_OF_THE_DEFAULT_LIST, NAME_BEFORE_VERSION_3, NAME_OF_THE_DEFAULT_LIST),
+    )
 
 
 def _use_wal(db):

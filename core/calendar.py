@@ -29,6 +29,7 @@ from .settings import SETTINGS, SettingsPart
 from .special_days import SpecialDaysPart
 from .stays import StaysPart
 from .store import Store
+from .tables import NAME_OF_THE_DEFAULT_LIST
 from .task_list import TaskListPart
 
 
@@ -57,7 +58,8 @@ class Calendar(
         if self.store.get("list", "inbox"):
             return
         with self.store.change("setup", "Start") as change:
-            change.put("list", {"id": "inbox", "name": "Inbox", "color": "blue", "ord": 0, "agent": "propose"})
+            desk = {"id": "inbox", "name": NAME_OF_THE_DEFAULT_LIST, "color": "blue", "ord": 0, "agent": "propose"}
+            change.put("list", desk)
             if zone:
                 change.put("setting", {"key": "zone", "value": str(clock.zone(zone))})
 

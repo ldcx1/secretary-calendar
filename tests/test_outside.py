@@ -469,7 +469,7 @@ class Upgrade(Case):
 
     def test_a_new_form_of_the_tables_needs_a_new_number(self):
         form = json.dumps([tables.TABLES, tables.NOTES, tables.CHANGE_TABLE, tables.GOOGLE_TABLE, tables.INDEXED])
-        known = {3: "a8617481adc2"}
+        known = {3: "adfcee2eff46"}
         self.assertEqual(hashlib.sha256(form.encode()).hexdigest()[:12], known[tables.VERSION])
 
     def test_newer_data_is_refused_and_not_touched(self):

@@ -266,7 +266,7 @@ class BesideTheServer(Web):
     def test_both_write_at_the_same_moment(self):
         """The program of the AI and the server have the same file open."""
         self.keys = {"write": self.key("write")}
-        self.cal.put_simple("list", {"id": "inbox", "name": "Inbox", "agent": "write"}, "you")
+        self.cal.put_simple("list", {"id": "inbox", "name": "Desk", "agent": "write"}, "you")
         lines = [message("tools/call", n, name="calendar_change", arguments=A_CHANGE) for n in range(30)]
         found = []
         program = OverStdio("run_it")

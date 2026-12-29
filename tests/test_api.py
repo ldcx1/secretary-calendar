@@ -136,7 +136,7 @@ class ALostAnswer(Api):
     def test_one_list_and_one_habit(self):
         self.put_twice("/simple/list", {"name": "Garden"})
         self.put_twice("/habit", {"name": "Stretch"})
-        self.assertEqual([one["name"] for one in self.cal.store.all("list")], ["Inbox", "Garden"])
+        self.assertEqual([one["name"] for one in self.cal.store.all("list")], ["Desk", "Garden"])
         self.assertEqual([one["name"] for one in self.cal.store.all("habit")], ["Stretch"])
 
     def test_the_page_names_only_new_rows(self):

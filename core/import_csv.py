@@ -13,6 +13,7 @@ from .clock import MINUTES_OF_A_DAY, Wrong
 from .fields import body, checklist, line, tags
 from .import_entry import NO_TITLE, check_size, special_day
 from .item_fields import EARLIEST_REMINDER, LATEST_REMINDER, PRIORITIES
+from .lists import ids_by_name
 
 NEEDED_COLUMNS = ("List Name", "Title")
 STATES = {"1": "done", "2": "done", "-1": "wont"}  # 2 is "archived"
@@ -33,7 +34,8 @@ class _Reader:
     def __init__(self, cal):
         self.cal = cal
         self.zone = cal.zone
-        self.lists = {row["name"].lower(): row["id"] for row in cal.store.all("list")}
+        self.lists = ids_by_name(cal.store.all("list"))
+        self.default_list = cal.store.get("list", "inbox")["name"]
         self.problems = []
 
     def entries(self, text):
@@ -66,7 +68,7 @@ class _Reader:
             "created": row.get("Created Time", ""),
             "parent": line(row.get("parentId"), 60),
             "order": _order(row),
-            "list": line(row.get("List Name"), 80) or "Inbox",
+            "list": self._list_of(row),
             "folder": line(row.get("Folder Name"), 80),
             "column": line(row.get("Column Name"), 80),
             **_note_and_steps(row),
@@ -86,6 +88,11 @@ class _Reader:
         if start and kind in special.TYPES:
             entry.update(special_day(self.cal, title, kind, start, self.problems))
         return entry
+
+    def _list_of(self, row):
+        name = line(row.get("List Name"), 80)
+        is_default = not name or self.lists.get(name.lower()) == "inbox"
+        return self.default_list if is_default else name
 
     def _zone_of(self, row, title):
         zone = _text(row, "Timezone") or self.zone
@@ -110,7 +117,7 @@ class _Reader:
             return days
         length = due - begin
         if not timedelta(0) < length <= limits.LONGEST_HOURS:
-            list_id = self.lists.get(line(row.get("List Name"), 80).lower())
+            list_id = self.lists.get(self._list_of(row).lower())
             length = timedelta(minutes=self.cal.usual(list_id))
         return {"start": clock.wall(begin), "end": clock.wall(begin + length)}
 

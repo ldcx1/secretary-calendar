@@ -103,7 +103,7 @@ class Sample:
             self.sections[name] = self.add_simple("section", name=name, list_id=self.lists["Atelier"])
 
     def add_item(self, title, start=None, minutes=None, where=None, **more):
-        """where: the name of a list, else it goes into the inbox."""
+        """where: the name of a list, else it waits on the desk."""
         data = {"title": title, "list_id": self.lists.get(where, "inbox"), **more}
         if minutes:
             data["minutes"] = minutes

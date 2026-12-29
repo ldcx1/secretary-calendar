@@ -236,7 +236,7 @@ class Agents(Case):
     def test_what_a_new_task_cannot_have_is_named(self):
         for item, why in (
             ({"title": "x", "steps": [{"title": "Cake"}]}, "a step must be a text"),
-            ({"title": "x", "list": "Garden"}, "no list with the name Garden. The lists: Inbox"),
+            ({"title": "x", "list": "Garden"}, "no list with the name Garden. The lists: Desk"),
             ({"title": "x", "location": "Rome"}, "item cannot have location. It can have: title, .*list, .*steps"),
         ):
             self.assertRegex(self.change({"do": "add", "item": item})["error"], why)

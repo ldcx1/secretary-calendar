@@ -3774,7 +3774,7 @@ var ml = (e, t, n = 0) => [e.days ? /* @__PURE__ */ d(mc, {
 	task: e
 }, `${e.id} ${e.key || ""}`), ...((e, t) => yc(e) ? [] : t.filter((t) => t.parent_id === e.id))(e, t).flatMap((e) => ml(e, t, n + 1))], hl = ({ query: e }) => /* @__PURE__ */ d("p", {
 	className: "quiet empty",
-	children: jc(e) ? e.text ? "Nothing found." : "Write a word." : "Nothing here."
+	children: jc(e) ? e.text ? "Nothing found." : "Write a word." : e.lists?.length === 1 && e.lists[0] === "inbox" ? "Tasks without a list wait here." : "Nothing here."
 }), gl = (e, t) => {
 	let n = [["day", "Day"], ["priority", "Priority"]];
 	return e ? t.length ? [...n, ["section", "Section"]] : n : [...n, ["list", "List"]];

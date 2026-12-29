@@ -7,6 +7,7 @@ import re
 from datetime import timedelta
 
 from . import repeat
+from .lists import ids_by_name
 from .quick_days import take_day, take_repeat, take_weekday
 from .quick_line import WORD_ENDS, Line
 from .quick_times import take_length, take_length_as_clock, take_time
@@ -77,8 +78,8 @@ def _take_tags(line):
 def _take_list(line, lists):
     if not lists:
         return None
-    ids = {row["name"].lower(): row["id"] for row in lists}
+    ids = ids_by_name(lists)
     # The longest name first: "~Home work" is not the list "Home".
-    names = sorted((row["name"] for row in lists), key=len, reverse=True)
+    names = sorted(ids, key=len, reverse=True)
     pattern = re.compile(rf"(?<!\S)~({'|'.join(map(re.escape, names))})(?!\w)", re.IGNORECASE)
     return line.take("list", pattern, lambda found: ids[found[1].lower()])

@@ -119,7 +119,7 @@ class EachRight(Web):
 
     def test_only_write_changes_the_calendar(self):
         """In a list where agents may write, a key with "propose" still proposes."""
-        inbox = {"id": "inbox", "name": "Inbox", "agent": "write"}
+        inbox = {"id": "inbox", "name": "Desk", "agent": "write"}
         self.cal.put_simple("list", inbox, "you")
         for right, titles in (("propose", []), ("write", ["From a program"])):
             answer = self.mcp(right, "tools/call", name="calendar_change", arguments=TOOLS["calendar_change"])
