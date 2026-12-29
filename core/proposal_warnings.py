@@ -2,7 +2,7 @@
 
 from datetime import timedelta
 
-from . import clock
+from . import clock, proposal_places
 from .days import apart
 from .proposal_lines import plan_of
 from .room import at_the_same_time
@@ -11,7 +11,10 @@ LONGEST_RANGE = timedelta(days=400)
 
 
 def warn(cal, lines):
-    """Write the warnings into the lines that have an hour."""
+    """Write the warnings into the lines that have an hour, and into the ones that say where you will be."""
+    for line in lines:
+        if line["do"] == "stay":
+            line["warn"] = proposal_places.warning(cal, line)
     placed = [line for line in lines if line.get("start") and len(line["start"]) > 10]
     if not placed:
         return lines
