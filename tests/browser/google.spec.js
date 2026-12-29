@@ -33,6 +33,30 @@ test('off, then on. A list stays out, and a change from there has a name and an 
   expect(await server.times('Dentist')).toEqual([`${TODAY} 15:30 to 16:15`])
 })
 
+test('the list for new events says when it does not send all, and can be removed', async ({
+  calendar,
+  page,
+  server,
+}) => {
+  const travel = (await server.state()).lists.find(list => list.name === 'Travel').id
+  await server.api('PUT', '/settings', { google: { on: true, list: travel } })
+  await openTheCopy(calendar)
+  const target = page.getByLabel('New events go to')
+  const hint = page.locator('.field', { hasText: 'New events go to' }).locator('small')
+  await expect(hint).toHaveCount(0)
+  await page.getByLabel('Travel in Google').selectOption('none')
+  await expect(hint).toContainText('leaves your phone')
+  await page.getByLabel('Travel in Google').selectOption('busy')
+  await expect(hint).toContainText('only its time')
+
+  await server.api('POST', '/simple/list/remove', { id: travel })
+  await openTheCopy(calendar)
+  await expect(target).toHaveValue('inbox')
+  await expect(hint).toHaveCount(0)
+  await calendar.turn('A copy in a Google calendar', false)
+  await expect.poll(async () => (await server.state()).settings.google).toMatchObject({ on: false, list: 'inbox' })
+})
+
 test('a mass delete there removes nothing here, and waits for an answer', async ({ calendar, page, server }) => {
   await server.api('PUT', '/settings', { google: { on: true } })
   const before = await server.blocks()

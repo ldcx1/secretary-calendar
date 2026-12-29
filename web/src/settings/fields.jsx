@@ -9,8 +9,8 @@ export const useSettings = () => {
   return [start.settings, change]
 }
 
-export const SelectField = ({ label, name, options, value, onChange }) => (
-  <Field label={label}>
+export const SelectField = ({ label, name, hint, options, value, onChange }) => (
+  <Field hint={hint} label={label}>
     <select aria-label={name} onChange={e => onChange(e.target.value)} value={value}>
       {options.map(([key, text]) => (
         <option key={key} value={key}>

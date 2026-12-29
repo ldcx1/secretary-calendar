@@ -143,9 +143,16 @@ const Lists = () => {
   )
 }
 
+const WHAT_A_NEW_EVENT_LOSES = {
+  busy: 'This list sends only “Busy”. So a new event keeps only its time on your phone.',
+  none: 'This list sends nothing to Google. So a new event leaves your phone when it comes here.',
+}
+
 const WhatComesBack = () => {
   const { start } = useApp()
   const [google, change] = useGoogle()
+  const listWith = id => start.lists.find(list => list.id === id)
+  const chosen = listWith(google.list) || listWith('inbox')
   return (
     <Group help="When both sides changed, the change here wins. You can undo each change." title="What comes back">
       <Switch
@@ -157,10 +164,11 @@ const WhatComesBack = () => {
       </Switch>
       {google.back && (
         <SelectField
+          hint={WHAT_A_NEW_EVENT_LOSES[chosen.google]}
           label="New events go to"
           onChange={list => change({ list })}
           options={start.lists.map(list => [list.id, list.name])}
-          value={google.list}
+          value={chosen.id}
         />
       )}
     </Group>
