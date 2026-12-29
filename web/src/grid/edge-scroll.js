@@ -27,7 +27,8 @@ export const scrollAtTheEdge = ({ box, scroller, hoursBox, onNextDay }) => {
   let atEdge = { x: 0, y: 0 } // for how long
   let startsAtEdge = null // The hand took the thing at an edge. That is no wish to go on.
 
-  const isPulling = () => !!pointer && !!box.querySelector(PULLED)
+  // A month has no hours and no strip of days, so nothing scrolls there.
+  const isPulling = () => !!pointer && box.matches('.lanes') && !!box.querySelector(PULLED)
 
   const wayOut = () => {
     const { left, right, top, bottom, sideEdge } = hoursBox()

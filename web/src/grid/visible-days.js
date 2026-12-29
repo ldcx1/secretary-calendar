@@ -46,11 +46,13 @@ const isMeasured = cell => [...listOf(cell).children].every(block => block.style
 export const fitWholeDays = (box, scroller) => {
   const row = box.querySelector('.below > [role=row]')
   const widthOf = seenWidth(box, scroller)
-  const cells = [...(row?.querySelectorAll('.cl') ?? [])].filter(cell => isSeen(widthOf(cell)))
+  const allCells = [...(row?.querySelectorAll('.cl') ?? [])]
+  const cells = allCells.filter(cell => isSeen(widthOf(cell)))
   if (!cells.length) {
     return 0
   }
-  if (!cells.every(isMeasured)) {
+  if (!allCells.every(isMeasured)) {
+    // A long block can begin before the days that you see.
     return undefined
   }
   const before = heightOf(row)
