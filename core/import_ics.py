@@ -107,7 +107,7 @@ def _repeat(event, moved, cancelled, entry, problems):
     rule = ics.value_of(event, "RRULE")
     try:
         return {
-            "rrule": repeat.write(repeat.read(rule)),
+            "rrule": repeat.write(repeat.read(ics.rule_of(event, entry["start"], zone))),
             "gone": sorted(ics.days_named([*event.get("EXDATE", []), *cancelled], zone)),
             "moved": _moved_days(moved, title, zone, problems),
         }

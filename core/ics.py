@@ -43,6 +43,7 @@ FIELDS = (
 )
 LENGTH = re.compile(r"P(?:(\d+)W)?(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?.*)?")
 ZONE_NAME = re.compile(r'TZID="?((?<=")[^"]+(?=")|[^";:]+)')  # inside quotes a name can have ; and :
+END_IN_UTC = re.compile(r"(?<=UNTIL=)\d{8}T\d{6}Z")
 NAME_WITH_QUOTES = re.compile(r'((?:[^":]++|"[^"]*+")*+):(.*)', re.S)
 
 
@@ -213,13 +214,14 @@ def _days_of(event, start, end, zone, own_days):
     title = line(plain(value_of(event, "SUMMARY")), 200) or "(no title)"
     zone_of_rule = _zone_of_rule(event, zone)
     begin, finish = times(event, zone_of_rule)
-    limits.check({"start": begin, "end": finish, "rrule": value_of(event, "RRULE")})
+    rule = rule_of(event, begin, zone_of_rule)
+    limits.check({"start": begin, "end": finish, "rrule": rule})
     first_day = clock.to_day(begin[:10])
     span = clock.to_day(finish[:10]) - first_day
     days = [first_day]
     if "RRULE" in event:
         first, last = start - span - A_DAY_IN_ANOTHER_ZONE, end + A_DAY_IN_ANOTHER_ZONE
-        dates = repeat.dates(value_of(event, "RRULE"), first_day, first, last)
+        dates = repeat.dates(rule, first_day, first, last)
         left_out = days_named([*event.get("EXDATE", []), *own_days], zone_of_rule)
         days = [day for day in dates if str(day) not in left_out]
 
@@ -232,6 +234,21 @@ def _days_of(event, start, end, zone, own_days):
         if day_start[:10] < str(end) and day_end > str(start):
             found.append({"title": title, "start": day_start, "end": day_end, "all_day": all_day})
     return found
+
+
+def rule_of(event, begin, zone):
+    """The rule of an event that begins at `begin` on the wall of this zone. An end with an hour in UTC becomes the last
+    day of the repeat: repeat.py counts only days."""
+    rule = value_of(event, "RRULE")
+    end = END_IN_UTC.search(rule)
+    has_no_end = not end or int(end[0][:4]) >= repeat.END.year
+    if has_no_end or clock.is_day(begin):
+        return rule
+    last = when("", end[0], zone)
+    last_day = clock.to_day(last[:10])
+    if last[11:] < begin[11:]:
+        last_day -= timedelta(days=1)
+    return rule.replace(end[0], str(last_day).replace("-", ""))
 
 
 def times(event, zone):

@@ -355,6 +355,29 @@ class OddFiles(Case):
             ],
         )
 
+    def test_an_end_in_utc_is_the_last_day_in_the_zone_of_the_repeat(self):
+        for zone, hour, end, last in (
+            ("America/New_York", "09", "20270101T045959Z", "20261231"),  # the last second of 31 December there
+            ("America/New_York", "09", "20261231T140000Z", "20261231"),
+            ("America/New_York", "09", "20261231T135959Z", "20261230"),
+            ("Asia/Tokyo", "07", "20261230T220000Z", "20261231"),
+            ("Asia/Tokyo", "07", "20261231T145959Z", "20261231"),
+            ("Asia/Tokyo", "07", "99991231T235959Z", None),
+        ):
+            with self.subTest(zone=zone, end=end):
+                event = (
+                    "UID:1",
+                    "SUMMARY:Class",
+                    f"DTSTART;TZID={zone}:20261228T{hour}0000",
+                    "DURATION:PT1H",
+                    f"RRULE:FREQ=DAILY;UNTIL={end}",
+                )
+                view = date(2026, 12, 20), date(2027, 1, 10)
+                here = [found["start"] for found in ics.events(ics_file(event), *view, zone)[0]]
+                self.assertEqual(here[-1][:10].replace("-", ""), last or "20270109")
+                row = importer.look(self.cal, ics_file(event))["rows"][0]
+                self.assertEqual(row["rrule"], f"FREQ=DAILY;UNTIL={last or '22000101'}")
+
     def test_an_alarm_is_not_the_event(self):
         alarm_last = ("UID:1", "SUMMARY:Call", START, "DURATION:PT2H", *ALARM)
         alarm_first = ("UID:1", "SUMMARY:Call", *ALARM, START, "DURATION:PT2H")
