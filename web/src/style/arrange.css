@@ -477,7 +477,10 @@
   position: sticky;
   right: 0;
   background: var(--window);
-  box-shadow: -8px 0 10px var(--window);
+  box-shadow:
+    -8px 0 10px var(--window),
+    10px 0 0 var(--window),
+    20px 0 0 var(--window);
 }
 .wd.phone .v-rows .ev.stay {
   margin-block: 0 1px;
