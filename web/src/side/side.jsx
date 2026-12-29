@@ -23,12 +23,12 @@ export function Side() {
         </header>
       )}
       <Coming />
-      <PlacesOfSide />
       <FirstSteps />
       <WaitingForYou />
       <WaitsForYou />
       <HabitsToPlace />
       <TasksWithoutDay />
+      <PlacesOfSide />
       <p className="quiet tip">
         {narrow
           ? 'Hold a thing, then pull it onto the calendar.'

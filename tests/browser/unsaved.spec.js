@@ -83,7 +83,7 @@ test.describe('other windows ask first too', () => {
     await closeWithQuestion(calendar)
     await calendar.button('Throw away').click()
 
-    await calendar.menu('Places and the normal week')
+    await calendar.menu('Normal week')
     await calendar.window.getByRole('button', { name: /^Monday/ }).click()
     await calendar.window.getByRole('radio', { name: 'Home' }).click()
     await closeWithQuestion(calendar)

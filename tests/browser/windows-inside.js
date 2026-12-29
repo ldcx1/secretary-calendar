@@ -52,7 +52,7 @@ export function windowsStayInside(test) {
     await expectInside(page, 'the special days')
     await close(calendar)
 
-    await calendar.menu('Places and the normal week')
+    await calendar.menu('Normal week')
     await expectInside(page, 'the normal week')
     await calendar.window.locator('.colors > button').first().click()
     await expectInside(page, 'the colours', { atLeast: 2 })

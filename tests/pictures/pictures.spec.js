@@ -140,7 +140,7 @@ picture('side-open', async calendar => {
   await calendar.waitingInPanel('Practise with a clock').scrollIntoViewIfNeeded()
 })
 picture('place-day', calendar => calendar.headOfToday.click())
-picture('place-week', calendar => calendar.menu('Places and the normal week'))
+picture('place-week', calendar => calendar.menu('Normal week'))
 const openTheMonthAhead = async calendar => {
   await calendar.openPlaces()
   await goForward(calendar, 1)
@@ -180,7 +180,6 @@ picture(
   'places-year',
   async (calendar, { page }) => {
     await calendar.openPlaces()
-    await calendar.button('Forward', { exact: true }).click()
     await expect(page.locator('.year [data-date="2027-01-08"]')).toHaveClass(/c-/)
   },
   { view: 'Year' },

@@ -32,6 +32,7 @@ const SCROLLS =
   '.dialog > .in, .card > .in, .fcbox, .side:not(.tray), .page:not(.tasks), .scroll, .lists, .board, .agenda, .year'
 const DISTANCE_TO_THE_BOTTOM = 52
 const MOST_STEPS = 20
+const EDGE_OF_THE_PANEL = 8
 
 const fixedButtonsNear = (page, box, left) => {
   const right = left + box.offsetWidth
@@ -60,6 +61,15 @@ const putMessages = (page, box) => {
   }
   const gap = gapOf(box)
   const whole = placeOf(page)
+  const panel = box.matches('.in-panel') && page.querySelector('.side')
+  if (panel) {
+    const { left, right, bottom } = placeOf(panel)
+    box.style.width = `${right - left - 2 * EDGE_OF_THE_PANEL}px`
+    box.style.left = `${left - whole.left + EDGE_OF_THE_PANEL}px`
+    box.style.top = `${bottom - whole.top - EDGE_OF_THE_PANEL - box.offsetHeight}px`
+    return
+  }
+  box.style.width = ''
   const hasWindow = !!page.querySelector('.veil')
   const stage = (!hasWindow && page.querySelector('.stage')) || page
   const middle = placeOf(stage)
@@ -80,7 +90,8 @@ const classOf = message => {
   return message.isLong ? 'long' : ''
 }
 
-export function Messages({ messages, onUndo }) {
+/** `isInPanel`: only the newest one, at the lower end of the panel at the side. There it lies on none of the days. */
+export function Messages({ messages, onUndo, isInPanel }) {
   const ref = useRef(null)
   useLayoutEffect(() => {
     const box = ref.current
@@ -97,8 +108,8 @@ export function Messages({ messages, onUndo }) {
     return () => watch.disconnect()
   })
   return (
-    <div aria-live="polite" className="toasts" ref={ref}>
-      {messages.map(message => (
+    <div aria-live="polite" className={`toasts ${isInPanel ? 'in-panel' : ''}`} ref={ref}>
+      {(isInPanel ? messages.slice(-1) : messages).map(message => (
         <p className={classOf(message)} key={message.id}>
           <span>{message.text}</span>
           {message.undoId && (

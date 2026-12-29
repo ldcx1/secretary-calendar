@@ -33,6 +33,18 @@
 .wd .toasts p:is(.bad, .long) {
   border-radius: 18px;
 }
+.wd .toasts.in-panel {
+  max-width: none;
+  justify-items: stretch;
+}
+.wd .toasts.in-panel p {
+  max-width: none;
+  justify-content: space-between;
+  border-radius: 18px;
+}
+.wd .toasts.in-panel p span {
+  white-space: normal;
+}
 .wd .toasts button {
   font-weight: 600;
   text-decoration: underline;

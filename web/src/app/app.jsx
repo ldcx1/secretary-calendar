@@ -36,7 +36,7 @@ function Opening({ problem, onAgain }) {
 }
 
 function Content() {
-  const { tab, picked, narrow, messages, undo } = useApp()
+  const { arranging, tab, picked, narrow, messages, open, undo } = useApp()
   const Page = PAGES[tab]
   return (
     <>
@@ -48,7 +48,7 @@ function Content() {
       {picked.size > 0 && <ManyBar />}
       {narrow && <TabsOfPhone />}
       <OpenWindow />
-      <Messages messages={messages} onUndo={undo} />
+      <Messages isInPanel={!!arranging && tab === 'calendar' && !open} messages={messages} onUndo={undo} />
     </>
   )
 }

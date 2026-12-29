@@ -40,7 +40,7 @@ const PLACES_TO_WRITE = {
       await calendar.button('Filter').click()
     },
   },
-  'the places': { fields: ['New place'], open: calendar => calendar.menu('Places and the normal week') },
+  'the places': { fields: ['New place'], open: calendar => calendar.menu('Normal week') },
   'the special days': { fields: ['Details: Mira'], open: calendar => calendar.menu('Special days') },
   'a layer': { fields: ['Name', 'Address'], open: calendar => calendar.settings('Feed and layers') },
   'a key': { fields: ['Name'], open: calendar => calendar.settings('Programs') },

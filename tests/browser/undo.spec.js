@@ -107,7 +107,7 @@ test('a change that changed nothing offers no undo of another one', async ({ cal
   const chooseStudio = async () => {
     await calendar.dayHead(SAT).click()
     await calendar.window.getByRole('radio', { name: 'Studio' }).click()
-    await calendar.expectMessage('Sat 26 Dec: Studio')
+    await calendar.expectMessage('Studio: Sat 26 Dec')
     await calendar.expectClosed()
   }
   await calendar.open()
@@ -115,7 +115,7 @@ test('a change that changed nothing offers no undo of another one', async ({ cal
   await calendar.pullTo(calendar.block('Order paint samples'), FRI, '13:00')
   await calendar.expectMessage('Order paint samples: Fri 25 Dec')
   await chooseStudio()
-  await expect(calendar.messages.locator('p').last()).toContainText('Sat 26 Dec: Studio')
+  await expect(calendar.messages.locator('p').last()).toContainText('Studio: Sat 26 Dec')
   await expect(calendar.messages.locator('p').last().getByRole('button')).toHaveCount(0)
 })
 

@@ -189,7 +189,7 @@ test('the year opens a month, a day of the year opens that day, and a day of the
 }) => {
   await calendar.open()
   await calendar.view('Year')
-  await calendar.button('December', { exact: true }).click()
+  await calendar.button('December 2026', { exact: true }).click()
   await expect(calendar.grid.locator(`[data-date="${TODAY}"]`).first()).toBeVisible()
   await expect(page.getByRole('radio', { name: 'Month', exact: true })).toBeChecked()
   await calendar.view('Year')

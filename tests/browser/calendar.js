@@ -151,6 +151,13 @@ export class Calendar {
     return this.panel.getByRole('group', { name: 'Take a place' }).getByRole('button', { name, exact: true })
   }
 
+  /** Where a hand takes such a button. At the side it can stand below what you see. */
+  async placeInHand(name) {
+    const chip = this.placeToTake(name)
+    await chip.scrollIntoViewIfNeeded()
+    return middle(await chip.boundingBox())
+  }
+
   /** What the mode "Places" shows from a day to a day. */
   bar(name) {
     return this.seen(this.grid.locator('.ev.stay', { hasText: name }))
@@ -229,7 +236,7 @@ export class Calendar {
 
   /** The mode in which you say where you will be. */
   async openPlaces() {
-    if (this.phone) await this.menu('Change where you are')
+    if (this.phone) await this.menu('Places')
     else await this.button(/^Places: /).click()
     await expect(this.panel.getByRole('heading', { name: 'Places' })).toBeVisible()
   }

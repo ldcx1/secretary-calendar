@@ -71,8 +71,8 @@ function MoreMenu() {
   const { arrange, canAssign, search, setOpen } = useApp()
   const signOut = useSignOutOrQuestion()
   const items = [
-    { text: 'Change where you are', icon: 'place', key: 'O', do: () => arrange() },
-    { text: 'Places and the normal week', icon: 'place', do: () => setOpen({ is: 'week' }) },
+    { text: 'Places', icon: 'place', key: 'O', do: () => arrange() },
+    { text: 'Normal week', icon: 'repeat', do: () => setOpen({ is: 'week' }) },
     { text: 'Special days', icon: 'star', do: () => setOpen({ is: 'special' }) },
     { text: 'Search', icon: 'search', key: '/', do: search },
     canAssign && { text: 'What the agents do', icon: 'agent', do: () => setOpen({ is: 'work' }) },

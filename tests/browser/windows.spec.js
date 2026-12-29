@@ -65,7 +65,7 @@ test('Escape closes an open menu or a list of colours first, then the window', a
   await page.keyboard.press('Escape')
   await calendar.expectClosed()
 
-  await calendar.menu('Places and the normal week')
+  await calendar.menu('Normal week')
   await calendar.window
     .getByRole('button', { name: /^Colour/ })
     .first()

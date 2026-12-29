@@ -1,35 +1,7 @@
 // The mode "Places": you say where you will be, for months, weeks, days and hours. core/stays.py has the rules.
 import { middle } from './calendar.js'
-import { dayAfter, expect, FRI, test, TODAY, WED } from './fixtures.js'
-
-const JAN = '2027-01-'
-
-const withNames = async (server, parts = []) => {
-  const { places } = await server.state()
-  return parts.map(([hour, id]) => `${hour} ${places.find(place => place.id === id)?.name ?? 'No place'}`)
-}
-const partsOf = async (server, day) => {
-  const { places } = await server.api('GET', `/range?from=${day}&to=${dayAfter(day)}`)
-  return withNames(server, places[day]?.parts)
-}
-const staysOf = async server => (await server.api('GET', '/places')).stays
-
-const openJanuary = async calendar => {
-  await calendar.openPlaces()
-  await calendar.view('Month')
-  await calendar.button('Forward', { exact: true }).click()
-  await expect(calendar.cell(`${JAN}31`)).toBeVisible()
-  await calendar.settled()
-}
-
-/** The ground of a day in the month, below its things. */
-const groundOf = async (calendar, day) => {
-  const { x, y, width, height } = await calendar.cell(day).boundingBox()
-  return { x: x + width / 2, y: y + height - 9 }
-}
-
-const sweepDays = async (calendar, first, last) =>
-  calendar.pull(await groundOf(calendar, first), await groundOf(calendar, last))
+import { expect, FRI, test, TODAY, WED } from './fixtures.js'
+import { groundOf, JAN, openJanuary, partsOf, staysOf, sweepDays } from './stays.js'
 
 test.describe('with the mouse', () => {
   test('take a place and sweep over days: the trip is there, and one undo takes it back', async ({
@@ -40,8 +12,8 @@ test.describe('with the mouse', () => {
     await openJanuary(calendar)
     await calendar.placeToTake('Client').click()
     await sweepDays(calendar, `${JAN}12`, `${JAN}15`)
-    await calendar.expectMessage('Client: 12 to 15 Jan')
-    await expect(calendar.bar('Client')).toHaveAccessibleName('Client, 12 to 15 Jan')
+    await calendar.expectMessage('Client: 12 to 15 Jan 2027')
+    await expect(calendar.bar('Client')).toHaveAccessibleName('Client, 12 to 15 Jan 2027')
     expect(await partsOf(server, `${JAN}14`)).toEqual(['00:00 Client'])
     await calendar.undo()
     await expect(calendar.bar('Client')).toHaveCount(0)
@@ -54,7 +26,7 @@ test.describe('with the mouse', () => {
     await calendar.open()
     await openJanuary(calendar)
     await sweepDays(calendar, `${JAN}12`, `${JAN}13`)
-    await expect(calendar.panel).toContainText('Now touch the place where you will be')
+    await expect(calendar.panel).toContainText('Now choose the place where you will be')
     await calendar.placeToTake('Studio').click()
     await expect(calendar.bar('Studio').first()).toBeVisible()
     expect(await partsOf(server, `${JAN}12`)).toEqual(['00:00 Studio'])
@@ -85,7 +57,7 @@ test.describe('with the mouse', () => {
 
   test('pull a place from the panel at the side onto an hour of a day', async ({ calendar, server }) => {
     await calendar.open()
-    const studio = middle(await calendar.placeToTake('Studio').boundingBox())
+    const studio = await calendar.placeInHand('Studio')
     await calendar.pull(studio, await calendar.slot(FRI, '11:00'), {
       during: () => expect(calendar.hint).toContainText('Studio: Fri 25 Dec, 11:00–15:00'),
     })
@@ -96,7 +68,7 @@ test.describe('with the mouse', () => {
 
   test('pull a place onto the head of a day: all of this day', async ({ calendar, server }) => {
     await calendar.open()
-    const studio = middle(await calendar.placeToTake('Studio').boundingBox())
+    const studio = await calendar.placeInHand('Studio')
     await calendar.pull(studio, middle(await calendar.dayHead(FRI).boundingBox()), {
       during: () => expect(calendar.hint).toHaveText('Studio: Fri 25 Dec'),
     })
@@ -111,7 +83,7 @@ test.describe('with the mouse', () => {
     server,
   }) => {
     await calendar.open()
-    const studio = middle(await calendar.placeToTake('Studio').boundingBox())
+    const studio = await calendar.placeInHand('Studio')
     await calendar.pull(studio, await calendar.slot(FRI, '11:00'), { letGo: false })
     await expect(calendar.hint).toContainText('Studio')
     await page.mouse.move(400, 4, { steps: 8 })
@@ -129,11 +101,18 @@ test.describe('with the mouse', () => {
     const { x, y, width, height } = await bar.boundingBox()
     const right = { x: x + width - 3, y: y + height / 2 }
     await calendar.pull(right, { ...right, x: (await groundOf(calendar, `${JAN}10`)).x })
-    await expect(bar).toHaveAccessibleName('Porto, 5 to 10 Jan')
+    await expect(bar).toHaveAccessibleName('Porto, 5 to 10 Jan 2027')
     const at = middle(await bar.boundingBox())
     const day = (await calendar.cell(`${JAN}05`).boundingBox()).width
-    await calendar.pull(at, { ...at, x: at.x - day })
-    await expect(bar).toHaveAccessibleName('Porto, 4 to 9 Jan')
+    const color = await bar.evaluate(element => getComputedStyle(element).backgroundColor)
+    await calendar.pull(
+      at,
+      { ...at, x: at.x - day },
+      {
+        during: () => expect(calendar.page.locator('.wd .ev.stay.drag').last()).toHaveCSS('background-color', color),
+      },
+    )
+    await expect(bar).toHaveAccessibleName('Porto, 4 to 9 Jan 2027')
     const [porto] = await staysOf(server)
     expect([porto.first, porto.last]).toEqual([`${JAN}04`, `${JAN}09`])
   })
@@ -143,10 +122,10 @@ test.describe('with the mouse', () => {
     await openJanuary(calendar)
     await calendar.placeToTake('Client').click()
     await sweepDays(calendar, '2026-12-28', '2026-12-31')
-    await expect(calendar.panel).toContainText('Wed 30 Dec keeps its own places')
+    await expect(calendar.panel).toContainText('On Wed 30 Dec: Home, from 13:00 Studio')
     expect(await partsOf(server, '2026-12-30')).toEqual(['00:00 Home', '13:00 Studio'])
-    await calendar.panel.getByRole('button', { name: 'Take in' }).click()
-    await expect(calendar.panel).not.toContainText('keeps its own places')
+    await calendar.panel.getByRole('button', { name: 'Use Client on this day too' }).click()
+    await expect(calendar.panel).not.toContainText('On Wed 30 Dec')
     expect(await partsOf(server, '2026-12-30')).toEqual(['00:00 Client'])
   })
 
@@ -164,10 +143,89 @@ test.describe('with the mouse', () => {
     await openJanuary(calendar)
     await calendar.bar('Studio 11:00–19:00').first().click()
     await calendar.panel.getByRole('button', { name: 'Always' }).click()
-    await calendar.expectMessage('in each week from now on')
+    await calendar.expectMessage('Mon to Fri from 18 January 2027: Studio 11:00–19:00')
     expect((await staysOf(server)).map(stay => stay.last)).toEqual([`${JAN}09`])
     expect(await partsOf(server, '2027-06-07')).toEqual(['00:00 Home', '11:00 Studio', '19:00 Home'])
     expect(await partsOf(server, '2027-06-05')).toEqual(['00:00 Home'])
+  })
+
+  test('Escape while the hand pulls or sweeps: all stays where it was', async ({ calendar, page, server }) => {
+    const before = await staysOf(server)
+    const nothingHappened = async () => {
+      await page.mouse.up()
+      await expect(calendar.hint).toHaveCount(0)
+      await expect(calendar.panel.locator('section.card-of-places')).toHaveCount(0)
+      expect(await staysOf(server)).toEqual(before)
+    }
+    const escape = { letGo: false, during: () => page.keyboard.press('Escape') }
+    await calendar.open()
+    await openJanuary(calendar)
+    await calendar.pull(await calendar.placeInHand('Client'), await groundOf(calendar, `${JAN}12`), escape)
+    await nothingHappened()
+    await calendar.placeToTake('Client').click()
+    await calendar.pull(await groundOf(calendar, `${JAN}12`), await groundOf(calendar, `${JAN}14`), escape)
+    await nothingHappened()
+    await calendar.view('Year')
+    const day = async name => middle(await page.locator(`.year [data-date="${name}"]`).boundingBox())
+    await calendar.pull(await day(`${JAN}12`), await day(`${JAN}14`), escape)
+    await nothingHappened()
+    await expect(calendar.placeToTake('Client'), 'the place is still in the hand').toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+    await calendar.pull(await day(`${JAN}12`), await day(`${JAN}14`))
+    await calendar.expectMessage('Client: 12 to 14 Jan 2027')
+  })
+
+  test('a sweep over days in the month says its days beside the hand', async ({ calendar }) => {
+    await calendar.open()
+    await openJanuary(calendar)
+    await calendar.placeToTake('Client').click()
+    await calendar.pull(await groundOf(calendar, `${JAN}12`), await groundOf(calendar, `${JAN}15`), {
+      during: () => expect(calendar.hint).toHaveText('Client: 12 to 15 Jan 2027'),
+    })
+  })
+
+  test('a sweep can end at the last hour that you see: the page does not scroll there', async ({ calendar }) => {
+    await calendar.open()
+    await calendar.openPlaces()
+    await calendar.settled()
+    await calendar.placeToTake('Client').click()
+    const { bottom } = await calendar.hoursArea()
+    const scrolled = () => calendar.scroller.evaluate(box => box.scrollTop)
+    const before = await scrolled()
+    const from = await calendar.slot(FRI, '11:00')
+    await calendar.pull(from, { ...from, y: bottom - 60 }, { letGo: false })
+    await calendar.page.mouse.move(from.x, bottom - 20, { steps: 4 })
+    await calendar.page.waitForTimeout(400)
+    expect(await scrolled()).toBe(before)
+    await calendar.page.mouse.up()
+  })
+
+  test('12 points from its end, a bar still gets longer', async ({ calendar }) => {
+    await calendar.open()
+    await openJanuary(calendar)
+    const bar = calendar.bar('Porto')
+    const { x, y, width, height } = await bar.boundingBox()
+    const right = { x: x + width - 11, y: y + height / 2 }
+    await calendar.pull(right, { ...right, x: (await groundOf(calendar, `${JAN}10`)).x })
+    await expect(bar).toHaveAccessibleName('Porto, 5 to 10 Jan 2027')
+  })
+
+  test('an hour that you write is one change, with one message and its undo', async ({ calendar, page, server }) => {
+    await calendar.open()
+    await openJanuary(calendar)
+    await calendar.bar('Studio 11:00–19:00').first().click()
+    const changes = []
+    page.on('request', request => request.method() === 'PUT' && changes.push(request.postDataJSON().hours))
+    await calendar.panel.getByLabel('From this hour').focus()
+    await page.keyboard.type('10:30', { delay: 40 })
+    await page.keyboard.press('Tab')
+    await calendar.expectMessage('Studio 10:30–19:00')
+    expect(changes).toEqual([['10:30', '19:00']])
+    await calendar.undo()
+    await expect(calendar.panel.getByLabel('From this hour')).toHaveValue('11:00')
+    expect((await staysOf(server)).some(({ hours }) => hours?.[0] === '11:00')).toBe(true)
   })
 
   test('the hour of a change moves with the grip in the day', async ({ calendar, server }) => {
@@ -189,7 +247,7 @@ test.describe('with the mouse', () => {
     await calendar.placeToTake('Porto').click()
     const day = name => page.locator(`.year [data-date="${name}"]`)
     await calendar.pull(middle(await day('2027-08-03').boundingBox()), middle(await day('2027-08-24').boundingBox()))
-    await calendar.expectMessage('Porto: 3 to 24 Aug')
+    await calendar.expectMessage('Porto: 3 to 24 Aug 2027')
     await expect(day('2027-08-10')).toHaveAccessibleName(/Porto/)
     expect(await partsOf(server, '2027-08-24')).toEqual(['00:00 Porto'])
   })
@@ -209,7 +267,7 @@ test('only with the keyboard: a place, two days, some hours', async ({ calendar,
   await page.keyboard.press('Enter')
   await calendar.panel.getByRole('button', { name: 'Only some hours of the day' }).press('Enter')
   await calendar.panel.getByRole('button', { name: 'Add', exact: true }).press('Enter')
-  await calendar.expectMessage('Client: 12 to 15 Jan, 09:00–17:00')
+  await calendar.expectMessage('Client: 12 to 15 Jan 2027, 09:00–17:00')
   expect(await partsOf(server, `${JAN}13`)).toEqual(['00:00 Studio', '09:00 Client', '17:00 Studio'])
   await page.keyboard.press('Escape')
   await expect(calendar.panel).toContainText('Planned')
@@ -223,15 +281,15 @@ test('write it: "home from 18 to 22 January", and a place that is new', async ({
   await calendar.openPlaces()
   const words = calendar.panel.getByLabel('Write where and when')
   await words.fill('home from 18 to 22 January')
-  await expect(calendar.panel).toContainText('Home: 18 to 22 Jan')
+  await expect(calendar.panel).toContainText('Home: 18 to 22 Jan 2027')
   await page.keyboard.press('Enter')
-  await calendar.expectMessage('Home: 18 to 22 Jan')
+  await calendar.expectMessage('Home: 18 to 22 Jan 2027')
   expect(await partsOf(server, `${JAN}20`)).toEqual(['00:00 Home'])
   await calendar.panel.getByRole('button', { name: 'Close', exact: true }).click()
   await words.fill('Lisbon 1 to 5 March')
-  await expect(calendar.panel).toContainText('Lisbon (a new place): 1 to 5 Mar')
+  await expect(calendar.panel).toContainText('Lisbon (a new place): 1 to 5 Mar 2027')
   await page.keyboard.press('Enter')
-  await calendar.expectMessage('Lisbon: 1 to 5 Mar')
+  await calendar.expectMessage('Lisbon: 1 to 5 Mar 2027')
   expect(await partsOf(server, '2027-03-03')).toEqual(['00:00 Lisbon'])
 })
 
@@ -267,7 +325,7 @@ test('the window of a day: until another day, and all of the stay from one day o
   await until.fill('28 dec')
   await until.press('Enter')
   await calendar.save()
-  await calendar.expectMessage('25 to 28 Dec: Porto')
+  await calendar.expectMessage('Porto: 25 to 28 Dec')
   expect(await partsOf(server, '2026-12-28')).toEqual(['00:00 Porto'])
   await calendar.dayHead('2026-12-26').click()
   await expect(calendar.window).toContainText('Part of Porto, 25 to 28 Dec')
@@ -307,7 +365,7 @@ test(
     await expect(calendar.panel).toContainText('Touch the last day')
     expect(await groundOf(calendar, `${JAN}21`)).toEqual(last)
     await page.touchscreen.tap(last.x, last.y)
-    await calendar.expectMessage('Home: 6 to 21 Jan')
+    await calendar.expectMessage('Home: 6 to 21 Jan 2027')
     await expect(calendar.panel.getByLabel('Last day')).toHaveValue('Thu 21 Jan')
     expect(await partsOf(server, `${JAN}18`)).toEqual(['00:00 Home'])
     expect(await partsOf(server, `${JAN}05`)).toEqual(['00:00 Porto'])
@@ -315,7 +373,7 @@ test(
 )
 
 test('hold a place, then pull it onto a day', { tag: '@phone' }, async ({ calendar, server }) => {
-  const chip = async () => middle(await calendar.placeToTake('Home').boundingBox())
+  const chip = () => calendar.placeInHand('Home')
   await calendar.open()
   await calendar.openPlaces()
   await calendar.pull(await chip(), middle(await calendar.dayHead(TODAY).boundingBox()))

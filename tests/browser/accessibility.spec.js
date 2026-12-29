@@ -44,7 +44,7 @@ test('each control has a name for a screen reader', async ({ calendar, page }) =
     'the settings': () => calendar.menu('Settings'),
     'the programs': () => calendar.settings('Programs'),
     'the special days': () => calendar.menu('Special days'),
-    'the normal week': () => calendar.menu('Places and the normal week'),
+    'the normal week': () => calendar.menu('Normal week'),
   }
   for (const [name, open] of Object.entries(windows)) {
     await open()

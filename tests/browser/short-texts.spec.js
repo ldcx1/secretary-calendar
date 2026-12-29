@@ -64,7 +64,7 @@ test('a habit, the places, the special days, an agent and its talk', async ({ ca
   await calendar.throwAway()
 
   await calendar.tab('Calendar')
-  for (const item of ['Places and the normal week', 'Special days', 'What the agents do']) {
+  for (const item of ['Normal week', 'Special days', 'What the agents do']) {
     await calendar.menu(item)
     await expect(calendar.window).toBeVisible()
     await expectShort(page, item)
