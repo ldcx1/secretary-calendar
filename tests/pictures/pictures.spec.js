@@ -282,6 +282,7 @@ picture('keys', calendar => calendar.menu('Keys'), { only: 'laptop' })
 if (HERMES) {
   test.afterEach(async ({ backend }) => {
     await backend.refuseAll()
+    await backend.removeKeys()
     await backend.forgetTalk(`item:${(await backend.task('Dentist')).id}`)
   })
 

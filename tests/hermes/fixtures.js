@@ -77,6 +77,10 @@ class Backend {
     for (const { id } of await this.proposals()) await this.call('POST', `/proposals/${id}`, { no: 'all' })
   }
 
+  async removeKeys() {
+    for (const { id } of (await this.call('GET', '/keys')).keys) await this.call('POST', `/keys/${id}/remove`)
+  }
+
   /** The proposal of an agent, as soon as the agent has finished. */
   async proposalOfAgent() {
     let found
