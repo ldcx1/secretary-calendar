@@ -5,6 +5,7 @@ an unknown path with LookupError, and a key that may not do this with Refused. .
 
 import hmac
 import json
+import os
 import secrets
 from datetime import date
 from itertools import chain
@@ -16,6 +17,7 @@ from . import (
     importer,
     keys,
     layers,
+    net,
     numbers,
     planner,
     propose,
@@ -190,9 +192,9 @@ def _answer(cal, method, parts, query, body, who, is_person):  # noqa: C901, PLR
         case "POST", "import", "run":
             return importer.run(cal, _text_of_file(body), who)
         case "GET", "feed":
-            return {"secret": cal.store.setting("feed_secret")}
+            return {"secret": cal.store.setting("feed_secret"), **_address_of_the_feed()}
         case "PUT", "feed":
-            return {"secret": _new_secret(cal, bool(body.get("on")))}
+            return {"secret": _new_secret(cal, bool(body.get("on"))), **_address_of_the_feed()}
         case "GET", "keys":
             return {"keys": keys.all_keys(cal)}
         case "POST", "keys":
@@ -304,6 +306,20 @@ def _new_secret(cal, on):
     with cal.store.open() as db:
         db.execute("INSERT OR REPLACE INTO setting (key, value) VALUES ('feed_secret', ?)", (json.dumps(secret),))
     return secret
+
+
+def _address_of_the_feed():
+    """Where the feed server answers, from the person who set it up: this program does not know its proxy."""
+    address = os.environ.get("CALENDAR_FEED_ADDRESS", "").rstrip("/")
+    if not address:
+        return {"address": "", "problem": ""}
+    try:
+        parts = net.check(address)
+    except Wrong as problem:
+        return {"address": "", "problem": str(problem)}
+    if parts.query or parts.fragment:
+        return {"address": "", "problem": "an address of a server has no ? and no #"}
+    return {"address": address, "problem": ""}
 
 
 def feed(cal, secret):

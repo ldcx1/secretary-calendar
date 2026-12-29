@@ -117,7 +117,7 @@ class There(Copying):
         self.go()
         self.assertEqual(self.google.shown()["✓ Done thing"]["description"], "secret text")
         self.assertNotIn("description", self.google.shown()["Busy"])
-        self.assertEqual(self.google.shown()["Home → Studio"]["start"], {"date": "2026-12-23"})
+        self.assertEqual(self.google.shown()["Home, from 13:00 Studio"]["start"], {"date": "2026-12-23"})
         self.set(notes=False, places=False)
         self.cal.put_simple("list", {"id": work, "google": "none"}, "you")
         self.go()

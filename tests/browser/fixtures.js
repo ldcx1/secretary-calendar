@@ -25,6 +25,8 @@ export const test = base.extend({
   host: [null, { option: true }],
   /** null: nobody asks for a password. */
   password: [null, { option: true }],
+  /** CALENDAR_FEED_ADDRESS. null: the person did not set it. */
+  feedAddress: [null, { option: true }],
   /** The size of the interface in Hermes: it draws the whole page larger or smaller, with the CSS property "zoom". */
   scale: [1, { option: true }],
 
@@ -37,10 +39,10 @@ export const test = base.extend({
     { scope: 'worker' },
   ],
 
-  server: async ({ now, zone, sample, boards, host, password, samples }, use, testInfo) => {
+  server: async ({ now, zone, sample, boards, host, password, feedAddress, samples }, use, testInfo) => {
     const port = FIRST_PORT + testInfo.parallelIndex
     const folder = sample && (await samples.folder({ now, zone }))
-    const server = new Server({ port, now, zone, sample: folder, boards, host, password })
+    const server = new Server({ port, now, zone, sample: folder, boards, host, password, feedAddress })
     await server.start()
     await use(server)
     await server.stop()

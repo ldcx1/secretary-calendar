@@ -8,6 +8,7 @@ from . import clock
 from .clock import MINUTES_OF_A_DAY, Wrong
 
 MIDNIGHT = "00:00"
+NO_PLACE = "No place"
 
 
 def spans_of(parts):
@@ -61,6 +62,15 @@ def at_place(parts, place, begin, end, home=None):
         middle = min(max(begin, low), high)
         freed += [(low, middle, around[number - 1]), (middle, high, around[number + 1])]
     return lay_over(_parts_of(span for span in freed if span[0] < span[1]), [[MIDNIGHT, place]], begin, end)
+
+
+def words(parts, names):
+    """ "Office, from 14:00 Home". A day that begins and ends at home says only "Office 11:00 to 19:00"."""
+    named = [(begin, names.get(place)) for begin, place in parts]
+    if len(named) == 3 and named[0][1] == named[2][1]:
+        return f"{named[1][1] or NO_PLACE} {named[1][0]} to {named[2][0]}"
+    told = [name or NO_PLACE if begin == MIDNIGHT else f"from {begin} {name or NO_PLACE}" for begin, name in named]
+    return ", ".join(told[1:] if len(told) > 1 and not named[0][1] else told) or NO_PLACE
 
 
 def week_on(weeks, day):

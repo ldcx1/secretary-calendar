@@ -42,16 +42,18 @@ export const newFolder = () => mkdtemp(path.join(tmpdir(), 'calendar-'))
 
 export const clockOf = ({ now, zone }) => ({ ...process.env, CAL_NOW: now, CALENDAR_ZONE: zone })
 
+const environmentOf = options => ({ ...clockOf(options), CALENDAR_FEED_ADDRESS: options.feedAddress || '' })
+
 /**
  * The calendar server of one test, with its own folder for the data. It is empty, or a copy of `sample`.
  * `boards` names a false board of agents: see tests/board.py. `host` is the module of a program around the calendar.
- * With a `password` the page asks for it.
+ * With a `password` the page asks for it. `feedAddress`: where the feed server answers.
  */
 export class Server {
-  constructor({ port, now, zone, sample, boards, host, password }) {
+  constructor({ port, now, zone, sample, boards, host, password, feedAddress }) {
     this.url = `http://127.0.0.1:${port}`
     this.complaints = ''
-    this.options = { port, now, zone, sample, boards, host, password }
+    this.options = { port, now, zone, sample, boards, host, password, feedAddress }
   }
 
   async start() {
@@ -65,7 +67,11 @@ export class Server {
       ? ['-m', 'tests.board', '--boards', boards]
       : ['-m', host || 'core.serve', '--no-reminders', ...(password ? [] : ['--no-login'])]
     const args = [...program, '--data', this.folder, '--port', String(port)]
-    this.process = spawn(PYTHON, args, { cwd: PLUGIN, env: clockOf(this.options), stdio: ['ignore', 'pipe', 'pipe'] })
+    this.process = spawn(PYTHON, args, {
+      cwd: PLUGIN,
+      env: environmentOf(this.options),
+      stdio: ['ignore', 'pipe', 'pipe'],
+    })
     this.process.stderr.on('data', text => (this.complaints += text))
     this.ended = new Promise(resolve => this.process.once('exit', resolve))
     const firstLine = new Promise(resolve => createInterface(this.process.stdout).once('line', resolve))

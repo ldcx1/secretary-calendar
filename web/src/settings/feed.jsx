@@ -7,12 +7,18 @@ import { Colors } from '../ui/colors.jsx'
 import { Group } from '../ui/field.jsx'
 import { Icon } from '../ui/icon.jsx'
 import { Input } from '../ui/input.jsx'
-import { TextToCopy, useSettings } from './fields.jsx'
+import { SelectField, TextToCopy, useSettings } from './fields.jsx'
 
 const NEW_LAYER = { name: '', url: '', color: 'gray', private: false }
 
-const Address = ({ secret, onTurn }) => (
-  <TextToCopy text={`${door.home}/feed/${secret}.ics`}>
+const PLACES = [
+  ['changes', 'What differs from the normal week'],
+  ['all', 'Each day'],
+  ['none', 'No'],
+]
+
+const Address = ({ server, secret, onTurn }) => (
+  <TextToCopy text={`${server}/feed/${secret}.ics`}>
     <Button kind="line" onClick={() => onTurn(true)}>
       New address
     </Button>
@@ -27,22 +33,32 @@ function InOtherPrograms() {
   const [settings, change] = useSettings()
   const feed = useAnswer(() => get('/feed')) // null: not known. To make an address then would replace the old one.
   const turn = on => act(() => put('/feed', { on }))
+  const server = feed?.address || door.home
   return (
     <Group
       help={[
         'With a secret address, another calendar program shows your days.',
         'Everybody who knows the address can read them. Nobody can change them there.',
-        door.home ? null : `In ${door.name} this needs the small feed server: see docs/settings.md.`,
+        feed && !server ? `In ${door.name} this needs the small feed server: see docs/settings.md.` : null,
+        feed?.problem ? `CALENDAR_FEED_ADDRESS cannot be used: ${feed.problem}.` : null,
       ]}
       title="Your calendar in other programs"
     >
-      {feed?.secret && <Address onTurn={turn} secret={feed.secret} />}
+      {feed?.secret && <Address onTurn={turn} secret={feed.secret} server={server} />}
       {feed && !feed.secret && (
         <button className="row" onClick={() => turn(true)} type="button">
           <span>Make a secret address</span>
           <Icon name="plus" size={16} />
         </button>
       )}
+      <SelectField
+        hint="A line at the top of the day, for example “Office 11:00 to 19:00”. A trip is one long line"
+        label="Your places in it"
+        name="Your places in it"
+        onChange={feed_places => change({ feed_places })}
+        options={PLACES}
+        value={settings.feed_places}
+      />
       <Switch
         hint="“Mira (30)”. The year of birth and the details are never sent"
         on={settings.send_age}

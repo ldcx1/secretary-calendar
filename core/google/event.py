@@ -7,7 +7,7 @@ import base64
 import hashlib
 from datetime import UTC, datetime, timedelta
 
-from .. import clock, titles
+from .. import clock, place_lines, titles
 
 DAYS_BACK = 30
 DAYS_AHEAD = 180  # for repeats and habits
@@ -41,7 +41,7 @@ def wanted_entries(cal, setting):
             note = notes.get(block["owner"], "")
             entries[block["id"]] = _entry(titles.outside(block, with_age), start, end, place, note)
     if setting["places"]:
-        entries.update(_places_of_days(cal.places(first, last), places))
+        entries.update(_places_of_days(cal, first, last))
     return entries
 
 
@@ -71,14 +71,10 @@ def _times(block, zone):
     return f"{start}Z", f"{end}Z"
 
 
-def _places_of_days(days, names):
-    entries = {}
-    for day, info in days.items():
-        there = [names[place] for _, place in info["parts"] if place in names]
-        if there:
-            next_day = str(clock.to_day(day) + timedelta(days=1))
-            entries[f"p:{day}"] = _entry(" → ".join(there), day, next_day)
-    return entries
+def _places_of_days(cal, first, last):
+    """A day of the normal week is an entry of its own. So another place for one day changes one event."""
+    lines = place_lines.lines(cal, first, last, joins_days=False)
+    return {line["key"]: _entry(line["title"], line["start"], line["end"]) for line in lines}
 
 
 def is_day(time):

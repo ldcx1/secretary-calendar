@@ -68,3 +68,41 @@ test('the form of a layer has room for its words, also on a phone', { tag: '@pho
   expect(await widthOf(address)).toBeGreaterThan(LEAST)
   await expect(address).toHaveCSS('text-align', 'start')
 })
+
+test.describe('the person says where the feed server answers', () => {
+  test.use({ feedAddress: 'https://calendar.example.org/' })
+
+  test('the page has the whole address to copy', { tag: '@phone' }, async ({ calendar, server }) => {
+    await server.api('PUT', '/feed', { on: true })
+    await calendar.open()
+    await calendar.settings('Feed and layers')
+    await expect(calendar.window.locator('code')).toHaveText(/^https:\/\/calendar\.example\.org\/feed\/[\w-]+\.ics$/)
+  })
+})
+
+test.describe('the person gives an address that is none', () => {
+  test.use({ feedAddress: 'calendar.example.org' })
+
+  test('the page says it, and shows the address that it knows', async ({ calendar, server }) => {
+    await server.api('PUT', '/feed', { on: true })
+    await openTheFeed(calendar)
+    await expect(calendar.window).toContainText('CALENDAR_FEED_ADDRESS cannot be used: an address must start with http')
+    await expect(calendar.window.locator('code')).toContainText(`${server.url}/feed/`)
+  })
+})
+
+test('the settings say which places stand in the feed', async ({ calendar, page, server }) => {
+  const { secret } = await server.api('PUT', '/feed', { on: true })
+  const placesIn = async () => {
+    const answer = await page.request.get(`${server.url}/feed/${secret}.ics`)
+    return (await answer.text()).split('CATEGORIES:PLACE').length - 1
+  }
+  const special = await placesIn()
+  expect(special, 'the trip of the sample').toBeGreaterThan(0)
+  await openTheFeed(calendar)
+  const which = calendar.window.getByRole('combobox', { name: 'Your places in it' })
+  await which.selectOption({ label: 'Each day' })
+  await expect.poll(placesIn).toBeGreaterThan(special)
+  await which.selectOption({ label: 'No' })
+  await expect.poll(placesIn).toBe(0)
+})

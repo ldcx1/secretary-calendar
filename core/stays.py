@@ -78,8 +78,10 @@ class StaysPart:
 
     def stay(self, key):
         """A stay, and what a person wants to know about it: the days of their own in it, the shorter stays on it, and
-        what needs another place."""
-        stay = self.stored_stay(key)
+        what needs another place. A stay that is gone, for example after an undo, is None."""
+        stay = self.store.get("stay", str(key))
+        if not stay:
+            return {"stay": None}
         others = self.stays(stay["first"], _day_after(stay))
         ids = [other["id"] for other in others]
         days = self.store.all("place_day", "day >= ? AND day <= ?", (stay["first"], stay["last"]), order="day")
@@ -201,7 +203,7 @@ class StaysPart:
         view = self.view_of_stay(stay)
         place = self.store.get("place", view["place"])
         hours = f" {view['hours'][0]} to {view['hours'][1]}" if view["hours"] else ""
-        return f"{place['name'] if place else 'No place'}{hours}"
+        return f"{place['name'] if place else day_parts.NO_PLACE}{hours}"
 
     def words_of_stay(self, stay):
         """ "Lake house, 14 to 28 January"."""

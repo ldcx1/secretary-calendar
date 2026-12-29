@@ -7,7 +7,7 @@ import time
 from datetime import UTC, datetime, timedelta
 from itertools import chain
 
-from . import clock, limits, repeat, titles
+from . import clock, limits, place_lines, repeat, titles
 from .clock import Wrong
 from .fields import line
 
@@ -65,7 +65,7 @@ def feed(cal, notes=False):
             continue
         lines = [
             "BEGIN:VEVENT",
-            f"UID:{block['id'].replace(':', '-')}@secretary-calendar",
+            _uid(block["id"]),
             f"DTSTAMP:{made_at}",
             *_times_of_block(block, zone),
             "SUMMARY:" + _escape(titles.outside(block, with_age)),
@@ -78,7 +78,31 @@ def feed(cal, notes=False):
             note = cal.store.get("item", block["owner"].removeprefix("item:"))["note"]
             lines.append("DESCRIPTION:" + _escape(note[:MOST_LETTERS_OF_A_NOTE]))
         text += _as_bytes([*lines, "END:VEVENT"])
+    text += _as_bytes(_lines_of_places(cal, start, end, made_at))
     return bytes(text + _as_bytes(["END:VCALENDAR"]))
+
+
+def _lines_of_places(cal, start, end, made_at):
+    """Where the person is, at the top of the day. It does not make the person busy."""
+    which = cal.settings()["feed_places"]
+    if which == "none":
+        return
+    for line_of_days in place_lines.lines(cal, start, end, every_day=which == "all"):
+        yield from (
+            "BEGIN:VEVENT",
+            _uid(line_of_days["key"]),
+            f"DTSTAMP:{made_at}",
+            *_whole_days(line_of_days["start"], line_of_days["end"]),
+            "SUMMARY:" + _escape(line_of_days["title"]),
+            "CATEGORIES:PLACE",
+        )
+        if line_of_days["place"]:
+            yield "LOCATION:" + _escape(line_of_days["place"])
+        yield "END:VEVENT"
+
+
+def _uid(key):
+    return f"UID:{key.replace(':', '-')}@secretary-calendar"
 
 
 def _as_bytes(lines):
@@ -87,13 +111,17 @@ def _as_bytes(lines):
 
 def _times_of_block(block, zone):
     if block["all_day"]:
-        return [
-            f"DTSTART;VALUE=DATE:{block['start'].replace('-', '')}",
-            f"DTEND;VALUE=DATE:{block['end'].replace('-', '')}",
-            "TRANSP:TRANSPARENT",
-        ]
+        return _whole_days(block["start"], block["end"])
     start, end = (re.sub("[-:]", "", time) for time in clock.both(block["start"], block["end"], zone, "UTC"))
     return [f"DTSTART:{start}00Z", f"DTEND:{end}00Z"]
+
+
+def _whole_days(start, end):
+    return [
+        f"DTSTART;VALUE=DATE:{start.replace('-', '')}",
+        f"DTEND;VALUE=DATE:{end.replace('-', '')}",
+        "TRANSP:TRANSPARENT",
+    ]
 
 
 def _has_a_note_for_others(block):

@@ -8,6 +8,7 @@ from .clock import MINUTES_OF_A_DAY, Wrong
 from .fields import COLORS, line, number, one_of
 
 IN_GOOGLE = ("all", "busy", "none")  # what the copy in Google has of a list
+PLACES_IN_THE_FEED = ("changes", "all", "none")  # "changes": what differs from the normal week
 SETTINGS = {
     "zone": "UTC",
     "first_day": 0,
@@ -30,6 +31,7 @@ SETTINGS = {
     "cards": {"on": None, "boards": None, "remind": False, "title": False},
     "secretary": os.environ.get("CALENDAR_SECRETARY", ""),  # "" is the default agent of the host
     "send_age": False,
+    "feed_places": "changes",
     "google": {
         "on": False,
         "name": "Secretary Calendar",
@@ -110,6 +112,7 @@ CHECKS = {
     "day_end": _hour,
     "length": lambda value: number(value, 1, LONGEST, "length"),
     "gap": lambda value: number(value, 0, LONGEST, "gap"),
+    "feed_places": lambda value: one_of(value, PLACES_IN_THE_FEED, "feed_places"),
     "color_by": lambda value: one_of(value, ("list", "priority", "tag"), "color_by"),
     "matrix": _matrix,
     "ntfy": lambda value: _server(value, "topic"),

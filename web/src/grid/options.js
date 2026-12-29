@@ -192,6 +192,9 @@ const blockOptions = tools => ({
     if (info.event.extendedProps.bar) {
       return { domNodes: [barContent(info)] }
     }
+    if (isPlace(info.event)) {
+      return { domNodes: [element('b', 'tt', info.event.title)] }
+    }
     tools.fitSoon()
     return { domNodes: blockContent(info) }
   },

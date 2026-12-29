@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useApp } from '../app/context.js'
 import { useAnswer } from '../app/use-answer.js'
 import { get, post, put } from '../door.js'
@@ -209,8 +209,14 @@ function Name({ stay, change }) {
 /** The card of a time at another place: its days, its hours, and what you should know about it. */
 export function StayCard({ id }) {
   const { act, arranging, places } = useApp()
-  const answer = useAnswer(() => get(`/stay/${id}`).catch(() => ({ stay: null })), id)
+  const answer = useAnswer(() => get(`/stay/${id}`), id)
   const stay = answer?.stay
+  const isGone = !!answer && !stay
+  useEffect(() => {
+    if (isGone) {
+      arranging.show({})
+    }
+  }, [isGone])
   if (!stay) {
     return null
   }
