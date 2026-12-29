@@ -3,6 +3,10 @@
 One part for each version. A line that begins with **Breaks** can stop a program with a key, a host or an AI program that worked before. It
 says what to do. Without such a line, all of them go on.
 
+## Next version
+
+- When you choose a day, Saturday and Sunday have a soft colour.
+
 ## 0.2.0
 
 The API and the form of the data stay the same.

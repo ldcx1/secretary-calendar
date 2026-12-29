@@ -35,8 +35,14 @@ const nearestIn = ({ min, max }, day) => {
   return max && day > max ? max : day
 }
 
+const isWeekend = day => weekday(day) > 4
+
 const classOf = (day, { month, today }) => {
-  const names = [day.slice(0, 7) === month ? '' : 'beside', day === today ? 'today' : '']
+  const names = [
+    isWeekend(day) ? 'weekend' : '',
+    day.slice(0, 7) === month ? '' : 'beside',
+    day === today ? 'today' : '',
+  ]
   return names.filter(Boolean).join(' ')
 }
 
@@ -136,7 +142,7 @@ export function Days({ value, first, limits, label, onPick, onWantsKeyboard, box
 const NamesOfDays = ({ first }) => (
   <div role="row">
     {daysOfWeek(first).map(day => (
-      <span aria-label={DAYS[weekday(day)]} key={day} role="columnheader">
+      <span aria-label={DAYS[weekday(day)]} className={isWeekend(day) ? 'weekend' : ''} key={day} role="columnheader">
         {DAYS[weekday(day)].slice(0, 2)}
       </span>
     ))}

@@ -44,6 +44,17 @@ test('the buttons turn the months, the page below does not move, and "Today" com
   await expect(calendar.day).toHaveValue('Thu 24 Dec')
 })
 
+const groundOf = locator => locator.evaluate(element => getComputedStyle(element).backgroundColor)
+
+test('Saturday and Sunday have another colour', { tag: '@everywhere' }, async ({ calendar }) => {
+  await openDays(calendar)
+  const [friday, saturday, sunday] = await Promise.all(
+    ['Friday 11 December', 'Saturday 12 December', 'Sunday 13 December'].map(name => groundOf(cell(calendar, name))),
+  )
+  expect(saturday).not.toBe(friday)
+  expect(sunday).toBe(saturday)
+})
+
 test('only with the keyboard', async ({ calendar, page, server }) => {
   await calendar.open()
   await calendar.edit(TASK)
@@ -204,6 +215,9 @@ test.describe('a week that begins on Sunday', () => {
     const names = calendar.daysToChoose.getByRole('columnheader')
     await expect(names.first()).toHaveAccessibleName('Sunday')
     await expect(calendar.daysToChoose.getByRole('gridcell').first()).toHaveAccessibleName('Sunday 29 November')
+    const weekend = await groundOf(cell(calendar, 'Saturday 12 December'))
+    expect(await groundOf(cell(calendar, 'Sunday 13 December'))).toBe(weekend)
+    expect(await groundOf(cell(calendar, 'Monday 14 December'))).not.toBe(weekend)
     await page.keyboard.press('ArrowDown')
     await page.keyboard.press('Home')
     await expect(cell(calendar, 'Sunday 20 December')).toBeFocused()
