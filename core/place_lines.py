@@ -35,7 +35,8 @@ def _days(cal, first, last):
     names = {place["id"]: place["name"] for place in cal.store.all("place")}
     for name, info in cal.places(first, last).items():
         day = clock.to_day(name)
-        group = info.get("stay") or clock.monday(day), _title(info["parts"], stays.get(info.get("stay")), names)
+        title = _title(info["parts"], stays.get(info.get("stay")), names)
+        group = (info.get("stay") or clock.monday(day), title)
         yield day, {**info, "place": _only_place(info["parts"], names)}, group
 
 
