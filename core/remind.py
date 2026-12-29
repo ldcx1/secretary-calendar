@@ -27,14 +27,15 @@ def due(cal):
     usual = cal.settings()["remind"]
     own = _own_reminders(cal)
     start = now.date() - timedelta(days=1)
-    end = now.date() + timedelta(days=_days_ahead([*own.values(), *usual.values()]) + 2)
+    end = now.date() + timedelta(days=_days_ahead([*filter(None, own.values()), *usual.values()]) + 2)
     habits_with_a_time = [block for block in cal.habit_blocks(start, end) if block["start"]]
     found = []
     for block in cal.item_blocks(start, end) + habits_with_a_time:
         if block["state"] != "open":
             continue
         begin = clock.to_wall(f"{block['start']}T00:00" if block["all_day"] else block["start"])
-        for minutes in own.get(block["owner"], _usual_reminders(block, usual)):
+        before = own.get((block["owner"], block["key"]), own.get(block["owner"]))
+        for minutes in _usual_reminders(block, usual) if before is None else before:
             late = now - (begin - timedelta(minutes=minutes))
             if timedelta(0) <= late < timedelta(minutes=MINUTES_LATE):
                 found.append(_reminder(block, minutes))
@@ -42,12 +43,16 @@ def due(cal):
 
 
 def _own_reminders(cal):
-    """{owner: minutes before the start} for the items and habits that do not follow the settings."""
+    """{owner: minutes before the start} for the items and habits that do not follow the settings, and
+    {(owner, key): minutes} for each single day of a repeat with a reminder of its own. None there: as the settings say.
+    """
     items = cal.store.all("item", "deleted_at IS NULL AND start IS NOT NULL AND remind IS NOT NULL")
     habits = cal.store.all("habit", "deleted_at IS NULL AND archived = 0 AND remind IS NOT NULL")
+    days = cal.store.all("occ", "json_type(patch, '$.remind') IS NOT NULL")
     return {
         **{f"item:{item['id']}": item["remind"] for item in items},
         **{f"habit:{habit['id']}": habit["remind"] for habit in habits},
+        **{(day["owner"], day["key"]): day["patch"]["remind"] for day in days},
     }
 
 

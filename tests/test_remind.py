@@ -300,6 +300,21 @@ class Reminders(Case):
             sorted(reminder["title"] for reminder in remind.due(self.cal)), ["At nine", "Day before", "Read", "Run"]
         )
 
+    def test_one_day_of_a_repeat_has_its_own_reminder(self):
+        meeting = self.add("Meeting", "2026-12-22T11:00", 30, kind="event", rrule="FREQ=DAILY", remind=[10])
+        quiet = self.add("Quiet", "2026-12-22T11:00", 30, kind="event", rrule="FREQ=DAILY", remind=[])
+        usual = self.add("Usual", "2026-12-22T10:10", 30, kind="event", rrule="FREQ=DAILY", remind=[])
+        for key, remind_today in ((meeting, [60]), (quiet, [60]), (usual, None)):
+            self.cal.change(key, {"remind": remind_today}, "you", "2026-12-23", "one")
+        for moment, titles in (
+            ("2026-12-23T10:00", ["Meeting", "Quiet", "Usual"]),
+            ("2026-12-23T10:50", []),
+            ("2026-12-24T10:00", []),
+            ("2026-12-24T10:50", ["Meeting"]),
+        ):
+            self.at(moment)
+            self.assertEqual(sorted(reminder["title"] for reminder in remind.due(self.cal)), titles, moment)
+
     def test_a_round_with_a_fault_does_not_end_the_reminders(self):
         self.ntfy()
         self.add("Meeting", "2026-12-23T10:10", 30, kind="event")
