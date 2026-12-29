@@ -14,14 +14,14 @@ const nearest = (day, first, last) => {
 // `isSeen`: the strip stands at this day already. To send it there would take it back from a hand that goes on.
 const NOT_SCROLLED = { to: null, isSeen: false }
 
-export const useShownDays = ({ day, setDay, view, setView, settings }) => {
+export const useShownDays = ({ day, now, setDay, view, setView, settings }) => {
   const [scrolled, setScrolled] = useState(NOT_SCROLLED)
   const newest = useRef(null) // the first day, also when a second step comes before the page is drawn again
   if (!day) {
     return { setDay, setView }
   }
-  const firstDayOfWeek = settings.first_day
-  const first = scrolled.to ?? firstOf(view, day, firstDayOfWeek)
+  const calendar = { firstDayOfWeek: settings.first_day, today: now.slice(0, 10) }
+  const first = scrolled.to ?? firstOf(view, day, calendar)
   const last = lastOf(view, first)
   newest.current = first
   const chooseDay = next => {
@@ -33,7 +33,7 @@ export const useShownDays = ({ day, setDay, view, setView, settings }) => {
     setScrolled({ to: next, isSeen })
     setDay(current => nearest(current, next, lastOf(view, next)))
   }
-  const turn = direction => chooseDay(turnPage({ view, day, first }, firstDayOfWeek, direction))
+  const turn = direction => chooseDay(turnPage({ view, day, first }, calendar, direction))
   return {
     first,
     last,

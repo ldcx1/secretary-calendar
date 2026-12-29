@@ -77,6 +77,39 @@
 .wd .d-none {
   --d: transparent;
 }
+.wd .e-red {
+  --e: var(--red);
+}
+.wd .e-orange {
+  --e: var(--orange);
+}
+.wd .e-amber {
+  --e: var(--amber);
+}
+.wd .e-green {
+  --e: var(--green);
+}
+.wd .e-teal {
+  --e: var(--teal);
+}
+.wd .e-cyan {
+  --e: var(--cyan);
+}
+.wd .e-blue {
+  --e: var(--blue);
+}
+.wd .e-violet {
+  --e: var(--violet);
+}
+.wd .e-pink {
+  --e: var(--pink);
+}
+.wd .e-gray {
+  --e: var(--gray);
+}
+.wd .e-none {
+  --e: transparent;
+}
 
 /* A name in a colour: dark enough to read on the light of the same colour */
 .wd [class*='c-'] {
@@ -103,7 +136,7 @@
   );
   background: linear-gradient(var(--p1), var(--p3) 85%);
 }
-.wd .pl:is(.two, .next) {
+.wd .pl:is(.two, .trio, .next) {
   --q1: light-dark(
     color-mix(in srgb, var(--d) var(--at-top), transparent),
     color-mix(in srgb, var(--d) var(--at-top-k), transparent)
@@ -117,8 +150,25 @@
     color-mix(in srgb, var(--d) var(--at-low-k), transparent)
   );
 }
+.wd .pl.trio {
+  --r1: light-dark(
+    color-mix(in srgb, var(--e) var(--at-top), transparent),
+    color-mix(in srgb, var(--e) var(--at-top-k), transparent)
+  );
+  --r2: light-dark(
+    color-mix(in srgb, var(--e) var(--at-mid), transparent),
+    color-mix(in srgb, var(--e) var(--at-mid-k), transparent)
+  );
+}
+/* From the left to the right as the day goes on */
 .wd .pl.two {
-  background:
-    linear-gradient(transparent, color-mix(in srgb, var(--paper) 62%, transparent) 92%),
-    linear-gradient(100deg, var(--p1) 34%, var(--q1) 66%);
+  --across-1: linear-gradient(100deg, var(--p1) 34%, var(--q1) 66%);
+  --across-2: linear-gradient(100deg, var(--p2) 34%, var(--q2) 66%);
+}
+.wd .pl.trio {
+  --across-1: linear-gradient(100deg, var(--p1) 22%, var(--q1) 40% 60%, var(--r1) 78%);
+  --across-2: linear-gradient(100deg, var(--p2) 22%, var(--q2) 40% 60%, var(--r2) 78%);
+}
+.wd .pl:is(.two, .trio) {
+  background: linear-gradient(transparent, color-mix(in srgb, var(--paper) 62%, transparent) 92%), var(--across-1);
 }

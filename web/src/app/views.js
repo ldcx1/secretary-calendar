@@ -1,6 +1,6 @@
 import { addLanes, dayOf, laneOf } from '../grid/lanes.js'
 import { LANES } from '../grid/views.js'
-import { addDays, addMonths, dayLong, dayMonth, monthName, startOfWeek } from '../time.js'
+import { addDays, addMonths, dayLong, dayMonth, monthName, monthShort, startOfWeek } from '../time.js'
 
 export const TABS = [
   ['calendar', 'Calendar', 'calendar'],
@@ -29,8 +29,18 @@ export const showsManyDays = view => MANY_DAYS.includes(view)
 /** The days of this view stand beside each other, and you can go on by one day. */
 export const goesByDays = view => view in LANES
 
+const NOVEMBER = 11
+const januaryOf = day => `${day.slice(0, 4)}-01-01`
+
+/** In the last two months of a year, the page of now begins with this month: what you plan comes after it. */
+const firstOfYear = (day, today) => {
+  const thisMonth = `${today.slice(0, 7)}-01`
+  const isInThisYear = day.slice(0, 4) === today.slice(0, 4)
+  return isInThisYear && day >= thisMonth && +today.slice(5, 7) >= NOVEMBER ? thisMonth : januaryOf(day)
+}
+
 /** The day where the page begins that has this day. A work week begins on Monday, also when your week begins on Sunday. */
-export const firstOf = (view, day, firstDayOfWeek) => {
+export const firstOf = (view, day, { firstDayOfWeek, today }) => {
   if (BEGIN_WITH_THE_DAY.includes(view)) {
     return day
   }
@@ -38,7 +48,7 @@ export const firstOf = (view, day, firstDayOfWeek) => {
     return `${day.slice(0, 7)}-01`
   }
   if (view === 'year') {
-    return `${day.slice(0, 4)}-01-01`
+    return firstOfYear(day, today)
   }
   const first = startOfWeek(day, firstDayOfWeek)
   return view === 'work' ? dayOf(laneOf(first, view), view) : first
@@ -53,8 +63,8 @@ export const lastOf = (view, first) => {
   return addDays(next, -1)
 }
 
-const turnWeek = ({ view, day, first }, firstDayOfWeek, direction) => {
-  const begin = firstOf(view, first, firstDayOfWeek)
+const turnWeek = ({ view, day, first }, calendar, direction) => {
+  const begin = firstOf(view, first, calendar)
   if (first === begin) {
     return addDays(day, 7 * direction)
   }
@@ -62,16 +72,17 @@ const turnWeek = ({ view, day, first }, firstDayOfWeek, direction) => {
 }
 
 /** The day of the next page or of the one before. From the middle of a week it goes to the edge of the week. */
-export const turnPage = (shown, firstDayOfWeek, direction) => {
+export const turnPage = (shown, calendar, direction) => {
   const { view, day, first } = shown
   if (view === 'year') {
-    return addMonths(day, 12 * direction)
+    const isBackToJanuary = direction < 0 && first !== januaryOf(first)
+    return isBackToJanuary ? januaryOf(first) : addMonths(day, 12 * direction)
   }
   if (view === 'month') {
     return addMonths(day, direction)
   }
   if (view === 'week' || view === 'work') {
-    return turnWeek(shown, firstDayOfWeek, direction)
+    return turnWeek(shown, calendar, direction)
   }
   return addDays(goesByDays(view) ? first : day, direction * DAYS_TO_THE_NEXT[view])
 }
@@ -91,7 +102,10 @@ export const titleOf = ({ view, day, first, last }) => {
     return [monthName(day), day.slice(0, 4)]
   }
   if (view === 'year') {
-    return [day.slice(0, 4)]
+    const isOneYear = first.slice(0, 4) === last.slice(0, 4)
+    return isOneYear
+      ? [day.slice(0, 4)]
+      : [`${monthShort(first)} ${first.slice(0, 4)} – ${monthShort(last)}`, last.slice(0, 4)]
   }
   return [daysInWords(first, last), last.slice(0, 4)]
 }

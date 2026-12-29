@@ -170,11 +170,26 @@
 .wd .mini button.pl {
   background: var(--p2);
 }
-.wd .mini button.pl.two {
-  background: linear-gradient(100deg, var(--p1) 34%, var(--q1) 66%);
+.wd .mini button.pl:is(.two, .trio) {
+  background: var(--across-1);
 }
-.wd .mini button.today,
-.wd .mini button.today.pl {
+/* What differs from the normal week is strong, and the normal week steps back. */
+.wd .mini button.pl.usual {
+  --at-top: 11%;
+  --at-top-k: 17%;
+  background: var(--p3);
+}
+.wd .mini button.pl.usual:is(.two, .trio) {
+  background: var(--across-1);
+}
+.wd .mini button.pl:not(.usual) {
+  --at-mid: 46%;
+  --at-mid-k: 58%;
+  --at-top: 46%;
+  --at-top-k: 58%;
+  font-weight: 600;
+}
+.wd .mini button.today {
   background: var(--solid);
   color: var(--on-solid);
   font-weight: 700;
@@ -208,4 +223,8 @@
 }
 .wd .year .places-key {
   grid-column: 1 / -1;
+}
+.wd .places-key .swatch {
+  width: 11px;
+  height: 11px;
 }
