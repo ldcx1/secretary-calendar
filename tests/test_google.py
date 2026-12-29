@@ -406,6 +406,54 @@ class Back(Copying):
         self.assertIsNone(self.item(key)["deleted_at"])
         self.assertEqual((self.titles(), self.writes()), (["Call Ana now"], []))
 
+    def test_only_busy_leaves_no_place_and_no_note_there(self):
+        """The list gets this choice before the next round takes what the phone changed."""
+        home = self.place("Home")
+        self.set(notes=True)
+        for back in (True, False):
+            with self.subTest(back=back):
+                self.set(back=back)
+                list_id = self.cal.put_simple("list", {"name": "Work"}, "you")["id"]
+                self.add("Secret", "2026-12-24T14:00", 30, list_id=list_id, place_id=home, note="secret text")
+                self.go()
+                self.google.edit("Secret", **span("2026-12-24T10:00:00Z", "2026-12-24T11:00:00Z"))
+                self.cal.put_simple("list", {"id": list_id, "google": "busy"}, "you")
+                self.go()
+                self.assertEqual(self.titles(), ["Busy"])
+                text = json.dumps(self.google.shown())
+                self.assertNotIn("Home", text)
+                self.assertNotIn("secret text", text)
+                self.assertEqual(self.writes(), [])
+
+    def test_a_new_event_in_a_list_with_only_busy(self):
+        self.set(list=self.cal.put_simple("list", {"name": "Work", "google": "busy"}, "you")["id"])
+        self.go()
+        times = "2026-12-24T10:00:00Z", "2026-12-24T11:00:00Z"
+        self.google.add("Doctor", *times, location="Main street 12", description="Bring the papers", colorId="7")
+        self.go()
+        event = self.google.shown()["Busy"]
+        self.assertEqual([event.get(name) for name in ("location", "description", "colorId")], [None, None, "7"])
+        [row] = self.cal.store.all("item")
+        self.assertEqual((row["title"], row["note"]), ("Doctor", "Main street 12\nBring the papers"))
+
+    def test_the_notes_stop_while_the_phone_changes_one(self):
+        self.set(notes=True)
+        self.add("Call Ana", "2026-12-24T14:00", 30, note="secret text")
+        self.go()
+        self.google.edit("Call Ana", description="secret text, and more")
+        self.set(notes=False)
+        self.go()
+        self.assertNotIn("description", self.google.shown()["Call Ana"])
+
+    def test_after_a_conflict_the_own_text_of_the_phone_stays(self):
+        key = self.add("Call Ana", "2026-12-24T14:00", 30)
+        self.go()
+        self.google.edit("Call Ana", summary="From the phone", location="Main street 12", description="my own text")
+        self.cal.change(key, {"start": "2026-12-24T17:00"}, "you")
+        self.go()
+        event = self.google.shown()["Call Ana"]
+        self.assertEqual((event["location"], event["description"]), ("Main street 12", "my own text"))
+
     def test_changed_while_we_send(self):
         """Google gets a change between our look and our write: the etag says so, and we look again."""
         key = self.add("Call Ana", "2026-12-24T14:00", 30)

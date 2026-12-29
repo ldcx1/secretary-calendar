@@ -2,7 +2,7 @@
 
 The table google_state has single values. The table google_event knows for each event:
   key    the block       gid, etag   its name and its version in Google
-  sent   what we sent    seen        what Google answered. None in `sent`, or no etag: send it again"""
+  sent   what we sent    seen        what Google answered. No title in `sent`, or no etag: send it again"""
 
 import json
 import time
@@ -62,9 +62,13 @@ class Memory:
         """This event of Google belongs to the block `key`. Without `sent`, the version here is sent again."""
         self._write_event(key, event["id"], event["etag"], read(event), sent)
 
-    def refuse_change(self, row, event):
+    def send_again(self, row, event):
         """The version here is sent again, over this one."""
-        self._write_event(row["key"], event["id"], event["etag"], row["seen"], None)
+        self._write_event(row["key"], event["id"], event["etag"], read(event), _without_title(row["sent"]))
+
+    def refuse_change(self, row, event):
+        """The same for an event that cannot be an entry here."""
+        self._write_event(row["key"], event["id"], event["etag"], row["seen"], _without_title(row["sent"]))
 
     def make_event_again(self, row):
         """The event is not in Google any more. The next step makes a new one."""
@@ -88,6 +92,11 @@ class Memory:
         with self.store.open() as db:
             db.execute("DELETE FROM google_event")
         self.put(calendar=None, sync=None, others=None, deletes=None, paused=None, answer=None)
+
+
+def _without_title(sent):
+    """No entry is equal to this. The place and the note stay: `write` must know which ones came from here."""
+    return sent and {**sent, "title": None}
 
 
 class Lease:

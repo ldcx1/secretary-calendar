@@ -181,13 +181,14 @@ class Taker:
         elif seen == row["seen"]:  # only a colour or an alarm
             self.memory.save_event(key, event, sent=row["sent"])
         elif is_same(entry, seen):  # the same change on both sides
-            self.memory.save_event(key, event, sent=entry)
+            sent = row["sent"] or entry
+            self.memory.save_event(key, event, sent={**entry, "place": sent["place"], "note": sent["note"]})
         elif entry is None or not self.setting["back"]:
-            self.memory.save_event(key, event)
+            self.memory.send_again(row, event)
         elif entry != row["sent"]:
             note = f"Changed here and in Google: {entry['title']}. The version from here stays"
             self.store.note("google", note)
-            self.memory.save_event(key, event)
+            self.memory.send_again(row, event)
         else:
             self._take_change(row, event, seen, entry["title"])
 
@@ -200,7 +201,7 @@ class Taker:
                 return
             with self.store.change("google", f"Changed in Google: {title}"):
                 self._change_here(key, data)
-                self.memory.save_event(key, event)
+                self.memory.send_again(row, event)
             self.taken[key] = event
         except (Wrong, OverflowError) as problem:
             self._refuse(row, event, title, problem)
@@ -233,14 +234,16 @@ class Taker:
             return
         if kind != "item":
             raise Wrong("this stays as it is here")
-        list_id = self.store.get("item", name)["list_id"]
-        choice = (self.store.get("list", list_id) or {}).get("google")
-        if choice == "busy":
+        if self._is_busy(self.store.get("item", name)["list_id"]):
             data.pop("title", None)  # the real title never was in Google
         if "title" in data:
             data["title"] = data["title"].removeprefix(titles.task_above(self.cal.item(name)))
         if data:
             self.cal.change(name, self.cal.in_zone_of(name, data), "google", day, "one")
+
+    def _is_busy(self, list_id):
+        """Does this list send only "Busy"?"""
+        return (self.store.get("list", list_id) or {}).get("google") == "busy"
 
     def _take_unknown(self, event, seen):
         key = key_in(event)
@@ -292,7 +295,8 @@ class Taker:
                 data = {"kind": "event", "title": title, "list_id": list_id, "note": note, **self._times_here(seen)}
                 item = self.cal.add(data, "google")
                 key = f"i:{item['id']}:"
-                self.memory.save_event(key, event)
+                # As if they came from here: then `write` removes the place and the text there.
+                self.memory.save_event(key, event, sent=seen if self._is_busy(list_id) else None)
             self.taken[key] = event
             self.others.pop(event["id"], None)
         except Wrong:
