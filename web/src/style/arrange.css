@@ -9,8 +9,8 @@
 .wd .holding {
   --held: var(--c);
 }
-/* With a place in the hand, each day is a day: also where a bar lies. */
-.wd .holding .ev.stay {
+/* With a place in the hand, each day is a day and each hour an hour: also where a bar or a grip lies. */
+.wd .holding :is(.ev.stay, .edge) {
   pointer-events: none !important;
 }
 .wd .arranging .mirror {
