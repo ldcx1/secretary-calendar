@@ -1,7 +1,8 @@
 import { useApp } from '../app/context.js'
+import { AWAY } from './stay-words.js'
 
-/** One of the places, or none, in one line. */
-export function PlaceSelect({ label, className, value, onChange }) {
+/** One of the places, or none, in one line. `nowhere`: the word for none. */
+export function PlaceSelect({ label, className, value, onChange, nowhere = AWAY }) {
   const { start } = useApp()
   return (
     <select
@@ -15,7 +16,7 @@ export function PlaceSelect({ label, className, value, onChange }) {
           {name}
         </option>
       ))}
-      <option value="">No place</option>
+      <option value="">{nowhere}</option>
     </select>
   )
 }

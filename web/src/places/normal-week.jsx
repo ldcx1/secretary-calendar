@@ -9,8 +9,9 @@ import { TextLine } from '../ui/field.jsx'
 import { Icon } from '../ui/icon.jsx'
 import { Input } from '../ui/input.jsx'
 import { Dialog } from '../ui/window.jsx'
-import { NO_PLACE, Parts, partsInOrder } from './parts.jsx'
+import { NO_PLACE, NOT_SAID, Parts, partsInOrder } from './parts.jsx'
 import { placeClass } from './place-of-day.js'
+import { insteadText, longDay } from './stay-words.js'
 
 export const LONGEST_NAME = 60
 const NOT_FOR_A_NEW_PLACE = ['red', 'gray']
@@ -64,52 +65,93 @@ function NewPlace() {
   )
 }
 
-function Weekday({ number, parts, isOpen, onOpen, onChange }) {
-  const { places } = useApp()
+const partsInWords = (parts, places) => {
   const words = parts.map(([hour, place], n) => {
-    const name = places[place]?.name || 'No place'
+    const name = places[place]?.name || NOT_SAID
     return n ? `from ${timeText(hour)} ${name}` : name
   })
+  return words.join(', ')
+}
+
+function Weekday({ number, parts, isOpen, onOpen, onChange }) {
+  const { places } = useApp()
   return (
     <li className={placeClass({ parts }, places)}>
       <button aria-expanded={isOpen} className="row" onClick={onOpen} type="button">
         <b>{DAYS[number]}</b>
-        <span>{words.join(', ')}</span>
+        <span>{partsInWords(parts, places)}</span>
         <Icon name={isOpen ? 'close' : 'edit'} size={15} />
       </button>
-      {isOpen && <Parts onChange={onChange} parts={parts} />}
+      {isOpen && <Parts nowhere={NOT_SAID} onChange={onChange} parts={parts} />}
     </li>
   )
 }
 
 const isSame = (a, b) => JSON.stringify(a) === JSON.stringify(b)
+const weekOf = days => days.map(parts => (parts?.length ? parts : NO_PLACE))
 
-export function NormalWeek({ unsaved }) {
-  const { start, closeAndSave, now, say } = useApp()
-  const [days, setDays] = useState(unsaved || null)
-  const [saved, setSaved] = useState(null)
-  const [openedDay, setOpenedDay] = useState(null)
-  const today = now.slice(0, 10)
-  const isChanged = !!saved && !isSame(days, saved)
-  const { leave, question } = useLeave(isChanged)
-  useKeptWords(isChanged, { is: 'week', unsaved: days })
-
+/** The normal week that counts today, and the later ones: each has the day since when it counts. */
+const useWeeks = today => {
+  const { say } = useApp()
+  const [weeks, setWeeks] = useState(null)
   useEffect(() => {
     get('/week', { day: today })
-      .then(answer => {
-        const week = answer.days.map(parts => (parts?.length ? parts : NO_PLACE))
-        setDays(unsaved || week)
-        setSaved(week)
-      })
+      .then(({ days, later }) => setWeeks([{ since: today, days }, ...later]))
       .catch(error => say(error.message, { isError: true }))
   }, [])
+  return weeks?.map(({ since, days }) => ({ since, days: weekOf(days) }))
+}
 
-  const save = () =>
-    closeAndSave(
-      () => put('/week', { days: days.map(partsInOrder), since: today }),
-      'The normal week is saved. It starts this week',
-      { is: 'week', unsaved: days },
+/** The other normal weeks, and what is different in them. A press shows such a week. */
+function OtherWeeks({ weeks, shown, onShow }) {
+  const { places } = useApp()
+  const wordsOf = (week, before) =>
+    week.days.flatMap((parts, n) =>
+      isSame(parts, before.days[n]) ? [] : [`${DAYS[n]}: ${partsInWords(parts, places)}`],
     )
+  return (
+    <ul className="other-weeks">
+      {weeks.map((week, n) => (
+        <li key={week.since}>
+          <span>
+            <b>{n ? `From ${longDay(week.since)}` : 'This week'}</b>
+            {n > 0 && ` ${wordsOf(week, weeks[n - 1]).join('. ')}`}
+          </span>
+          {n === shown ? (
+            <small>You see it below</small>
+          ) : (
+            <button className="link" onClick={() => onShow(n)} type="button">
+              Show
+            </button>
+          )}
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+export function NormalWeek({ unsaved, shown: shownBefore = 0 }) {
+  const { start, closeAndSave, now } = useApp()
+  const [changed, setChanged] = useState({ ...unsaved }) // {the number of a day of the week: its new parts}
+  const [shown, setShown] = useState(shownBefore)
+  const [openedDay, setOpenedDay] = useState(null)
+  const today = now.slice(0, 10)
+  const weeks = useWeeks(today)
+  const week = weeks?.[Math.min(shown, weeks.length - 1)]
+  const isChanged = !!week && week.days.some((parts, n) => changed[n] && !isSame(changed[n], parts))
+  const kept = { is: 'week', unsaved: changed, shown }
+  const { leave, question } = useLeave(isChanged)
+  useKeptWords(isChanged, kept)
+
+  const save = () => {
+    // Only what you changed: the other days can have a later rule of their own.
+    const days = week.days.map((parts, n) =>
+      changed[n] && !isSame(changed[n], parts) ? partsInOrder(changed[n]) : null,
+    )
+    const from = shown ? `from ${longDay(week.since)}` : 'from this week on'
+    const wordsFor = answer => `The normal week is saved, ${from}${insteadText(answer.instead_of)}`
+    closeAndSave(() => put('/week', { days, since: week.since }), wordsFor, kept)
+  }
   const numbers = DAYS.map((_, n) => (start.settings.first_day + n) % 7)
 
   return (
@@ -127,7 +169,7 @@ export function NormalWeek({ unsaved }) {
       }
       onClose={leave}
       size="wide"
-      title="Places and the normal week"
+      title="Normal week"
     >
       <section className="group">
         <h3>Your places</h3>
@@ -138,18 +180,19 @@ export function NormalWeek({ unsaved }) {
           <NewPlace />
         </ul>
       </section>
-      {start.places.length > 0 && days && (
+      {start.places.length > 0 && week && (
         <section className="group">
-          <h3>The normal week</h3>
+          <h3>Where you are in it</h3>
+          {weeks.length > 1 && !isChanged && <OtherWeeks onShow={setShown} shown={shown} weeks={weeks} />}
           <ul className="normal">
             {numbers.map(number => (
               <Weekday
                 isOpen={openedDay === number}
                 key={number}
                 number={number}
-                onChange={parts => setDays(days.with(number, parts))}
+                onChange={parts => setChanged({ ...changed, [number]: parts })}
                 onOpen={() => setOpenedDay(openedDay === number ? null : number)}
-                parts={days[number]}
+                parts={changed[number] || week.days[number]}
               />
             ))}
           </ul>

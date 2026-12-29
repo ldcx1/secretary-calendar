@@ -6,12 +6,21 @@
 import { useMemo, useRef, useState } from 'react'
 import { post, put } from '../door.js'
 import { clockOf, minuteOf, MINUTES_OF_A_DAY } from '../time.js'
-import { DAY_ENDS, daysText, hoursText, nameOfPlace, nameOfRun, nameOfStay } from './stay-words.js'
+import {
+  alwaysText,
+  DAY_ENDS,
+  daysText,
+  EACH_DAY,
+  hoursText,
+  nameOfPlace,
+  nameOfRun,
+  nameOfStay,
+  weekdaysIn,
+} from './stay-words.js'
+import { alwaysOnDays } from './weeks.js'
 
 const NOTHING = { brush: null, span: null, chosen: null }
 export const USUAL_MINUTES = 4 * 60
-const DAYS_OF_THE_WEEK = 7
-
 export const isByFinger = () => matchMedia('(pointer: coarse)').matches
 
 const inOrder = (a, b) => (a < b ? [a, b] : [b, a])
@@ -36,6 +45,25 @@ const actionsOf = ({ act, latest, state, setState, stop }) => {
     }
     return answer
   }
+  /** In each week from the first day on: the normal week says it then. */
+  const beAlwaysAt = (place, { first, hours, weekdays }, name) => {
+    const words = nameOfStay({ place, hours }, { ...latest.current.places, ...(name && { [place]: { name } }) })
+    return act(
+      () => put('/places', { place, first, hours, weekdays, always: true }),
+      answer => alwaysText({ name: words, weekdays: weekdays || EACH_DAY, first }, answer.instead_of),
+    )
+  }
+  const makeAlways = stay =>
+    act(
+      () => post(`/stay/${stay.id}/always`),
+      answer =>
+        alwaysText(
+          { name: nameOfStay(stay, latest.current.places), weekdays: weekdaysIn(stay), first: stay.first },
+          answer.instead_of,
+        ),
+    ).then(answer => answer && show({}))
+  const makeDaysAlways = (days, parts, name) =>
+    act(...alwaysOnDays({ days, parts, name })).then(answer => answer && show({}))
   const chooseDay = (day, info = latest.current.data?.places?.[day]) => {
     const isOfAStay = info?.stay && !info.own
     show({ chosen: isOfAStay ? { stay: info.stay } : { days: [day] } })
@@ -56,6 +84,9 @@ const actionsOf = ({ act, latest, state, setState, stop }) => {
     stop,
     show,
     beAt,
+    beAlwaysAt,
+    makeAlways,
+    makeDaysAlways,
     sweep,
     chooseDay,
     take: place => {
@@ -82,7 +113,7 @@ const actionsOf = ({ act, latest, state, setState, stop }) => {
     moveBar: ({ stay, run }, first, last) => {
       const { places } = latest.current
       const name = stay ? nameOfStay(stay, places) : nameOfRun(run, places)
-      const week = Array(DAYS_OF_THE_WEEK).fill(run?.parts)
+      const week = EACH_DAY.map(() => run?.parts)
       const change = stay ? { id: stay.id, first, last } : { first, last, week, clear: run.days }
       return act(() => put('/stay', change), `${name}: ${daysText(first, last)}`).then(answer => {
         if (answer) {
@@ -92,9 +123,13 @@ const actionsOf = ({ act, latest, state, setState, stop }) => {
       })
     },
     /** Other places or hours, only on these days. */
-    changeDays: (days, parts) => {
+    changeDays: async (days, parts) => {
       const words = `${daysText(days[0], days.at(-1))}: ${nameOfRun({ parts }, latest.current.places)}`
-      return act(() => put('/places', { days, parts }), words).then(answer => answer && show({ chosen: { days } }))
+      const answer = await act(() => put('/places', { days, parts }), words)
+      if (answer) {
+        show({ chosen: { days } })
+      }
+      return answer
     },
     remove: (stay, message) => {
       show({})

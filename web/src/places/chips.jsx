@@ -7,6 +7,7 @@ import { isEnter } from '../ui/enter.js'
 import { Input } from '../ui/input.jsx'
 import { USUAL_MINUTES } from './arranging.js'
 import { freeColor, LONGEST_NAME } from './normal-week.jsx'
+import { AWAY } from './stay-words.js'
 
 const FINGER_HOLDS_FOR = 350 // milliseconds, as in grid/options.js
 
@@ -73,7 +74,7 @@ export function PlaceChips() {
   const held = arranging?.brush
   return (
     <div aria-label="Take a place" className="place-chips" ref={box} role="group">
-      {[...start.places, { id: null, name: 'No place', color: 'gray' }].map(({ id, name, color }) => (
+      {[...start.places, { id: null, name: AWAY, color: 'gray' }].map(({ id, name, color }) => (
         <button
           aria-pressed={!!held && held.place === id}
           className={id ? `place chip c-${color}` : 'place chip nowhere'}

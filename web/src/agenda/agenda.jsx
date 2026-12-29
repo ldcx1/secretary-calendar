@@ -3,7 +3,8 @@ import { useApp } from '../app/context.js'
 import { AgentsOf } from '../boards/cards.jsx'
 import { cardsOfDay } from '../boards/lines.js'
 import { nest } from '../inside.js'
-import { placeClass, placeText } from '../places/place-of-day.js'
+import { placeClass } from '../places/place-of-day.js'
+import { nameOfRun } from '../places/stay-words.js'
 import { Coming } from '../special/coming.jsx'
 import { addDays, compareText, dayLong, range } from '../time.js'
 import { Button } from '../ui/button.jsx'
@@ -124,7 +125,7 @@ const nearName = (day, today) => {
 function DayHead({ day }) {
   const { drawn: data, newTask, now, places, setOpen, start, where } = useApp()
   const placesHere = data?.places[day]
-  const placeWords = placeText(placesHere, places)
+  const placeWords = placesHere && nameOfRun(placesHere, places)
   const today = now.slice(0, 10)
   const near = nearName(day, today)
   const [weekday, number, month] = dayLong(day).split(' ')

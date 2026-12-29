@@ -100,6 +100,9 @@
 .wd .dialog > footer {
   padding: 8px 26px 22px;
 }
+.wd :is(.card, .dialog) > footer .link + .link {
+  margin-left: 14px;
+}
 .wd :is(.card > .head, .dialog > header) .b.only {
   flex: none;
   background: var(--fill);

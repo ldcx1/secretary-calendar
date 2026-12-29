@@ -62,7 +62,7 @@ export function Planned() {
         </ul>
       )}
       <button className="link" onClick={() => setOpen({ is: 'week' })} type="button">
-        Your places and the normal week
+        Normal week and the names of your places
       </button>
     </section>
   )

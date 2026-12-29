@@ -150,7 +150,7 @@ function Look() {
       />
       {door.themed && <SelectField label="Look" onChange={setLook} options={looks} value={look} />}
       <button className="row" onClick={() => setOpen({ is: 'week' })} type="button">
-        <span>Places and the normal week</span>
+        <span>Normal week</span>
         <Icon name="right" size={15} />
       </button>
     </Group>

@@ -11,17 +11,22 @@ import { SpanForm } from './span-form.jsx'
 import { StayCard } from './stay-card.jsx'
 import { TypedPlace } from './typed-place.jsx'
 
-const helpFor = ({ brush, span }, hasHours) => {
+/** `hasSmallDays`: in the year of a phone the days are too small for a finger, and a touch opens the month. */
+const helpFor = ({ brush, span }, { hasHours, hasSmallDays } = {}) => {
+  const isTouch = isByFinger()
   if (span?.last) {
-    return 'Now touch the place where you will be.'
+    return `Now ${isTouch ? 'touch' : 'choose'} the place where you will be.`
   }
   if (!brush) {
-    return isByFinger()
+    return isTouch
       ? 'Touch a place, then the days. Or touch a coloured bar to change it.'
       : 'Pull a place onto a day or an hour. Or take it, and sweep over days or hours.'
   }
-  if (!isByFinger()) {
+  if (!isTouch) {
     return 'Sweep over the days, or over the hours of some days.'
+  }
+  if (hasSmallDays) {
+    return `Touch the month of the ${span ? 'last' : 'first'} day.`
   }
   if (span) {
     return 'Touch the last day. For one day, touch it again.'
@@ -29,10 +34,47 @@ const helpFor = ({ brush, span }, hasHours) => {
   return hasHours ? 'Touch an hour. For days, touch the first one at its head.' : 'Touch the first day.'
 }
 
+/** The agenda has no days to pull to. So you write it, or choose two days, and then the places come. */
+function WithoutDays() {
+  const { span } = useApp().arranging
+  return (
+    <>
+      <TypedPlace />
+      <SpanForm />
+      {span?.last && (
+        <>
+          <p aria-live="polite" className="quiet">
+            {helpFor({ span })}
+          </p>
+          <PlaceChips />
+        </>
+      )}
+    </>
+  )
+}
+
+function WithDays() {
+  const { arranging, narrow, view } = useApp()
+  const { brush, chosen, span } = arranging
+  const daysHere = { hasHours: isGrid(view) && !isInRows(VIEWS[view]), hasSmallDays: narrow && view === 'year' }
+  const isMaking = !!brush || !!span
+  return (
+    <>
+      <PlaceChips />
+      {!chosen && (
+        <p aria-live="polite" className="quiet">
+          {helpFor(arranging, daysHere)}
+        </p>
+      )}
+      {isMaking && <SpanForm />}
+      {!isMaking && !chosen && <TypedPlace />}
+    </>
+  )
+}
+
 export function PlacesPanel() {
   const { arranging, view } = useApp()
   const { brush, chosen, span, stop } = arranging
-  const isMaking = !!brush || !!span
   const latestBack = useRef(null)
   latestBack.current = arranging.stepBack
   useBackOfWindow(latestBack)
@@ -44,17 +86,10 @@ export function PlacesPanel() {
           Done
         </Button>
       </header>
-      <PlaceChips />
-      {!chosen && (
-        <p aria-live="polite" className="quiet">
-          {helpFor(arranging, isGrid(view) && !isInRows(VIEWS[view]))}
-        </p>
-      )}
-      {isMaking && <SpanForm />}
+      {view === 'agenda' ? !chosen && <WithoutDays /> : <WithDays />}
       {chosen?.stay && <StayCard id={chosen.stay} key={chosen.stay} />}
       {chosen?.days && <DayCard days={chosen.days} key={chosen.days[0]} />}
-      {!isMaking && !chosen && <TypedPlace />}
-      {!isMaking && <Planned />}
+      {!brush && !span && <Planned />}
     </div>
   )
 }

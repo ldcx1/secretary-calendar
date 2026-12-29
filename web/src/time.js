@@ -57,6 +57,7 @@ const format = options => {
 export const dayLong = format({ weekday: 'long', day: 'numeric', month: 'long' })
 export const dayShort = format({ weekday: 'short', day: 'numeric', month: 'short' })
 export const dayMonth = format({ day: 'numeric', month: 'short' })
+export const dayMonthLong = format({ day: 'numeric', month: 'long' })
 export const monthName = format({ month: 'long' })
 export const monthShort = format({ month: 'short' })
 
@@ -81,6 +82,9 @@ export const setToday = day => {
   today = day
 }
 export const is12 = () => hasTwelveHours
+
+/** " 2027", and nothing for the year of today. */
+export const otherYear = day => (today && day.slice(0, 4) !== today.slice(0, 4) ? ` ${day.slice(0, 4)}` : '')
 
 const FAR = 300 // days
 

@@ -91,6 +91,25 @@
   align-items: center;
   font-size: 13.5px;
 }
+.wd .other-weeks {
+  display: grid;
+  gap: 6px;
+  padding: 0 14px 12px;
+  font-size: 13.5px;
+  color: var(--ink2);
+}
+.wd .other-weeks li {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+}
+.wd .other-weeks li span {
+  flex: 1;
+}
+.wd .other-weeks b {
+  font-weight: 600;
+  color: var(--ink);
+}
 .wd .normal {
   display: grid;
   gap: 6px;

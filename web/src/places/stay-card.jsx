@@ -3,36 +3,30 @@ import { useApp } from '../app/context.js'
 import { useAnswer } from '../app/use-answer.js'
 import { get, post, put } from '../door.js'
 import { DayField } from '../picker/day-field.jsx'
-import { addDays, DAYS, weekday } from '../time.js'
+import { addDays, DAYS, range, weekday } from '../time.js'
 import { Button } from '../ui/button.jsx'
 import { TextLine } from '../ui/field.jsx'
 import { Hours } from './hours.jsx'
+import { HowLong, Weeks } from './how-long.jsx'
 import { LONGEST_NAME } from './normal-week.jsx'
 import { PlaceSelect } from './place-select.jsx'
-import { daysText, nameOfPlace, nameOfStay, runsOfDays } from './stay-words.js'
+import {
+  daysText,
+  EACH_DAY,
+  nameOfPlace,
+  nameOfRun,
+  nameOfStay,
+  runsOfDays,
+  weekdaysIn,
+  weekdayWords,
+} from './stay-words.js'
+import { isOnDay } from './weeks.js'
 
 const WEEKS = [1, 2, 3, 4]
 const LETTERS_OF_A_DAY = 2
 
-const weekdaysOf = ({ week }) => week.flatMap((parts, number) => (parts ? [number] : []))
-
-const lastDayAfter = ({ first, week }, weeks) => {
-  let day = addDays(first, 7 * weeks - 1)
-  while (!week[weekday(day)] && day > first) {
-    day = addDays(day, -1)
-  }
-  return day
-}
-
-/** From this week on, always. The days that the stay does not have keep their places. */
-const makeNormal = async stay => {
-  const { days } = await get('/week', { day: stay.first })
-  return put('/week', { days: days.map((parts, n) => stay.week[n] ?? parts), since: stay.first, stay: stay.id })
-}
-
-function Weekdays({ stay, onChange }) {
+function Weekdays({ chosen, onChange }) {
   const { first_day: firstDay } = useApp().start.settings
-  const chosen = weekdaysOf(stay)
   const numbers = DAYS.map((_, n) => (firstDay + n) % 7)
   const toggle = number => {
     const next = chosen.includes(number) ? chosen.filter(other => other !== number) : [...chosen, number].sort()
@@ -57,53 +51,26 @@ function Weekdays({ stay, onChange }) {
   )
 }
 
-function HowLong({ stay, onChange }) {
-  const { act, arranging, places } = useApp()
-  const always = () => {
-    arranging.show({})
-    act(() => makeNormal(stay), `${nameOfStay(stay, places)}: in each week from now on`)
-  }
-  return (
-    <div aria-label="How long" className="chips-row" role="group">
-      {WEEKS.map(weeks => (
-        <button
-          aria-label={weeks === 1 ? '1 week' : `${weeks} weeks`}
-          aria-pressed={lastDayAfter(stay, weeks) === stay.last}
-          className="chip"
-          key={weeks}
-          onClick={() => onChange(lastDayAfter(stay, weeks))}
-          type="button"
-        >
-          {weeks}
-        </button>
-      ))}
-      <span>weeks</span>
-      <button className="chip" onClick={always} type="button">
-        Always
-      </button>
-    </div>
-  )
-}
-
-function WhatIsInside({ answer, onTakeIn }) {
+/** The days on which something else counts: a day of its own, or a shorter time that lies on this one. */
+function WhatIsInside({ answer, name, onTakeIn }) {
   const { arranging, places } = useApp()
   const { days, on_top: onTop } = answer
   return (
     <>
       {runsOfDays(days).map(run => (
-        <li key={run.days[0]}>
+        <li className="tall" key={run.days[0]}>
           <span>
-            {daysText(run.days[0], run.days.at(-1))} {run.days.length === 1 ? 'keeps its' : 'keep their'} own places
+            On {daysText(run.days[0], run.days.at(-1))}: {nameOfRun(run, places)}
           </span>
           <button className="link" onClick={() => onTakeIn(run.days)} type="button">
-            Take in
+            Use {name} on {run.days.length === 1 ? 'this day' : 'these days'} too
           </button>
         </li>
       ))}
       {onTop.map(stay => (
         <li key={stay.id}>
           <span>
-            {nameOfStay(stay, places)} lies on it, {daysText(stay.first, stay.last)}
+            On {daysText(stay.first, stay.last)}: {nameOfStay(stay, places)}
           </span>
           <button className="link" onClick={() => arranging.show({ chosen: { stay: stay.id } })} type="button">
             Show
@@ -157,35 +124,67 @@ function WhatIsElsewhere({ stay, entries }) {
   )
 }
 
+const isLongerThanItsRhythm = ({ first, last, week }) => range(first, addDays(last, 1)).some(day => !week[weekday(day)])
+
+function Rhythm({ stay, change, setLast }) {
+  const { arranging, places } = useApp()
+  const [chosen, setChosen] = useState(null)
+  const { first, last } = stay
+  const hasGaps = isLongerThanItsRhythm(stay)
+  const weekdays = weekdaysIn(stay)
+  const firstWeek = range(first, addDays(last, 1)).slice(0, DAYS.length)
+  const value = chosen || (stay.hours || hasGaps ? 'weekly' : 'days')
+  const name = nameOfStay(stay, places)
+  const choose = next => {
+    setChosen(next)
+    if (next === 'days' && hasGaps) {
+      change({ weekdays: EACH_DAY }, `${name}: ${daysText(first, last)}`)
+    }
+  }
+  return (
+    <>
+      <HowLong days={firstWeek.filter(day => isOnDay(stay, day))} hasUntil={false} onChange={choose} value={value} />
+      {value === 'weekly' && (
+        <>
+          <Weekdays chosen={weekdays} onChange={next => change({ weekdays: next }, `${name}: ${weekdayWords(next)}`)} />
+          <Weeks
+            first={first}
+            last={last}
+            numbers={WEEKS}
+            onAlways={() => arranging.makeAlways(stay)}
+            onLast={end => setLast(end, { weekdays })}
+            weekdays={weekdays}
+          />
+        </>
+      )}
+    </>
+  )
+}
+
 function Fields({ stay, change }) {
   const { places } = useApp()
-  const isPartOfTheWeek = weekdaysOf(stay).length < 7
-  const isRhythm = !!stay.hours || isPartOfTheWeek
   const sayDays = (first, last) => `${nameOfStay(stay, places)}: ${daysText(first, last)}`
   const setFirst = first => {
     const last = first > stay.last ? first : stay.last
     change({ first, last }, sayDays(first, last))
   }
-  const setLast = last => change({ last }, sayDays(stay.first, last))
-  const setWeek = fields => {
-    const { place, hours } = stay
-    change({ place, hours, weekdays: weekdaysOf(stay), ...fields }, 'The hours are changed')
-  }
+  const setLast = (last, more) => change({ last, ...more }, sayDays(stay.first, last))
+  const setHours = hours => change({ hours }, `${nameOfStay({ ...stay, hours }, places)}`)
   return (
     <>
       <div className="from-to">
         <DayField name="First day" onChange={setFirst} value={stay.first} />
         <span>to</span>
-        <DayField min={stay.first} name="Last day" onChange={setLast} value={stay.last} />
+        <DayField min={stay.first} name="Last day" onChange={last => setLast(last)} value={stay.last} />
       </div>
-      <Hours hours={stay.hours} onChange={hours => setWeek({ hours })} />
-      {isRhythm && <Weekdays onChange={weekdays => setWeek({ weekdays })} stay={stay} />}
-      {isRhythm && <HowLong onChange={setLast} stay={stay} />}
+      <Hours hours={stay.hours} isSaved onChange={setHours} />
+      <Rhythm change={change} setLast={setLast} stay={stay} />
     </>
   )
 }
 
 function Name({ stay, change }) {
+  const { has_feed: hasFeed, settings } = useApp().start
   const [isWriting, setWriting] = useState(false)
   if (!stay.name && !isWriting) {
     return (
@@ -194,15 +193,19 @@ function Name({ stay, change }) {
       </button>
     )
   }
+  const isInTheFeed = hasFeed && settings.feed_places !== 'none'
   return (
-    <TextLine
-      aria-label="Name"
-      autoFocus={isWriting}
-      maxLength={LONGEST_NAME}
-      onSend={next => change({ name: next }, next ? `Its name: ${next}` : 'Without a name')}
-      placeholder="A name, for example: Summer hours"
-      value={stay.name}
-    />
+    <label className="name-of-stay">
+      <TextLine
+        aria-label="Name"
+        autoFocus={isWriting}
+        maxLength={LONGEST_NAME}
+        onSend={next => change({ name: next }, next ? `Its name: ${next}` : 'Without a name')}
+        placeholder="A name, for example: Summer hours"
+        value={stay.name}
+      />
+      {isInTheFeed && <small>Who reads your feed sees this name.</small>}
+    </label>
   )
 }
 
@@ -222,8 +225,7 @@ export function StayCard({ id }) {
   }
   const name = nameOfStay(stay, places)
   const change = (fields, message) => act(() => put('/stay', { id, ...fields }), message)
-  const setPlace = place =>
-    change({ place, hours: stay.hours, weekdays: weekdaysOf(stay) }, `${nameOfPlace(places, place)} instead`)
+  const setPlace = place => change({ place }, `${nameOfPlace(places, place)} instead`)
   const hasNotes = answer.days.length + answer.on_top.length + answer.elsewhere.length > 0
   return (
     <section aria-label={name} className={`card-of-places c-${places[stay.place]?.color || 'gray'}`}>
@@ -239,6 +241,7 @@ export function StayCard({ id }) {
         <ul className="notes">
           <WhatIsInside
             answer={answer}
+            name={name}
             onTakeIn={days => change({ clear: days }, `${name}: also ${daysText(days[0], days.at(-1))}`)}
           />
           <WhatIsElsewhere entries={answer.elsewhere} stay={stay} />

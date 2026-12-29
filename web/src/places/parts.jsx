@@ -1,8 +1,10 @@
 import { useApp } from '../app/context.js'
+import { SlowField } from '../picker/slow-field.jsx'
 import { TimeField } from '../picker/time-field.jsx'
 import { Button } from '../ui/button.jsx'
 import { Icon } from '../ui/icon.jsx'
 import { PlaceSelect } from './place-select.jsx'
+import { AWAY } from './stay-words.js'
 
 export const MIDNIGHT = '00:00'
 const MOST_PARTS = 4
@@ -10,6 +12,8 @@ const HOURS_TO_THE_NEXT = 3
 const LAST_HOUR = 23
 
 export const NO_PLACE = [[MIDNIGHT, null]]
+/** Nobody said where you are. When you say it, the word is AWAY. */
+export const NOT_SAID = 'No place'
 
 export const partsInOrder = parts => {
   if (parts.length === 1 && !parts[0][1]) {
@@ -26,11 +30,11 @@ const nextPart = (parts, places) => {
   return [parts.length === 1 ? '13:00' : `${nextHour}:00`, other?.id || null]
 }
 
-function PlaceChoice({ chosen, onChange, hasFirstFocus }) {
+function PlaceChoice({ chosen, onChange, hasFirstFocus, nowhere }) {
   const { start } = useApp()
   return (
     <div aria-label="Place" className="places" role="radiogroup">
-      {[...start.places, { id: null, name: 'No place' }].map(({ id, name, color }, n) => (
+      {[...start.places, { id: null, name: nowhere }].map(({ id, name, color }, n) => (
         <button
           aria-checked={chosen === id}
           className={id ? `place c-${color}` : 'place'}
@@ -49,19 +53,25 @@ function PlaceChoice({ chosen, onChange, hasFirstFocus }) {
   )
 }
 
-function LaterPart({ part: [hour, place], onChange, onRemove }) {
+function LaterPart({ part: [hour, place], onChange, onRemove, nowhere, isSaved }) {
+  const HourField = isSaved ? SlowField : TimeField
   return (
     <div className="then">
       <span>From</span>
-      <TimeField name="Time when the place changes" onChange={next => next && onChange([next, place])} value={hour} />
-      <PlaceSelect label="Place after this hour" onChange={next => onChange([hour, next])} value={place} />
+      <HourField name="Time when the place changes" onChange={next => next && onChange([next, place])} value={hour} />
+      <PlaceSelect
+        label="Place after this hour"
+        nowhere={nowhere}
+        onChange={next => onChange([hour, next])}
+        value={place}
+      />
       <Button icon="close" label="Take this hour away" onClick={onRemove} />
     </div>
   )
 }
 
-/** `isSmall`: the first place is one line too, and not a button for each place. */
-export function Parts({ parts, onChange, hasFirstFocus, isSmall }) {
+/** `isSmall`: the first place is one line too, and not a button for each place. Each change is saved there. */
+export function Parts({ parts, onChange, hasFirstFocus, isSmall, nowhere = AWAY }) {
   const { start } = useApp()
   const [first, ...later] = parts.length ? parts : NO_PLACE
   const all = [first, ...later]
@@ -71,13 +81,15 @@ export function Parts({ parts, onChange, hasFirstFocus, isSmall }) {
   return (
     <div className="parts">
       {isSmall ? (
-        <PlaceSelect label="Place" onChange={setFirst} value={firstPlace} />
+        <PlaceSelect label="Place" nowhere={nowhere} onChange={setFirst} value={firstPlace} />
       ) : (
-        <PlaceChoice chosen={firstPlace} hasFirstFocus={hasFirstFocus} onChange={setFirst} />
+        <PlaceChoice chosen={firstPlace} hasFirstFocus={hasFirstFocus} nowhere={nowhere} onChange={setFirst} />
       )}
       {later.map((part, n) => (
         <LaterPart
+          isSaved={isSmall}
           key={n}
+          nowhere={nowhere}
           onChange={next => change(n + 1, next)}
           onRemove={() => onChange(all.toSpliced(n + 1, 1))}
           part={part}

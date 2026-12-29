@@ -1,9 +1,13 @@
-// `parts` are the hours of a day from which a place counts: [["00:00", its id], ["17:00", its id]].
+// `parts` are the hours of a day from which a place counts: [["00:00", its id], ["17:00", its id]]. `away` is the word for
+// a day without a place on purpose: the name of this time, or "Away".
 import { timeText } from '../time.js'
 
 const NO_COLOR = 'none'
 
 export const placesOf = (info, places) => {
+  if (info?.away) {
+    return [{ time: '00:00', name: info.away, color: 'gray' }]
+  }
   const parts = (info?.parts || []).filter(([, id]) => id)
   return parts.map(([time, id]) => ({ time, ...places[id] })).filter(place => place.name)
 }
@@ -22,7 +26,7 @@ export const tellingPlaces = ({ parts }) => {
 }
 
 /** The places for the head of a day. `placeText` has all of them. */
-export const headPlacesOf = (info, places) => placesOf(info && { parts: tellingPlaces(info) }, places)
+export const headPlacesOf = (info, places) => placesOf(info && { ...info, parts: tellingPlaces(info) }, places)
 
 /** A small cell has room for two of them. */
 export const cellPlacesOf = (info, places) => {
@@ -35,12 +39,18 @@ export const placeText = (info, places) =>
     .map(({ name, time }, index) => (index === 0 && time === '00:00' ? name : `from ${timeText(time)} ${name}`))
     .join(', ')
 
+/** The colours of the day, in their order. A small cell has room for three. */
 export const placeClass = (info, places) => {
-  const colors = (info ? tellingPlaces(info) : []).map(([, id]) => places[id]?.color || NO_COLOR)
-  if (colors.every(color => color === NO_COLOR)) {
+  if (info?.away) {
+    return 'pl c-gray'
+  }
+  const parts = info ? tellingPlaces(info) : []
+  const [first = NO_COLOR, second, third] = parts.map(([, id]) => places[id]?.color || NO_COLOR)
+  if ([first, second, third].every(color => !color || color === NO_COLOR)) {
     return ''
   }
-  return colors.length === 1 ? `pl c-${colors[0]}` : `pl two c-${colors[0]} d-${colors.at(-1)}`
+  const names = [third ? 'trio' : second && 'two', `c-${first}`, second && `d-${second}`, third && `e-${third}`]
+  return ['pl', ...names.filter(Boolean)].join(' ')
 }
 
 const placesFor = (block, habits) => {

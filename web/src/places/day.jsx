@@ -1,19 +1,20 @@
 import { useState } from 'react'
 import { useApp } from '../app/context.js'
-import { get, put } from '../door.js'
+import { put } from '../door.js'
 import { DayField } from '../picker/day-field.jsx'
-import { addDays, dayLong, DAYS, dayShort, range, startOfWeek, weekday } from '../time.js'
-import { Button, Choice } from '../ui/button.jsx'
+import { addDays, dayLong, DAYS, range, startOfWeek, weekday } from '../time.js'
+import { Button } from '../ui/button.jsx'
 import { Popover } from '../ui/window.jsx'
-import { NO_PLACE, Parts, partsInOrder } from './parts.jsx'
-import { daysText, nameOfStay } from './stay-words.js'
-import { isOnDay, weekOfDays, weekOfTheseDays } from './weeks.js'
+import { HowLong } from './how-long.jsx'
+import { NO_PLACE, NOT_SAID, Parts, partsInOrder } from './parts.jsx'
+import { AWAY, daysText, nameOfStay, weekdayWords } from './stay-words.js'
+import { alwaysOnDays, isOnDay, weekOfDays, weekOfTheseDays } from './weeks.js'
 
 const MOST_DAYS = 14
 
 const wordsOf = (parts, places) => {
-  const names = parts.map(([, place]) => places.find(({ id }) => id === place)?.name || 'no place')
-  return names.join(', then ') || 'no place'
+  const names = parts.map(([, place]) => places.find(({ id }) => id === place)?.name || AWAY)
+  return names.join(', then ') || AWAY
 }
 
 const toggle = (days, day) => {
@@ -70,58 +71,25 @@ const daysToChoose = (days, firstDayOfWeek) => {
   return days.length > 7 || days.at(-1) > week.at(-1) ? days : week
 }
 
-const setNormalWeek = async (chosen, parts, today) => {
-  const since = chosen[0] > today ? chosen[0] : today
-  const isChosen = number => chosen.some(day => weekday(day) === number)
-  const { days } = await get('/week', { day: since })
-  return put('/week', { days: days.map((old, number) => (isChosen(number) ? parts : old)), since, clear: chosen })
-}
-
 const areInARow = days => days.length > 1 && addDays(days[0], days.length - 1) === days.at(-1)
 
-const weekdayNames = days => [...new Set(days.map(day => DAYS[weekday(day)]))]
-
 /** What to send for these days, and the words for it. */
-const changeFor = ({ chosen, howLong, until, parts, today }) => {
-  const names = weekdayNames(chosen).join(', ')
+const changeFor = ({ chosen, howLong, until, parts, name, today }) => {
   const stay = (last, week) => () => put('/stay', { first: chosen[0], last, week, clear: chosen })
+  if (howLong === 'weekly' && until) {
+    const weekdays = [...new Set(chosen.map(weekday))].sort()
+    const when = `${weekdayWords(weekdays)}, ${daysText(chosen[0], until)}`
+    return [stay(until, weekOfTheseDays(chosen, parts)), `${name}: ${when}`]
+  }
   if (howLong === 'weekly') {
-    return until
-      ? [stay(until, weekOfTheseDays(chosen, parts)), `Every ${names} until ${dayShort(until)}`]
-      : [() => setNormalWeek(chosen, parts, today), `Every ${names}`]
+    return alwaysOnDays({ days: chosen, parts, name, since: chosen[0] > today ? chosen[0] : today })
   }
   const last = howLong === 'until' ? until : chosen.at(-1)
   if (howLong === 'until' || areInARow(chosen)) {
-    return [stay(last, weekOfDays(parts)), daysText(chosen[0], last)]
+    return [stay(last, weekOfDays(parts)), `${name}: ${daysText(chosen[0], last)}`]
   }
-  const which = chosen.length === 1 ? dayShort(chosen[0]) : `${chosen.length} days`
-  return [() => put('/places', { days: chosen, parts }), which]
-}
-
-function HowLong({ chosen, value, until, onChange, onUntil }) {
-  const [name, ...others] = weekdayNames(chosen)
-  const options = [
-    ['days', chosen.length === 1 ? 'This day' : 'These days'],
-    ['until', 'Until a day'],
-    ['weekly', others.length ? 'Each week' : `Each ${name}`],
-  ]
-  return (
-    <>
-      <Choice label="How long" onChange={onChange} options={options} value={value} />
-      {value !== 'days' && (
-        <div className="until">
-          <span>Until</span>
-          <DayField
-            min={chosen.at(-1)}
-            name="Until this day"
-            none={value === 'weekly' ? 'Always' : 'The last day'}
-            onChange={onUntil}
-            value={until}
-          />
-        </div>
-      )}
-    </>
-  )
+  const which = chosen.length === 1 ? daysText(chosen[0], chosen[0]) : `${chosen.length} days`
+  return [() => put('/places', { days: chosen, parts }), `${name}: ${which}`]
 }
 
 function PartOfAStay({ stay }) {
@@ -149,9 +117,10 @@ function PlacesOfDays({ days, at }) {
 
   const save = next => {
     const tidied = partsInOrder(next)
-    const [send, when] = changeFor({ chosen, howLong, until, parts: tidied, today: now.slice(0, 10) })
+    const name = wordsOf(tidied, start.places)
+    const [send, message] = changeFor({ chosen, howLong, until, parts: tidied, name, today: now.slice(0, 10) })
     close()
-    act(send, `${when}: ${wordsOf(tidied, start.places)}`)
+    act(send, message)
   }
   const changeParts = next => {
     setParts(next)
@@ -178,8 +147,20 @@ function PlacesOfDays({ days, at }) {
             days={daysToChoose(days, start.settings.first_day)}
             onToggle={day => setChosen(old => toggle(old, day))}
           />
-          <Parts hasFirstFocus onChange={changeParts} parts={parts} />
-          <HowLong chosen={chosen} onChange={setHowLong} onUntil={setUntil} until={until} value={howLong} />
+          <Parts hasFirstFocus nowhere={info ? AWAY : NOT_SAID} onChange={changeParts} parts={parts} />
+          <HowLong days={chosen} onChange={setHowLong} value={howLong} />
+          {howLong !== 'days' && (
+            <div className="until">
+              <span>Until</span>
+              <DayField
+                min={chosen.at(-1)}
+                name="Until this day"
+                none={howLong === 'weekly' ? 'Always' : 'The last day'}
+                onChange={setUntil}
+                value={until}
+              />
+            </div>
+          )}
           {below && !isException && <PartOfAStay stay={below} />}
         </div>
         <footer>
