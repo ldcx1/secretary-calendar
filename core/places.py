@@ -71,16 +71,28 @@ class PlacesPart:
             return _change_weeks(change, clock.monday(clock.to_day(since)), clean)
 
     def make_always(self, key, who):
-        """The days of a stay are the normal week from its first day on, and the stay goes away."""
-        with self.change_of_places(who, lambda: f"Always: {self.words_of_stay(stay)}") as change:
+        """The days of a stay are the normal week from its first day on, and the stay goes away. For the answer see
+        `_change_weeks`."""
+        with self.change_of_places(who, lambda: self.words_of_always(stay)) as change:
             stay = self.stored_stay(key)
-            first = clock.to_day(stay["first"])
-            usual = self.week(first)
-            home = day_parts.home_of(usual)
-            pairs = zip(stay["week"], usual, strict=True)
-            days = [None if entry is None else parts_of(entry, below, home) for entry, below in pairs]
             change.drop("stay", stay["id"])
-            return _change_weeks(change, first, days)
+            return self._put_into_the_week(change, stay)
+
+    def be_always_at(self, data, who):
+        """Be at one place in each week from the day `first` on: {place, first, hours, weekdays}."""
+        a_week_later = clock.to_day(data.get("first")) + 6 * A_DAY
+        with self.change_of_places(who, lambda: self.words_of_always(stay)) as change:
+            weekdays = data.get("weekdays") or list(DAYS_OF_THE_WEEK)
+            stay = self.new_stay({**data, "id": None, "last": str(a_week_later), "weekdays": weekdays})
+            return self._put_into_the_week(change, stay)
+
+    def _put_into_the_week(self, change, stay):
+        first = clock.to_day(stay["first"])
+        usual = self.week(first)
+        home = day_parts.home_of(usual)
+        pairs = zip(stay["week"], usual, strict=True)
+        days = [None if entry is None else parts_of(entry, below, home) for entry, below in pairs]
+        return _change_weeks(change, first, days)
 
     def week(self, day):
         """The parts of the seven days of the normal week that counts on this day."""

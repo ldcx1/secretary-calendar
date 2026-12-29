@@ -38,6 +38,10 @@ class Line:
             return value
         return None
 
+    def pieces_left(self):
+        """The words that no reader took, as they stand between the pieces that were taken."""
+        return self.text.split(TAKEN)
+
     def rest(self):
         """The words that no reader took."""
         words = self.text.replace(TAKEN, " ").split()

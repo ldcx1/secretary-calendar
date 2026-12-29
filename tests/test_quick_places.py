@@ -46,7 +46,7 @@ class Words(unittest.TestCase):
             "home thursday until 14:00": ("2026-12-24", ["00:00", "14:00"], None),
             "home tomorrow from 15:00": ("2026-12-25", ["15:00", "24:00"], None),
             "studio every tuesday 9 to 17 for 4 weeks": ("2027-01-19", ["09:00", "17:00"], [1]),
-            "studio mondays and wednesdays 9 to 5pm until 31 january": ("2027-01-31", ["09:00", "17:00"], [0, 2]),
+            "studio mondays and wednesdays 9 to 5pm until 31 january": ("2027-01-27", ["09:00", "17:00"], [0, 2]),
             "studio 9am to 5pm tomorrow": ("2026-12-25", ["09:00", "17:00"], None),
             "home on weekdays until 14:00 for 2 weeks": ("2027-01-06", ["00:00", "14:00"], WORKDAYS),
         }
@@ -57,7 +57,7 @@ class Words(unittest.TestCase):
 
     def test_no_place_and_a_place_that_is_not_there(self):
         self.assertTrue(read("away 3 to 17 august")["is_no_place"])
-        self.assertEqual(read("Porto 5-9 january")["unknown"], "Porto")
+        self.assertEqual(read("Porto 5-9 january")["new_place"], "Porto")
         self.assertFalse(read("Porto 5-9 january")["is_no_place"])
 
     def test_words_that_mean_nothing_do_not_stop_it(self):

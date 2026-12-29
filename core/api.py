@@ -127,6 +127,8 @@ def _answer(cal, method, parts, query, body, who, is_person):  # noqa: C901, PLR
         case "GET", "places":
             return cal.planned_places()
         case "PUT", "places":
+            if body.get("always"):
+                return _changed(cal, instead_of=cal.be_always_at(body, who))
             if "place" in body:
                 return _changed(cal, stay=cal.be_at(body, who))
             cal.set_places(body.get("days") or [], body.get("parts"), who)

@@ -116,15 +116,22 @@ def _next_day_with_number(number, today):
 
 def take_day(line, now):
     """(day, minute). Only "in 20 minutes" gives a minute too. Both are None when no day is there."""
-    today = now.date()
-    ahead = line.take("day", SOME_TIME_AHEAD, lambda found: _some_time_ahead(found, now))
+    ahead = take_time_ahead(line, now)
     if ahead:
         return ahead
     for pattern in DATES:
-        day = line.take("day", pattern, lambda found: _date(found, today))
+        day = line.take("day", pattern, lambda found: _date(found, now.date()))
         if day:
             return day, None
-    return line.take("day", NEAR_DAY, lambda found: _near_day(found, today)), None
+    return take_near_day(line, now.date()), None
+
+
+def take_time_ahead(line, now):
+    return line.take("day", SOME_TIME_AHEAD, lambda found: _some_time_ahead(found, now))
+
+
+def take_near_day(line, today):
+    return line.take("day", NEAR_DAY, lambda found: _near_day(found, today))
 
 
 def take_weekday(line, today):

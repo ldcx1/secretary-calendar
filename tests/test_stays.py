@@ -390,6 +390,18 @@ class Always(StaysCase):
         self.assertEqual(self.on("2027-03-01"), "H/11 O/19 H")
         self.assertEqual(self.weeks(), ["2026-01-05", "2027-01-08", "2027-01-11"], "the one of March says nothing more")
 
+    def test_a_place_is_there_always_in_one_step(self):
+        monday = {"place": self.home, "first": "2027-01-04", "weekdays": [0], "always": True}
+        answer = api.call(self.cal, "PUT", "/places", {}, monday)
+        self.assertEqual((self.on("2027-01-04"), self.on("2027-01-05"), self.on("2027-06-07")), ("H", USUAL, "H"))
+        self.assertEqual((answer["instead_of"], self.titles()[0]), ([], "Each Mon from 4 January 2027: Home"))
+        later = {"place": self.office, "first": "2027-02-01", "weekdays": WORKDAYS, "hours": ["11:00", "19:00"]}
+        api.call(self.cal, "PUT", "/places", {}, {**later, "always": True})
+        self.assertEqual((self.on("2027-01-25"), self.on("2027-02-01")), ("H", "H/11 O/19 H"))
+        self.assertEqual(self.titles()[0], "Mon to Fri from 1 February 2027: Office 11:00 to 19:00")
+        api.call(self.cal, "PUT", "/places", {}, {"place": self.lake, "first": "2027-03-03", "always": True})
+        self.assertEqual([self.on(f"2027-03-{day}") for day in ("02", "03", "07", "09")], ["H/11 O/19 H", *["L"] * 3])
+
     def test_one_day_of_the_normal_week(self):
         """A change of Tuesday leaves Monday alone, also the Monday of a later week."""
         self.cal.set_week([[["00:00", self.home]], *[None] * 6], "2027-01-04", "you")

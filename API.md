@@ -65,7 +65,7 @@ days come first.
 | `GET /year` | read | `?year=2026` | `count` of the blocks of each day, `places`, `stays` |
 | `GET /week` | read | `?day=2026-12-24` | `days`: the places of the normal week on this day, from Monday. `later`: the normal weeks that begin to count after it, each with `since` and `days` |
 | `GET /places` | read | | What differs from the normal week from today on: `stays`, and `days` that differ alone |
-| `GET /places/words` | read | `?text=home 3 to 17 January` | `place`, `first`, `last`, `hours`, `weekdays`, and in `unknown` the words that are left. It changes nothing |
+| `GET /places/words` | read | `?text=home 3 to 17 January` | `place`, `first`, `last`, `hours`, `weekdays`, `always` (in each week from `first` on), `new_place` (a name that is not in the calendar yet), `unknown` (the words that are left), and `problem`: a sentence that says what is missing or not understood. With a problem, do not use the rest. It changes nothing |
 | `GET /stay/{id}` | read | | `stay` (`null` when it is not there any more), `days` (the ones in it that differ alone), `on_top` (shorter stays), `elsewhere` (what needs another place, with its `places`) |
 | `GET /special` | read | | `cards`: the special days that come |
 | `POST /special` | read | The fields of a special day | What it would be: `day`, `years`, `words`. It saves nothing |
@@ -119,7 +119,7 @@ order of the fields does not count.
 | `PUT /habit` | write | `{"name": "Run", "minutes": 30, "goal": {"kind": "times", "n": 3}}`, with `"id"` to change one | `habit`, `change` |
 | `POST /habit/{id}/remove` | write | `{}` | `change` |
 | `POST /habit/{id}/day` | write | `{"key": "2026-12-24", "state": "done"}`, or `"start"` and `"end"`. A new block on a day has the key `new` | `key`, `change` |
-| `PUT /places` | write | `{"days": ["2026-12-24"], "parts": [["00:00", "<id of the place>"]]}`, and with `null` the days follow the stays and the normal week again. Or `{"place", "first", "last", "hours": ["11:00", "19:00"], "weekdays": [0, 1, 2, 3, 4]}`: one day changes only this day, more days make a stay | `change`, `stay` |
+| `PUT /places` | write | `{"days": ["2026-12-24"], "parts": [["00:00", "<id of the place>"]]}`, and with `null` the days follow the stays and the normal week again. Or `{"place", "first", "last", "hours": ["11:00", "19:00"], "weekdays": [0, 1, 2, 3, 4]}`: one day changes only this day, more days make a stay. With `"always": true` and without `last`, it is the normal week from `first` on | `change`, `stay`, or `instead_of` as in `PUT /week` |
 | `PUT /week` | write | `{"days": [seven lists of parts], "since": "2026-12-21"}`. `null` in the place of a list: this day of the week stays as it is, also in a later normal week | `change`, `instead_of`: since when a later week had something else for these days |
 | `PUT /stay` | write | `{"place", "first", "last", "hours", "weekdays", "name", "begin", "end"}`. With `id` it changes a stay, and what you do not send stays as it was. `begin` and `end`: the hour on the first and on the last day. `week` in the place of `place`: seven times a list of parts, or `{"place", "hours"}`, or `null` for a day that stays as it is. `clear`: days that follow the stay again | `change`, `stay` |
 | `POST /stay/{id}/skip` | write | `{"habit": "<id>"}`: skip this habit on the days when it is at another place. It is there again on each day where it fits, after any change of your places | `change`, `count` |

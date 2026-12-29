@@ -20,6 +20,7 @@ from .store import new_id
 from .tables import columns_of
 
 DAYS_OF_THE_WEEK = range(7)
+NAMES_OF_DAYS = ("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
 ALL_DAY = (0, MINUTES_OF_A_DAY)
 ON_THESE_DAYS = "last >= ? AND first < ?"
 IS_COMPLETE = "first IS NOT NULL AND last IS NOT NULL AND week IS NOT NULL"
@@ -191,6 +192,12 @@ class StaysPart:
         """ "Lake house, 14 to 28 January"."""
         return f"{self.name_of_stay(stay)}, {_days_in_words(*_ends(stay), self.now().date())}"
 
+    def words_of_always(self, stay):
+        """ "Mon to Fri from 4 January: Office 11:00 to 19:00"."""
+        first, _ = _ends(stay)
+        days = _weekdays_in_words(weekdays_of(stay))
+        return f"{days} from {_days_in_words(first, first, self.now().date())}: {self.name_of_stay(stay)}"
+
     def _new_week(self, stay, old, data):
         if "week" in data:
             return self._clean_week(data["week"])
@@ -292,6 +299,17 @@ def _week_on_other_days(old, stay):
     beside = {day.weekday(): week[old_last.weekday()] for day in clock.days(old_last + A_DAY, last + A_DAY)}
     beside |= {day.weekday(): week[old_first.weekday()] for day in clock.days(first, old_first)}
     return [beside.get(number, week[number]) for number in DAYS_OF_THE_WEEK]
+
+
+def _weekdays_in_words(numbers):
+    """ "Each Tue and Wed", "Mon to Fri", "Each day"."""
+    if len(numbers) == len(DAYS_OF_THE_WEEK):
+        return "Each day"
+    is_a_row = len(numbers) > 2 and numbers[-1] - numbers[0] == len(numbers) - 1
+    if is_a_row:
+        return f"{NAMES_OF_DAYS[numbers[0]]} to {NAMES_OF_DAYS[numbers[-1]]}"
+    *others, last = (NAMES_OF_DAYS[number] for number in numbers)
+    return f"Each {', '.join(others)} and {last}" if others else f"Each {last}"
 
 
 def _days_in_words(first, last, today):
