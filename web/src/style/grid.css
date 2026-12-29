@@ -76,8 +76,8 @@
 .wd .v-time .cl.pl {
   background-image: linear-gradient(var(--p2), var(--p3));
 }
-.wd .v-time :is(.hd, .cl).pl.two {
-  background-image: linear-gradient(100deg, var(--p2) 34%, var(--q2) 66%);
+.wd .v-time :is(.hd, .cl).pl:is(.two, .trio) {
+  background-image: var(--across-2);
 }
 .wd .ln .pl {
   margin-inline: var(--side);

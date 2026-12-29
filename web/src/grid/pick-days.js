@@ -1,4 +1,5 @@
 import { addDays } from '../time.js'
+import { watchEscape } from './escape.js'
 
 const daysFrom = (a, b) => {
   const [first, last] = a < b ? [a, b] : [b, a]
@@ -21,31 +22,39 @@ export const markDays = (root, days) =>
     .querySelectorAll('[data-date]')
     .forEach(cell => cell.classList.toggle('picked', days.includes(cell.dataset.date)))
 
-/** Follow a mouse from this day over others. `onEnd` gets these days. For one day alone there is no call. */
-export const followDays = (first, root, onEnd) => {
+/** Follow a mouse from this day over others. `onEnd` gets these days. For one day alone there is no call. `onMove` gets
+ * the days under the hand, and nothing at the end. */
+export const followDays = (first, root, { onEnd, onMove }) => {
   let last = first
   const pull = moved => {
     const day = moved.pointerType === 'touch' ? null : dayAt(root, moved)
     if (day && day !== last) {
       last = day
-      markDays(root, last === first ? [] : daysFrom(first, last))
+      const days = last === first ? [] : daysFrom(first, last)
+      markDays(root, days)
+      onMove(days)
     }
   }
-  const letGo = () => {
+  const stop = () => {
     removeEventListener('pointermove', pull)
     removeEventListener('pointerup', letGo)
     removeEventListener('pointercancel', letGo)
     markDays(root, [])
+    onMove([])
+  }
+  const letGo = () => {
+    stop()
     if (last !== first) {
       onEnd(daysFrom(first, last))
     }
   }
+  watchEscape(stop)
   addEventListener('pointermove', pull)
   addEventListener('pointerup', letGo)
   addEventListener('pointercancel', letGo)
 }
 
-export const pickDays = (button, root, onDays) => {
+export const pickDays = (button, root, { onDays, onMove }) => {
   const first = button.dataset.day
   let wasPulled = false
 
@@ -58,10 +67,11 @@ export const pickDays = (button, root, onDays) => {
       return
     }
     wasPulled = false
-    followDays(first, root, days => {
+    const onEnd = days => {
       wasPulled = true
       onDays(days, button)
-    })
+    }
+    followDays(first, root, { onEnd, onMove })
   })
   button.addEventListener('click', event => {
     event.stopPropagation()

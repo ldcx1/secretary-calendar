@@ -56,6 +56,7 @@ export const makeSweep = box => {
     addEventListener('touchcancel', hide, { once: true })
   }
   return {
+    hide,
     show(span, color) {
       const place = span.hours && boxOver(box.querySelector('.track'), span)
       if (!place) {

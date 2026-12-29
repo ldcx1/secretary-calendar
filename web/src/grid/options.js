@@ -9,7 +9,7 @@ import { blockWords, signWords } from './block-words.js'
 import { element } from './draw.js'
 import { hostContent } from './host-content.js'
 import interaction from './interaction.js'
-import { barClass, barContent, barWords } from './place-bars.js'
+import { barClass, barContent, barWords, endClass } from './place-bars.js'
 import { isPlace } from './place-pointer.js'
 import { makeHint, pointerOptions } from './pointer.js'
 import { daysAhead, isInRows, OWN_VIEWS, VIEWS } from './views.js'
@@ -200,6 +200,8 @@ const blockOptions = tools => ({
   },
   eventClass: info => blockClass(info, tools.latest().app.picked),
   eventDidMount: describeBlock,
+  rowEventBeforeClass: endClass('first'),
+  rowEventAfterClass: endClass('last'),
   backgroundEventClass: info => info.event.extendedProps.cls,
   backgroundEventContent: info => backgroundContent(info.event.extendedProps, tools),
   backgroundEventDidMount: describeBackground,

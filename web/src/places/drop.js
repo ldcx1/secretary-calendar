@@ -1,6 +1,7 @@
 // The calendar library brings a place from the panel to a cell of the grid. The heads of the days and the year are no part
 // of the library, so the page looks itself where the hand lets go.
 import { useEffect, useRef } from 'react'
+import { wasStopped, watchEscape } from '../grid/escape.js'
 import { dayAt, markDays } from '../grid/pick-days.js'
 
 const PULLED_OUT = '.wd > .place'
@@ -27,9 +28,12 @@ export const useDropOfPlace = (box, { below = dayAt, onDrop, onHover }) => {
     }
     const press = event => {
       held = event.target.closest?.('[data-place]')
+      if (held) {
+        watchEscape(() => hover(null))
+      }
     }
     const pull = event => {
-      if (held && box.current && document.querySelector(PULLED_OUT)) {
+      if (held && !wasStopped() && box.current && document.querySelector(PULLED_OUT)) {
         hover(below(box.current, event))
       }
     }

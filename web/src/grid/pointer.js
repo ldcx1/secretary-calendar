@@ -1,6 +1,7 @@
 import { overlaps, overlapWords } from '../inside.js'
 import { isElsewhere } from '../places/place-of-day.js'
 import { addDays, dayShort, length, minutesBetween, timeText, toDay, toWall } from '../time.js'
+import { wasStopped, watchEscape } from './escape.js'
 import { isPlace, placeDrops, placePointer } from './place-pointer.js'
 import { pressedPart } from './pressed.js'
 import { makeSweep } from './sweep.js'
@@ -69,27 +70,7 @@ const clicks = latest => {
   }
 }
 
-// The library does not know Escape: the block goes back when the hand lets go.
-const watchEscape = latest => {
-  let isPressed = false
-  const onKey = event => {
-    if (event.key === 'Escape') {
-      event.stopPropagation()
-      isPressed = true
-      latest().onHint('It stays where it was', false)
-    }
-  }
-  return {
-    start: () => {
-      isPressed = false
-      document.addEventListener('keydown', onKey, true)
-    },
-    stop: () => document.removeEventListener('keydown', onKey, true),
-    isPressed: () => isPressed,
-  }
-}
-
-const pulls = (latest, root, showHint, escape) => ({
+const pulls = (latest, root, showHint) => ({
   select: selected => latest().onNew({ ...timeOf(selected), drawn: true }, null, selected.jsEvent),
   selectAllow: () => true,
   eventAllow: (span, event) => {
@@ -103,10 +84,9 @@ const pulls = (latest, root, showHint, escape) => ({
   },
   eventDragStart: () => {
     root.classList.add('moving')
-    escape.start()
+    watchEscape(() => latest().onHint('It stays where it was', false))
   },
   eventDragStop: () => {
-    escape.stop()
     root.classList.remove('moving')
     latest().onHint(null)
   },
@@ -128,8 +108,7 @@ const pulls = (latest, root, showHint, escape) => ({
 
 // The same hand does other things in the mode "Places".
 export const pointerOptions = (latest, root, showHint) => {
-  const escape = watchEscape(latest)
-  const usual = { ...clicks(latest), ...pulls(latest, root, showHint, escape) }
+  const usual = { ...clicks(latest), ...pulls(latest, root, showHint) }
   const inMode = { ...usual, ...placePointer(latest, makeSweep(root)) }
   const drops = placeDrops(latest)
   const now = () => (latest().app.arranging ? inMode : usual)
@@ -137,12 +116,21 @@ export const pointerOptions = (latest, root, showHint) => {
   return {
     ...handlers,
     eventAllow: (span, event) => {
-      if (escape.isPressed()) {
+      if (wasStopped()) {
         return false
       }
       return isPlace(event) ? drops.allow(span, event) : now().eventAllow(span, event)
     },
-    eventDrop: info => (escape.isPressed() ? info.revert() : now().eventDrop(info)),
-    eventReceive: info => (isPlace(info.event) ? drops.receive(info) : usual.eventReceive(info)),
+    eventDrop: info => (wasStopped() ? info.revert() : now().eventDrop(info)),
+    eventReceive: info => {
+      if (wasStopped()) {
+        info.event.remove()
+        latest().onHint(null)
+      } else if (isPlace(info.event)) {
+        drops.receive(info)
+      } else {
+        usual.eventReceive(info)
+      }
+    },
   }
 }

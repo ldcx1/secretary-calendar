@@ -1,7 +1,9 @@
 // What a click, a pull and a drop do in the mode "Places". A place from the panel at the side does the same without it.
 import { hoursFrom } from '../places/arranging.js'
-import { daysText, hoursText } from '../places/stay-words.js'
+import { daysText, hoursText, nameOfPlace } from '../places/stay-words.js'
 import { addDays, toDay, toWall } from '../time.js'
+import { wasStopped, watchEscape } from './escape.js'
+import { daysAfterPull } from './place-bars.js'
 import { spanOf } from './sweep.js'
 import { isInRows } from './views.js'
 
@@ -39,10 +41,25 @@ export const placeDrops = latest => ({
 
 export const placePointer = (latest, sweep) => {
   const colorOf = brush => latest().places[brush?.place]?.color || 'gray'
+  const stopSweep = () => {
+    sweep.hide()
+    latest().onHint(null)
+    latest().api.current.unselect()
+  }
+  /** Over hours, the rectangle says the days and the hours. */
+  const showSweep = span => {
+    const { brush } = latest().app.arranging
+    sweep.show(span, colorOf(brush))
+    if (!span.hours) {
+      const name = brush && `${nameOfPlace(latest().places, brush.place)}: `
+      latest().onHint(`${name || ''}${daysText(span.first, span.last)}`)
+    }
+  }
   const moveBar = ({ event, revert }) => {
-    const { first, last } = daysOf(event)
+    const { bar } = event.extendedProps
+    const { first, last } = daysAfterPull(bar, daysOf(event))
     latest()
-      .app.arranging.moveBar(event.extendedProps.bar, first, last)
+      .app.arranging.moveBar(bar, first, last)
       .then(answer => answer || revert())
   }
   return {
@@ -63,17 +80,25 @@ export const placePointer = (latest, sweep) => {
       return true
     },
     select: selected => {
-      latest().app.arranging.sweep(spanOf(selected))
+      latest().onHint(null)
       selected.view.calendar.unselect()
+      if (!wasStopped()) {
+        latest().app.arranging.sweep(spanOf(selected))
+      }
     },
     selectAllow: selected => {
-      sweep.show(spanOf(selected), colorOf(latest().app.arranging.brush))
+      watchEscape(stopSweep)
+      if (wasStopped()) {
+        return false
+      }
+      showSweep(spanOf(selected))
       return true
     },
     eventAllow: ({ start, end, allDay }, event) => {
-      const to = { first: toDay(start), last: addDays(toDay(end), -1) }
-      if (allDay) {
-        latest().onHint(`${event.title}: ${daysText(to.first, to.last)}`)
+      const { bar } = event.extendedProps
+      if (allDay && bar) {
+        const { first, last } = daysAfterPull(bar, { first: toDay(start), last: addDays(toDay(end), -1) })
+        latest().onHint(`${event.title}: ${daysText(first, last)}`)
       }
       return allDay
     },

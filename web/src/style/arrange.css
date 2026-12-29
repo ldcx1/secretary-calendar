@@ -56,19 +56,9 @@
 .wd .year.arranging .mini button {
   cursor: cell;
 }
-.wd .year.arranging .mini button.usual:not(.today) {
+.wd .year.arranging .mini button.usual:not(.pl, .today) {
   background: var(--fill-1);
   color: var(--ink3);
-}
-.wd .year.arranging .mini button.usual.pl:not(.today) {
-  background: var(--p3);
-}
-.wd .year.arranging .mini button:not(.usual, .today) {
-  --at-mid: 46%;
-  --at-mid-k: 58%;
-  --at-top: 46%;
-  --at-top-k: 58%;
-  font-weight: 600;
 }
 
 /* A bar: from a day to a day at another place */
@@ -113,6 +103,33 @@
 }
 .wd .ev.stay.chosen {
   outline: none;
+}
+.wd .ev.stay .end.none {
+  display: none;
+}
+@media (hover: hover) {
+  .wd .ev.stay .end {
+    width: 12px;
+    inset-block: 0;
+    cursor: ew-resize;
+  }
+  .wd .ev.stay .end.first {
+    inset-inline-start: 0;
+  }
+  .wd .ev.stay .end.last {
+    inset-inline-end: 0;
+  }
+  .wd .ev.stay .end::before {
+    content: '';
+    position: absolute;
+    inset: 5px 4px;
+    border-radius: 2px;
+    background: currentColor;
+    opacity: 0;
+  }
+  .wd .ev.stay:hover .end::before {
+    opacity: 0.6;
+  }
 }
 .wd .ev.stay.drag {
   box-shadow: var(--shadow-3);
@@ -267,6 +284,15 @@
   border-radius: 18px;
   box-shadow: var(--shadow-1);
 }
+.wd .card-of-places .choice {
+  justify-self: stretch;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: auto;
+}
+.wd .card-of-places .choice button {
+  padding: 0 6px;
+}
 .wd .card-of-places > header {
   display: flex;
   align-items: center;
@@ -351,6 +377,21 @@
 .wd .notes li span {
   flex: 1;
 }
+.wd .notes li.tall {
+  display: grid;
+  gap: 2px;
+}
+.wd .notes li.tall .link {
+  justify-self: start;
+  text-align: left;
+}
+.wd .name-of-stay {
+  display: grid;
+  gap: 4px;
+}
+.wd .name-of-stay small {
+  padding-left: 12px;
+}
 .wd .notes .link {
   font-size: 13px;
 }
@@ -421,9 +462,6 @@
 .wd.phone .stage:has(+ .side.tray) .hint {
   bottom: 12px;
 }
-.wd.phone:has(.side.tray) .toasts p:not(:last-child) {
-  display: none;
-}
 .wd.phone .tray .place-chips {
   flex-wrap: nowrap;
   margin-inline: -14px;
@@ -433,6 +471,13 @@
 }
 .wd.phone .tray .place-chips > * {
   flex: none;
+}
+/* The way to a new place stays in sight when the chips are wider than the page. */
+.wd.phone .tray .place-chips > .b {
+  position: sticky;
+  right: 0;
+  background: var(--window);
+  box-shadow: -8px 0 10px var(--window);
 }
 .wd.phone .v-rows .ev.stay {
   margin-block: 0 1px;

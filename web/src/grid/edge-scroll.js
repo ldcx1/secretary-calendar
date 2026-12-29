@@ -3,6 +3,7 @@
 import { pointOf } from '../ui/box.js'
 
 const EDGE = 40 // pixels
+const EDGE_OF_A_SWEEP = 14 // The last hour that you see is often the one where a sweep must end.
 const SPEED = 0.6 // pixels in a millisecond, at the edge itself
 // Milliseconds. What only goes past an edge does not scroll.
 const HOURS_AFTER = 200
@@ -34,9 +35,10 @@ export const scrollAtTheEdge = ({ box, scroller, hoursBox, onNextDay }) => {
     const { left, right, top, bottom, sideEdge } = hoursBox()
     const isBeside = pointer.x < left - EDGE || pointer.x > right + EDGE
     const isAbove = pointer.y < top
+    const edge = box.querySelector('.sweep') ? EDGE_OF_A_SWEEP : EDGE
     return {
       x: isBeside ? 0 : nearness(pointer.x, [left, right], sideEdge),
-      y: isBeside || isAbove ? 0 : nearness(pointer.y, [top, bottom], EDGE),
+      y: isBeside || isAbove ? 0 : nearness(pointer.y, [top, bottom], edge),
     }
   }
 

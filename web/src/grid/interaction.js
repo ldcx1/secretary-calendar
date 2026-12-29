@@ -50,6 +50,7 @@ const answeringWithZoom = el => component => {
 const followingWithZoom = ({ start, handleMove }) => ({
   start(source, x, y) {
     this.zoom = zoomOf(source)
+    this.parentNode = source.closest('.wd') // Outside of the page it would have none of its colours.
     start.call(this, source, x / this.zoom, y / this.zoom)
     this.sourceElRect = placeOf(source, this.zoom)
     if (this.zoom !== 1) {

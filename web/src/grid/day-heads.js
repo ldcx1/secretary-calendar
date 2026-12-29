@@ -1,5 +1,6 @@
 import { cardsOfDay, dayWords } from '../boards/lines.js'
 import { cellPlacesOf, headPlacesOf, initialsOf, placeClass, placeText } from '../places/place-of-day.js'
+import { daysText } from '../places/stay-words.js'
 import { dayLong, dayShort, isWeekend, toDay } from '../time.js'
 import { button, element, icon } from './draw.js'
 import { pickDays } from './pick-days.js'
@@ -85,7 +86,8 @@ const placeClassOf = (info, { app, data, places }) => {
 
 // The calendar library keeps these functions as long as it lives, so `latest` gives the data of now.
 export const dayHeads = (latest, root) => {
-  const pickable = head => pickDays(head, root, (days, from) => latest().onDays(days, from))
+  const onMove = days => latest().onHint(days.length ? daysText(days[0], days.at(-1)) : null)
+  const pickable = head => pickDays(head, root, { onDays: (days, from) => latest().onDays(days, from), onMove })
   const headOf = info =>
     isInRows(info.view.type) ? element('span', 'dh plain', info.weekdayText) : pickable(laneHead(info, latest()))
   return {

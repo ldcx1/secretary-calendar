@@ -43,6 +43,7 @@ const ghostOfStay = line => ({
   all_day: true,
   isStay: true,
   isRemoved: !!line.remove,
+  stay: line.stored?.week ? line.stored : null,
 })
 
 export const ghostsOf = (proposal, moved, refused, data) => {
