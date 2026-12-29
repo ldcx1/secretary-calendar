@@ -20,6 +20,7 @@ The API stays the same and gets more. The form of the data is a new one (form 3)
 - In the copy in Google a trip is one long line. A day with two places has the title "Home, from 13:00 Office".
 - When you choose a day, Saturday and Sunday have a soft colour.
 - A long thing that begins before the days on the page has its full height at the top. To pull something in the month makes no error in the browser.
+- You pull a thing from the side and let it go where no day is: the words beside it go away.
 
 ## 0.2.0
 
