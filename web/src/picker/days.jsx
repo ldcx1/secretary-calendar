@@ -1,7 +1,18 @@
 // The days of a month, to choose one of them. Six weeks stand there in each month, so nothing moves below it.
 import { useEffect, useRef, useState } from 'react'
 import { useApp } from '../app/context.js'
-import { addDays, addMonths, DAYS, dayLong, monthName, monthShort, range, startOfWeek, weekday } from '../time.js'
+import {
+  addDays,
+  addMonths,
+  dayLong,
+  DAYS,
+  isWeekend,
+  monthName,
+  monthShort,
+  range,
+  startOfWeek,
+  weekday,
+} from '../time.js'
 import { Button } from '../ui/button.jsx'
 
 const WEEKS_ON_THE_PAGE = [0, 1, 2, 3, 4, 5]
@@ -34,8 +45,6 @@ const nearestIn = ({ min, max }, day) => {
   }
   return max && day > max ? max : day
 }
-
-const isWeekend = day => weekday(day) > 4
 
 const classOf = (day, { month, today }) => {
   const names = [

@@ -7,7 +7,7 @@ import { isSwept } from '../grid/place-bars.js'
 import { PlacesKey } from '../places/key.jsx'
 import { useDropOfPlace } from '../places/drop.js'
 import { placeClass, placeText } from '../places/place-of-day.js'
-import { DAYS, dayShort, monthName, range, startOfWeek } from '../time.js'
+import { addDays, DAYS, dayShort, isWeekend, monthName, range, startOfWeek, weekday } from '../time.js'
 
 export function Year() {
   const { arranging, day } = useApp()
@@ -48,8 +48,8 @@ function Month({ data, firstDay }) {
     setDay(firstDay)
     setView('month')
   }
-  const days = range(startOfWeek(firstDay, first_day), firstOfNextMonth(firstDay))
-  const letters = [...DAYS.slice(first_day), ...DAYS.slice(0, first_day)].map(name => name[0])
+  const firstOfAll = startOfWeek(firstDay, first_day)
+  const days = range(firstOfAll, firstOfNextMonth(firstDay))
   return (
     <section>
       <button className="month" onClick={openMonth} type="button">
@@ -57,8 +57,10 @@ function Month({ data, firstDay }) {
       </button>
       <div className="mini">
         <span aria-hidden="true" className="names">
-          {letters.map((letter, index) => (
-            <i key={index}>{letter}</i>
+          {range(firstOfAll, addDays(firstOfAll, 7)).map(day => (
+            <i className={isWeekend(day) ? 'weekend' : ''} key={day}>
+              {DAYS[weekday(day)][0]}
+            </i>
           ))}
         </span>
         {days.map(day => (day < firstDay ? <i key={day} /> : <SmallDay data={data} day={day} key={day} />))}

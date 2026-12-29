@@ -37,6 +37,21 @@
   --at-low-k: 24%;
 }
 
+/* Saturday and Sunday have the soft colour of choose-day.css. Here it is only behind their names: the ground of a day is
+   the colour of its place. */
+.wd .arranging .weekend {
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+  border-radius: 10px;
+}
+.wd .arranging .weekend:has(+ .weekend) {
+  border-start-end-radius: 0;
+  border-end-end-radius: 0;
+}
+.wd .arranging .weekend + .weekend {
+  border-start-start-radius: 0;
+  border-end-start-radius: 0;
+}
+
 /* The small days of a year */
 .wd .year.arranging .mini button {
   cursor: cell;

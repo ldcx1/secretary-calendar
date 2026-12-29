@@ -1,6 +1,6 @@
 import { cardsOfDay, dayWords } from '../boards/lines.js'
 import { cellPlacesOf, headPlacesOf, initialsOf, placeClass, placeText } from '../places/place-of-day.js'
-import { dayLong, dayShort, toDay } from '../time.js'
+import { dayLong, dayShort, isWeekend, toDay } from '../time.js'
 import { button, element, icon } from './draw.js'
 import { pickDays } from './pick-days.js'
 import { isSwept } from './place-bars.js'
@@ -74,6 +74,8 @@ const cellHead = (info, { app, data, places, agentBoards }) => {
   )
 }
 
+const weekendClass = info => (isWeekend(toDay(info.date)) ? 'weekend' : '')
+
 const placeClassOf = (info, { app, data, places }) => {
   const day = toDay(info.date)
   const { arranging } = app
@@ -88,7 +90,7 @@ export const dayHeads = (latest, root) => {
     isInRows(info.view.type) ? element('span', 'dh plain', info.weekdayText) : pickable(laneHead(info, latest()))
   return {
     dayCellClass: info => `cl ${placeClassOf(info, latest())}`,
-    dayHeaderClass: info => `hd ${isInRows(info.view.type) ? '' : placeClassOf(info, latest())}`,
+    dayHeaderClass: info => `hd ${isInRows(info.view.type) ? weekendClass(info) : placeClassOf(info, latest())}`,
     dayHeaderContent: info => ({ domNodes: [headOf(info)] }),
     dayCellTopContent: info => ({ domNodes: [pickable(cellHead(info, latest()))] }),
   }

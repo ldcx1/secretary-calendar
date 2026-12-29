@@ -38,6 +38,7 @@ export const compareText = (a, b) => {
 // The calendar counts the days of the week from 0.
 export const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
 export const weekday = day => (toDate(day).getUTCDay() + 6) % 7
+export const isWeekend = day => weekday(day) > 4
 export const startOfWeek = (day, firstDayOfWeek = 0) => addDays(day, -((weekday(day) - firstDayOfWeek + 7) % 7))
 
 export const range = (start, end) => {
