@@ -63,8 +63,8 @@ def _once(args):
     cal = _open_calendar(args)
     print("Done." if once(cal) else "The copy is off in the settings.")
     paused = state(cal)["paused"]
-    if paused:
-        raise Problem(f"The way back waits for your answer in the settings ({paused['why']})")
+    if paused:  # the round itself was good, so this is no error for a timer
+        print(f"The way back waits for your answer in the settings ({paused['why']}).")
 
 
 def _run(args):

@@ -113,6 +113,14 @@ class SignIn(Copying):
     def test_the_terminal(self):
         self.add("Ana", "2026-12-24T14:00", 30)
         self.assertEqual((self.once_in_the_terminal(), self.titles()), ("Done.\n", ["Ana"]))
+        for number in range(9):
+            self.add(f"Task {number}", "2026-12-25T14:00", 30)
+        self.once_in_the_terminal()
+        for number in range(5):
+            self.google.delete(f"Task {number}")
+        self.assertEqual(
+            self.once_in_the_terminal(), "Done.\nThe way back waits for your answer in the settings (deleted).\n"
+        )
         self.google.calendars.clear()
         with self.assertRaises(SystemExit) as end:
             self.once_in_the_terminal()
