@@ -81,6 +81,7 @@ class Calendar(
             "version": VERSION,
             "folder": str(pathlib.Path(store.path).parent),
             "settings": self.settings(),
+            "has_feed": bool(store.setting("feed_secret")),
             "folders": store.all("folder", order="ord"),
             "colors": COLORS,
             "lists": [{**one, "open": open_tasks.get(one["id"], 0)} for one in store.all("list", order="ord")],

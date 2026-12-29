@@ -31,12 +31,15 @@ DAYS_OF_ONE_MONTH = whole_words(rf"(?:from\s+)?({DAY}){TO}({DAY})\s+(?:of\s+)?({
 MONTH_THEN_DAYS = whole_words(rf"(?:from\s+)?({MONTH})\.?\s+({DAY}){TO}({DAY})(?:,?\s+({YEAR}))?")
 SOME_MONTHS = whole_words(rf"(?:from\s+)?({MONTH}){TO}({MONTH})(?:\s+({YEAR}))?")
 WHOLE_MONTH = whole_words(rf"(?:all\s+of\s+|all\s+|in\s+)?({MONTH})(?:\s+({YEAR}))?(?!\s+\d)")
+FROM_MONTH = whole_words(rf"from\s+({MONTH})(?:\s+({YEAR}))?(?!\s+\d)")
 WHOLE_WEEK = whole_words(r"(this|next)\s+week")
 WEEKEND = whole_words(r"(?:(this|the|next)\s+)?weekend")
 UNTIL_DAY = whole_words(rf"(?:until|till|to|-|–)\s*({ONE_DAY})")
 FROM_DAY = whole_words(rf"from\s+({ONE_DAY})")
 ON_DAY = whole_words(rf"(?:on\s+)?({ONE_DAY})")
 NUMBER_BEFORE = re.compile(r"\d(?:st|nd|rd|th)?\s+(?:of\s+)?$", re.IGNORECASE)
+UNTIL_BEFORE = re.compile(r"(?:until|till|to)\s+$", re.IGNORECASE)
+UNTIL_WHEN = "Until when? For example: from 3 to 17 January"
 
 NUMBERS = {"a": 1, "one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "eight": 8}
 SOME_TIME = whole_words(rf"(?:for\s+)?(?:the\s+)?(?:next\s+)?(\d{{1,3}}|{'|'.join(NUMBERS)})\s+(day|week|month)s?")
@@ -150,15 +153,17 @@ def _take_days(line, now):
             return *found, None
     begin = line.take("days", FROM_DAY, lambda found: _one_day(found[1], today))
     if begin:
-        return begin, None, "Until when? For example: from 3 to 17 January"
+        return begin, None, UNTIL_WHEN
     day = line.take("days", ON_DAY, lambda found: _one_day(found[1], today)) or take_near_day(line, today)
     ahead = None if day else take_time_ahead(line, now)
     if day or ahead:
         return day or ahead[0], None, None
-    for pattern in (SOME_MONTHS, WHOLE_MONTH):
+    for pattern in (SOME_MONTHS, FROM_MONTH, WHOLE_MONTH):
         found = line.take("days", pattern, lambda found: _whole_months(found, today))
+        if found and SOME_TIME.search(line.text):
+            return None, None, "month"
         if found:
-            return (None, None, "month") if SOME_TIME.search(line.text) else (*found, None)
+            return (found[0], None, UNTIL_WHEN) if pattern is FROM_MONTH else (*found, None)
     return None, None, None
 
 
@@ -227,9 +232,10 @@ def _until(text, today):
 
 
 def _whole_months(found, today):
-    """The month that runs begins today. The next numbers belong to a date: "31 February" is not a month."""
-    is_after_a_number = NUMBER_BEFORE.search(found.string[: found.start()])
-    if is_after_a_number and re.match(MONTH, found[0], re.IGNORECASE):
+    """The month that runs begins today. "31 February" is not a month, and "until April" does not say the day."""
+    before = found.string[: found.start()]
+    is_a_part = NUMBER_BEFORE.search(before) or UNTIL_BEFORE.search(before)
+    if is_a_part and re.match(MONTH, found[0], re.IGNORECASE):
         return None
     *names, year = found.groups()
     first, last = MONTHS[names[0].lower()], MONTHS[names[-1].lower()]

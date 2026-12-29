@@ -61,7 +61,7 @@ Is a sign new to you? Point at the block with the mouse, or tap it: the words ar
 Your normal week says where you are on each day. All that differs from it lies on it, for example two weeks at the sea. When you take that away,
 the normal week is there again.
 
-**Press "Places"** at the top, or the key `O`. On a phone: "Change" below the month, or "Change where you are" in the menu. The tasks get pale
+**Press "Places"** at the top, or the key `O`. On a phone: "Change" below the month, or "Places" in the menu. The tasks get pale
 and stay where they are, and your places stand ready. Then there are four ways, in each view from the day to the year:
 
 | You want | With a mouse or a trackpad | With a finger |
@@ -71,20 +71,28 @@ and stay where they are, and your places stand ready. Then there are four ways, 
 | Some weeks with other hours | Click the place, sweep from the first hour of the first day to the last hour of the last day. Then choose how many weeks | Touch the place and the days. Set the hours, the days of the week and the weeks |
 | One day, quickly | Pull the place from the list at the side onto the day | Hold the place, then pull it onto the day |
 
-Or write it into the line: `home 3 to 17 January`, `office 11 to 19 Mon to Fri for 3 weeks`, `home Thursday until 14:00`. A name that you do not have
-yet makes a new place. With a keyboard: the fields "First day" and "Last day" do the same as a sweep. You can also ask your agent: it
-proposes, and you say yes.
+**Or write it** into the line: `home 3 to 17 January`, `office 11 to 19 Mon to Fri for 3 weeks`, `home Thursday until 14:00`, `home every Monday`,
+`home for 3 weeks from 2 August`. Below it you read what comes, with its days. When it does not understand a word, it says this word and adds
+nothing. A name that you do not have yet makes a new place. With a keyboard: the fields "First day" and "Last day" do the same as a sweep. You can
+also ask your agent: it proposes, and you say yes.
 
-**You think again.** Each of these times is one bar. Pull it to other days, pull its edge, or tap it: the card has the days, the hours, another
-place, a name and the bin. The list "Planned" shows all of them from today on. Each change has an undo.
+**You are away, and at none of your places:** take "Away". Give this time a name in its card, for example "Summer holiday", and the name stands at
+its days. A feed or a copy in Google with your places has this name too.
+
+**You think again.** Each of these times has a bar on the days where it counts. Pull it to other days, pull its edge, or tap it: the card has the
+days, the hours, another place, a name and the bin. Escape stops a pull. The list "Planned" shows all of them from today on. Each change has an undo.
 
 **What lies on what.** A longer time lies below a shorter one, and one day lies on top. So it does not matter what you plan first: three
-days in the city stay when you put a month at the sea around them. The card of the longer time names these days, and "Take in" gives them to it.
+days in the city stay when you put a month at the sea around them. The card of the longer time names these days, and one press gives them to it.
 
 **What does not fit.** The card names the habits and tasks that need another place on these days. "Skip" leaves a habit out until you are
 back. When the bar goes away, the habit is there again.
 
-**"Always"** makes the hours of a bar your normal week from its first week on. What was before stays as it was.
+**"Always"** puts the days of a bar into your normal week, from its first day on: "Each Tue and Wed from 2 March: Client". Only these days of
+the week change, and what was before stays. **More, Normal week** shows the week of now. When another one begins later, it says from which day,
+and you can look at that one too. "Save the week" changes only the days that you changed.
+
+**The year** shows the times that differ in strong colours, and the normal week in pale ones. In November and December it begins with this month.
 
 **Frames.** A click on the free part or on the title opens the frame. Pull over the free part to make a task there (on a phone:
 hold, then pull). When you move the frame of one day, the things inside stay where they are. In the settings of a frame you choose

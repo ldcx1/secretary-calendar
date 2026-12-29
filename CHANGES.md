@@ -11,11 +11,16 @@ The API stays the same and gets more. The form of the data is a new one (form 3)
 - **Your places can change for a day, some weeks or a month.** Press "Places" or the key `O`, take a place, and sweep over the days or the hours. On a
   phone: touch the place, the first day and the last day. Or write `home 3 to 17 January`. A trip is one bar with a name: pull it, make it longer
   or remove it, and your normal week is there again. [How it works](docs/calendar.md#places).
+- **The normal week keeps a rule that begins later.** In version 0.2.0, "Save the week" also took away what you had set for a later week, for
+  example "each Monday at home from 4 January". It changes only the days that you change, and the window shows both weeks. It is in the menu as
+  "Normal week".
 - Such a time knows the habits and tasks that need another place, and can skip a habit until you are back.
-- The view of the year has the places too.
+- **The year has your places too:** what differs is strong, the normal week is pale. In November and December the year begins with this month.
+- A day without a place on purpose has the word "Away", or the name of this time.
 - Agents and programs with a key can propose where you will be. It always waits for your yes.
 - **Your places are in the feed.** The days that differ from your normal week have a line with your places. **Does somebody else read your feed? Then
-  this person sees when you are away.** You can switch it off: Settings, Feed and layers, "Your places in it".
+  this person sees when you are away, and the name that you gave to this time.** You can switch it off: Settings, Feed and layers, "Your places in
+  it".
 - With `CALENDAR_FEED_ADDRESS`, the settings show the whole address of the feed: [Settings outside the page](docs/settings.md).
 - In the copy in Google a trip is one long line. A day with two places has the title "Home, from 13:00 Office".
 - The list for tasks without a list has the name "Desk". A calendar where it was "Inbox" gets the new name at the first start, and a name that you

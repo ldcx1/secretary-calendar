@@ -53,7 +53,7 @@ def _answer(cal, method, parts, query, body, who, is_person):  # noqa: C901, PLR
         case "GET", "range":
             return _range(cal, query)
         case "GET", "year":
-            return _year(cal, query.get("year") or cal.now().year)
+            return _year(cal, query.get("year") or cal.now().year, query.get("month") or 1)
         case "GET", "special":
             return {"cards": cal.specials()}
         case "POST", "special":
@@ -282,13 +282,15 @@ def _text_of_file(body):
     return text
 
 
-def _year(cal, year):
-    """How much is on each day of a year, with the place of the day."""
+def _year(cal, year, month):
+    """How much is on each day of twelve months, with the place of the day."""
     if not str(year).isdecimal() or not 1970 <= int(year) <= 2199:
         raise Wrong("this year is not possible")
+    if not str(month).isdecimal() or not 1 <= int(month) <= 12:
+        raise Wrong("this month is not possible")
     number = int(year)
-    start = date(number, 1, 1)
-    end = date(number + 1, 1, 1)
+    start = date(number, int(month), 1)
+    end = date(number + 1, int(month), 1)
     count = {}
     for block in chain(cal.each_item_block(start, end), cal.habit_blocks(start, end)):
         day = (block["start"] or block["key"])[:10]
@@ -296,6 +298,7 @@ def _year(cal, year):
             count[day] = count.get(day, 0) + 1
     return {
         "year": number,
+        "first": str(start),
         "count": count,
         "places": cal.places(start, end),
         "stays": cal.stays_in_view(start, end),

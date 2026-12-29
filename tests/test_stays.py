@@ -66,6 +66,15 @@ class Layers(StaysCase):
             },
         )
 
+    def test_a_day_without_a_place_on_purpose_has_a_word(self):
+        self.stay(None, "2026-12-28", "2026-12-29", name="Summer holiday")
+        self.stay(None, "2026-12-30", "2026-12-31")
+        self.cal.set_places(["2027-01-01"], [], "you")
+        self.stay(None, "2027-01-02", "2027-01-03", hours=["10:00", "12:00"])
+        days = self.cal.places(clock.to_day("2026-12-27"), clock.to_day("2027-01-03"))
+        words = ["Summer holiday", "Summer holiday", "Away", "Away", "Away", None]
+        self.assertEqual([day.get("away") for day in days.values()], [None, *words])
+
     def test_some_weeks_with_other_hours(self):
         self.stay(self.office, "2027-01-04", "2027-01-22", hours=["11:00", "19:00"], weekdays=WORKDAYS)
         self.assertEqual(self.on("2027-01-01"), "H/09 O/17 H")
@@ -379,6 +388,11 @@ class Always(StaysCase):
         self.assertEqual(
             [self.on(f"2027-02-0{day}") for day in (1, 2, 3, 4, 6)], [USUAL, *["H/09 L/17 H"] * 2, USUAL, "H"]
         )
+
+    def test_a_trip_of_two_days_gives_only_these_two(self):
+        self.cal.make_always(self.stay(self.lake, "2027-03-02", "2027-03-03"), "you")
+        self.assertEqual(self.titles()[0], "Each Tue and Wed from 2 March 2027: Lake")
+        self.assertEqual([self.on(f"2027-03-{day}") for day in ("08", "09", "10", "11")], [USUAL, "L", "L", USUAL])
 
     def test_a_later_week_keeps_its_other_days_and_the_answer_names_it(self):
         monday_at_home = [[["00:00", self.home]], *[None] * 6]

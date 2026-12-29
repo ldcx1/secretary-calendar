@@ -199,12 +199,14 @@ class Words(unittest.TestCase):
                 self.assertIn(anchor, anchors, f"{file.name}: {target}#{anchor}")
 
     def test_the_words_for_a_place(self):
-        [line] = re.findall(r"^Or write it into the line: (.*?)\. A name", document("docs/calendar.md"), re.S | re.M)
+        [line] = re.findall(
+            r"^\*\*Or write it\*\* into the line: (.*?)\. Below it", document("docs/calendar.md"), re.S | re.M
+        )
         places = [{"id": "home", "name": "Home"}, {"id": "office", "name": "Office"}]
         examples = re.findall(r"`(.*?)`", line)
-        self.assertEqual(len(examples), 3)
+        self.assertEqual(len(examples), 5)
         for example in examples:
             with self.subTest(example=example):
                 found = quick_places.read(example, datetime(2026, 12, 24, 10, 20), places)
-                self.assertTrue(found["place"] and found["last"])
-                self.assertIsNone(found["unknown"])
+                self.assertTrue(found["place"])
+                self.assertIsNone(found["problem"])

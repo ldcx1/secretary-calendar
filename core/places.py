@@ -3,7 +3,7 @@ Three layers say it: a normal week that repeats, above it the stays (stays.py), 
 
 from . import clock, day_parts, fields
 from .clock import MINUTES_OF_A_DAY, Wrong
-from .stays import A_DAY, DAYS_OF_THE_WEEK, clean_days, day_in, parts_of
+from .stays import A_DAY, DAYS_OF_THE_WEEK, clean_days, day_in, parts_of, weekdays_in
 
 MOST_DAYS = 400
 
@@ -11,11 +11,12 @@ MOST_DAYS = 400
 class PlacesPart:
     def places(self, start, end):
         """The parts of each day from start to the day before end. `own`: this day differs alone. `stay`: the stay that
-        you see on this day."""
+        you see on this day. `away`: the word for a day on which the person has no place on purpose."""
         weeks = self.store.all("place_week", order="since")
         rows = self.store.all("place_day", "day >= ? AND day < ?", (str(start), str(end)))
         own_parts = {row["day"]: row["parts"] for row in rows}
         stays = self.stays(start, end)
+        names = {stay["id"]: stay["name"] for stay in stays}
         known = {place["id"] for place in self.store.all("place")}
         found = {}
         for day in clock.days(start, end):
@@ -24,8 +25,13 @@ class PlacesPart:
             if is_own:
                 parts, stay = own_parts[str(day)], None
             parts = [[begin, place if place in known else None] for begin, place in parts]
-            if is_own or stay or any(place for _, place in parts):
-                found[str(day)] = {"parts": parts, "own": is_own, **({"stay": stay} if stay else {})}
+            has_a_place = any(place for _, place in parts)
+            if is_own or stay or has_a_place:
+                found[str(day)] = {"parts": parts, "own": is_own}
+            if stay:
+                found[str(day)]["stay"] = stay
+            if (is_own or stay) and not has_a_place:
+                found[str(day)]["away"] = names.get(stay) or day_parts.AWAY
         return found
 
     def planned_places(self):
@@ -71,8 +77,8 @@ class PlacesPart:
             return _change_weeks(change, clock.monday(clock.to_day(since)), clean)
 
     def make_always(self, key, who):
-        """The days of a stay are the normal week from its first day on, and the stay goes away. For the answer see
-        `_change_weeks`."""
+        """The days of a stay are the normal week from its first day on, and the stay goes away. A trip of two days
+        gives only these two days of the week. For the answer see `_change_weeks`."""
         with self.change_of_places(who, lambda: self.words_of_always(stay)) as change:
             stay = self.stored_stay(key)
             change.drop("stay", stay["id"])
@@ -90,8 +96,11 @@ class PlacesPart:
         first = clock.to_day(stay["first"])
         usual = self.week(first)
         home = day_parts.home_of(usual)
-        pairs = zip(stay["week"], usual, strict=True)
-        days = [None if entry is None else parts_of(entry, below, home) for entry, below in pairs]
+        weekdays = weekdays_in(stay)
+        days = [
+            parts_of(entry, below, home) if number in weekdays else None
+            for number, (entry, below) in enumerate(zip(stay["week"], usual, strict=True))
+        ]
         return _change_weeks(change, first, days)
 
     def week(self, day):

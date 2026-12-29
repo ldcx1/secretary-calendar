@@ -60,9 +60,9 @@ days come first.
 
 | Address | Right | You send | You get |
 |---|---|---|---|
-| `GET /start` | read | | `api`, `now`, `settings`, `lists`, `folders`, `sections`, `places`, `habits`, `tags`, `focus` (what runs now) |
-| `GET /range` | read | `?from=2026-12-21&to=2026-12-28`, without the last day, 400 days at most | `blocks` (all that has a day: see above), `places` of each day (`{"parts": [["00:00", "<id of the place>"]]}`, with `own` when this day differs alone, and `stay` with the id of the stay that you see on it), `stays` (from the lowest to the one on top), `focus`, `to_place` (habits without a time), `is_cut` (`true` when these days have more entries than the 20,000 of one answer) |
-| `GET /year` | read | `?year=2026` | `count` of the blocks of each day, `places`, `stays` |
+| `GET /start` | read | | `api`, `now`, `settings`, `lists`, `folders`, `sections`, `places`, `habits`, `tags`, `focus` (what runs now), `has_feed` |
+| `GET /range` | read | `?from=2026-12-21&to=2026-12-28`, without the last day, 400 days at most | `blocks` (all that has a day: see above), `places` of each day (`{"parts": [["00:00", "<id of the place>"]]}`, with `own` when this day differs alone, `stay` with the id of the stay that you see on it, and `away` with a word for a day that has no place on purpose: the name of this time, or "Away"), `stays` (from the lowest to the one on top), `focus`, `to_place` (habits without a time), `is_cut` (`true` when these days have more entries than the 20,000 of one answer) |
+| `GET /year` | read | `?year=2026`, and `month=12` for the twelve months from December on | `first`, the first day. `count` of the blocks of each day, `places`, `stays` |
 | `GET /week` | read | `?day=2026-12-24` | `days`: the places of the normal week on this day, from Monday. `later`: the normal weeks that begin to count after it, each with `since` and `days` |
 | `GET /places` | read | | What differs from the normal week from today on: `stays`, and `days` that differ alone |
 | `GET /places/words` | read | `?text=home 3 to 17 January` | `place`, `first`, `last`, `hours`, `weekdays`, `always` (in each week from `first` on), `new_place` (a name that is not in the calendar yet), `unknown` (the words that are left), and `problem`: a sentence that says what is missing or not understood. With a problem, do not use the rest. It changes nothing |

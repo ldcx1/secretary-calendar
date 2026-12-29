@@ -45,7 +45,7 @@ It answers only to `/feed/<secret>.ics` and sends the reminders. Put your proxy 
 you set `CALENDAR_FEED_ADDRESS=https://calendar.example.org` for it, the settings show the whole address, ready to copy. Without it you put
 your name and the `/feed/<secret>.ics` of the settings together. Give only `http` or `https` and the name, and no password.
 
-**Your places in the feed.** A trip is one long line with its name at the top of its days. A day that differs from your normal week has its places
+**Your places in the feed.** A trip is one long line with its name at the top of its days, or "Away" when it has no name and no place. A day that differs from your normal week has its places
 there, for example "Office, from 14:00 Home". These lines do not make you busy. The other days have none, so your phone stays quiet. **Settings,
 Feed and layers, Your places in it** changes this to each day, or to no places. Everybody who reads the feed then knows where you are.
 

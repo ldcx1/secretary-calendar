@@ -165,6 +165,16 @@ class Days(Api):
         with self.assertRaisesRegex(Wrong, "The last day itself is not in it"):
             api.call(self.cal, "GET", "/range", {"from": "2026-12-24", "to": "2026-12-24"})
 
+    def test_a_year_can_begin_at_each_month(self):
+        self.add("Poster", "2027-03-01T10:00", 60)
+        found = api.call(self.cal, "GET", "/year", {"year": "2026", "month": "12"})
+        self.assertEqual((found["first"], found["count"]), ("2026-12-01", {"2027-03-01": 1}))
+        self.assertEqual(api.call(self.cal, "GET", "/year", {"year": "2027"})["first"], "2027-01-01")
+        api.call(self.cal, "GET", "/year", {"year": "2199", "month": "12"})
+        for month in ("0", "13", "x"):
+            with self.assertRaisesRegex(Wrong, "this month is not possible"):
+                api.call(self.cal, "GET", "/year", {"year": "2026", "month": month})
+
     def test_the_blocks_come_in_the_order_of_the_day(self):
         self.habit("Read", time="07:30", minutes=30)
         self.add("Bins out", "2026-12-24T20:00", 10)

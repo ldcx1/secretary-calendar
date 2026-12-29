@@ -124,6 +124,10 @@ In August I am away for three weeks               from when
 every monday home                                 Home, 2027-01-04, always, 0
 home every monday from now on                     Home, 2027-01-04, always, 0
 home every monday from 1 march                    Home, 2027-03-01, always, 0
+home every monday from february                   Home, 2027-02-01, always, 0
+home every monday in february                     Home, 2027-02-01, 2027-02-22, 0
+home from february                                until when
+home until april                                  ? april
 studio 25 jan to 12 feb 11 to 19                  Studio, 2027-01-25, 2027-02-12, 11:00-19:00
 parents from 14 january                           until when
 home on 5 and 6 january                           ? 5

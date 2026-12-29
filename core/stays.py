@@ -70,6 +70,11 @@ def weekdays_of(stay):
     return [number for number in DAYS_OF_THE_WEEK if stay["week"][number] is not None]
 
 
+def weekdays_in(stay):
+    """The days of the week that it really has: a trip from Tuesday to Wednesday is not on a Friday."""
+    return [number for number in _weekdays_between(*_ends(stay)) if stay["week"][number] is not None]
+
+
 def _spans_of_places(stay):
     """{place: [(first minute, last minute) for each day of its week]}"""
     found = defaultdict(list)
@@ -195,7 +200,7 @@ class StaysPart:
     def words_of_always(self, stay):
         """ "Mon to Fri from 4 January: Office 11:00 to 19:00"."""
         first, _ = _ends(stay)
-        days = _weekdays_in_words(weekdays_of(stay))
+        days = _weekdays_in_words(weekdays_in(stay))
         return f"{days} from {_days_in_words(first, first, self.now().date())}: {self.name_of_stay(stay)}"
 
     def _new_week(self, stay, old, data):
@@ -264,7 +269,7 @@ def _weekdays_between(first, last):
 
 
 def _check_that_it_counts(stay):
-    if not set(_weekdays_between(*_ends(stay))) & set(weekdays_of(stay)):
+    if not weekdays_in(stay):
         raise Wrong("none of these days is in it")
 
 
