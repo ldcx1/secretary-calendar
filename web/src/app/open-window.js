@@ -1,6 +1,6 @@
 // `open` is {is: its name in windows.jsx, at: the box or the point beside which it opens, and what it needs}.
 import { useEffect, useRef, useState } from 'react'
-import { boxOf } from '../ui/box.js'
+import { boxOf, placeOf, pointOf } from '../ui/box.js'
 import { forgetInBrowser, forgetSent, keepSent } from './unsaved.jsx'
 
 export const useOpenWindow = ({ page, act, folder }) => {
@@ -39,9 +39,10 @@ export const useOpenWindow = ({ page, act, folder }) => {
     if (element?.isConnected) {
       return boxOf(element, page.current)
     }
-    const { x, y, width } = page.current.getBoundingClientRect()
+    const { left, top, width } = placeOf(page.current)
     if (event?.clientX) {
-      return { x: event.clientX - x, y: event.clientY - y, w: 1, h: 1 }
+      const { x, y } = pointOf(event, page.current)
+      return { x: x - left, y: y - top, w: 1, h: 1 }
     }
     return { x: width / 2 - 200, y: 90, w: 1, h: 1 }
   }

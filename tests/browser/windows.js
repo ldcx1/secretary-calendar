@@ -25,7 +25,8 @@ function faultsInPage(selector) {
   const outer = page.getBoundingClientRect()
   const right = Math.min(outer.right, innerWidth)
   const bottom = Math.min(outer.bottom, innerHeight)
-  const least = page.matches('.phone') ? 12 : 16
+  const zoom = outer.width / page.offsetWidth
+  const least = (page.matches('.phone') ? 12 : 16) * zoom
   const faults = []
   if (page.scrollTop || page.scrollLeft || scrollX || scrollY) faults.push('the page itself has moved')
   const windows = [...document.querySelectorAll(selector)].filter(el => el.getBoundingClientRect().width)
@@ -48,12 +49,12 @@ function faultsInPage(selector) {
       if (!height || !isInside) faults.push(`${name}: its ${part.className || part.tagName} is cut off`)
     }
     for (const foot of el.querySelectorAll('.card > footer, .proposal footer, :scope > footer')) {
-      const { paddingLeft, paddingRight } = getComputedStyle(foot)
+      const padding = side => parseFloat(getComputedStyle(foot)[`padding${side}`]) * zoom
       const inner = foot.getBoundingClientRect()
       for (const button of foot.querySelectorAll(':scope > button, :scope > :not(button) > button')) {
         const { left, right: far } = button.getBoundingClientRect()
         const isInMargins =
-          left >= inner.left + parseFloat(paddingLeft) - 12.6 && far <= inner.right - parseFloat(paddingRight) + 0.6
+          left >= inner.left + padding('Left') - 12.6 * zoom && far <= inner.right - padding('Right') + 0.6
         if (!isInMargins) faults.push(`${name}: "${button.innerText || button.ariaLabel}" leaves its foot`)
       }
     }
@@ -112,6 +113,13 @@ export async function growTheWindow(calendar, name) {
     await page.keyboard.press('Escape')
     await expect(window.getByRole('listbox')).toHaveCount(0)
     await expect(window, 'Escape closes the lists, not the window').toBeVisible()
+  }
+  if (await calendar.day.isVisible()) {
+    await calendar.day.click()
+    await expect(calendar.daysToChoose).toBeVisible()
+    await expectInside(page, `${name}, the days of a month`)
+    await page.keyboard.press('Escape')
+    await expect(calendar.daysToChoose).toHaveCount(0)
   }
   await calendar.moreFields()
   if (await calendar.note.isVisible()) {

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { placeOf, zoomOf } from '../ui/box.js'
 
 const NARROW_BELOW = 680
 const WIDE_FROM = 1040
@@ -32,7 +33,7 @@ const heightOfKeyboard = (page, screen) => {
   if (isZoomed) {
     return 0
   }
-  const hidden = page.getBoundingClientRect().bottom - screen.offsetTop - screen.height
+  const hidden = placeOf(page).bottom - (screen.offsetTop + screen.height) / zoomOf(page)
   return Math.max(0, Math.round(hidden))
 }
 

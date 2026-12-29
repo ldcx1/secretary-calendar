@@ -12,6 +12,9 @@ const FIRST_PORT = Number(process.env.CALENDAR_TEST_PORT || 9200)
 export const TODAY = '2026-12-24'
 export const [MON, TUE, WED, FRI, SAT, SUN] = [21, 22, 23, 25, 26, 27].map(day => `2026-12-${day}`)
 
+const drawLarger = scale =>
+  document.addEventListener('readystatechange', () => (document.documentElement.style.zoom = scale), { once: true })
+
 export const test = base.extend({
   now: [`${TODAY}T10:20`, { option: true }],
   zone: ['Europe/Athens', { option: true }],
@@ -22,6 +25,8 @@ export const test = base.extend({
   host: [null, { option: true }],
   /** null: nobody asks for a password. */
   password: [null, { option: true }],
+  /** The size of the interface in Hermes: it draws the whole page larger or smaller, with the CSS property "zoom". */
+  scale: [1, { option: true }],
 
   samples: [
     async ({}, use) => {
@@ -59,7 +64,8 @@ export const test = base.extend({
     { auto: true },
   ],
 
-  calendar: async ({ page, isMobile, browserName }, use) => {
+  calendar: async ({ page, isMobile, browserName, scale }, use) => {
+    if (scale !== 1) await page.addInitScript(drawLarger, scale)
     await use(new Calendar(page, { phone: isMobile, browserName }))
   },
 })

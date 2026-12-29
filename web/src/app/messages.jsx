@@ -1,5 +1,5 @@
 import { useCallback, useLayoutEffect, useRef, useState } from 'react'
-import { gapOf } from '../ui/box.js'
+import { gapOf, placeOf } from '../ui/box.js'
 
 const MOST_AT_ONCE = 3
 const SECONDS = 6.5
@@ -36,7 +36,7 @@ const fixedButtonsNear = (page, box, left) => {
   const right = left + box.offsetWidth
   return [...page.querySelectorAll(BUTTONS)]
     .filter(element => !box.contains(element) && !element.closest(SCROLLS))
-    .map(element => element.getBoundingClientRect())
+    .map(element => placeOf(element))
     .filter(place => place.width && place.left < right + 8 && place.right > left - 8)
 }
 
@@ -58,10 +58,10 @@ const putMessages = (page, box) => {
     return
   }
   const gap = gapOf(box)
-  const whole = page.getBoundingClientRect()
+  const whole = placeOf(page)
   const hasWindow = !!page.querySelector('.veil')
   const stage = (!hasWindow && page.querySelector('.stage')) || page
-  const middle = stage.getBoundingClientRect()
+  const middle = placeOf(stage)
   const centered = middle.left + (middle.width - box.offsetWidth) / 2
   const left = Math.max(whole.left + gap, Math.min(centered, whole.right - gap - box.offsetWidth))
 
