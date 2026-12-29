@@ -318,6 +318,24 @@ class OddFiles(Case):
             ],
         )
 
+    def test_a_colon_inside_quotes(self):
+        zone = "(UTC-05:00) Eastern Time (US & Canada)"
+        found = importer.look(
+            self.cal,
+            ics_file(
+                (
+                    f'DTSTART;TZID="{zone}":20261228T100000',
+                    'SUMMARY;LANGUAGE="broken:Call "Ana"',
+                    'DESCRIPTION;ALTREP="data:text/html,%3Cb%3E":Bring: the plan',
+                )
+            ),
+        )
+        self.assertEqual(
+            [(row["start"], row["title"], row["note"]) for row in found["rows"]],
+            [("2026-12-28T10:00", 'Call "Ana"', "Bring: the plan")],
+        )
+        self.assertEqual(found["problems"], [f'Call "Ana": unknown time zone {zone}, so it uses Europe/Athens'])
+
     def test_a_rule_counts_its_days_in_its_own_zone(self):
         event = (
             "UID:1",

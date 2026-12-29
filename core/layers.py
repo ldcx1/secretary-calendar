@@ -35,9 +35,9 @@ def blocks(cal, start, end):
             problems.append(f"{name}: its repeats take too long to count")
             return
         try:
-            dates, left_out = read_dates()
+            dates, missing = read_dates()
             found.extend(_blocks_of(name, color, dates[: limits.MOST_FROM_OUTSIDE]))
-            problems.extend(f"{name}: {words}" for words in _what_is_missing(dates, left_out))
+            problems.extend(f"{name}: {words}" for words in [*missing, *_too_many_in_words(dates)])
         except ics.TooSlow as error:
             too_slow[name] = time.monotonic()
             problems.append(f"{name}: {error}")
@@ -61,11 +61,9 @@ def blocks(cal, start, end):
     return found, problems
 
 
-def _what_is_missing(dates, left_out):
-    if left_out:
-        yield f"{left_out} of its dates cannot be read, or are too long. They are left out"
-    if len(dates) > limits.MOST_FROM_OUTSIDE:
-        yield f"only {limits.MOST_FROM_OUTSIDE} dates are shown, and there are more"
+def _too_many_in_words(dates):
+    is_too_many = len(dates) > limits.MOST_FROM_OUTSIDE
+    return [f"only {limits.MOST_FROM_OUTSIDE} dates are shown, and there are more"] if is_too_many else []
 
 
 def _blocks_of(name, color, dates):
@@ -105,7 +103,7 @@ def _open_file(path, start, end, cal):
 
 
 def _dates(data, start, end):
-    """The dates of a JSON file from start to the day before end, and the number of the ones that are left out."""
+    """The dates of a JSON file from start to the day before end, and what is wrong with the others: see ics.events."""
     found = []
     left_out = 0
     for entry in data.get("dates", [])[:MOST_DATES]:
@@ -117,7 +115,7 @@ def _dates(data, start, end):
         if begin[:10] < str(end) and finish > str(start):
             title = line(entry.get("title"), 200) or "(no title)"
             found.append({"title": title, "start": begin, "end": finish, "all_day": len(begin) == 10})
-    return found, left_out
+    return found, ics.left_out_in_words(left_out)
 
 
 def _times(entry):

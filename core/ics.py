@@ -42,7 +42,8 @@ FIELDS = (
     "CATEGORIES",
 )
 LENGTH = re.compile(r"P(?:(\d+)W)?(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?.*)?")
-ZONE_NAME = re.compile(r'TZID="?([^";:]+)')
+ZONE_NAME = re.compile(r'TZID="?((?<=")[^"]+(?=")|[^";:]+)')  # inside quotes a name can have ; and :
+NAME_WITH_QUOTES = re.compile(r'((?:[^":]++|"[^"]*+")*+):(.*)', re.S)
 
 
 class TooSlow(Wrong):
@@ -126,6 +127,9 @@ def raw_events(text):
     unfolded = re.sub(r"\r?\n[ \t]", "", text)
     for row in re.split(r"\r?\n", unfolded):  # splitlines() also ends a line at U+2028, which can stand in a title
         name, _, value = row.partition(":")
+        is_cut_inside_quotes = name.count('"') % 2
+        if is_cut_inside_quotes and (whole := NAME_WITH_QUOTES.fullmatch(row)):
+            name, value = whole.groups()
         key = name.split(";")[0].upper()
         if part:
             if key == "END" and value.upper() == part:
@@ -154,8 +158,8 @@ def plain(value):
 
 
 def events(text, start, end, zone):
-    """The events of a file from start to the day before end: [{title, start, end, all_day}], and the number of the
-    ones that are left out, because their time cannot be read or does not fit."""
+    """The events of a file from start to the day before end: [{title, start, end, all_day}], and what is wrong with
+    the others, in words for the person."""
     in_file = list(raw_events(text))
     own_days = {}  # one day of a repeat that moved or is cancelled is an event of its own
     for event in in_file:
@@ -164,6 +168,7 @@ def events(text, start, end, zone):
 
     found = []
     left_out = 0
+    unknown_zones = set()
     ends = time.monotonic() + SECONDS_FOR_REPEATS
     first, last = (f"{day:%Y%m%d}" for day in (start - A_DAY_IN_ANOTHER_ZONE, end + A_DAY_IN_ANOTHER_ZONE))
     for event in in_file:
@@ -172,12 +177,23 @@ def events(text, start, end, zone):
         if time.monotonic() > ends:
             raise TooSlow("its repeats take too long to count")
         try:
-            found += _days_of(event, start, end, zone, own_days.get(value_of(event, "UID"), []))
+            days = _days_of(event, start, end, zone, own_days.get(value_of(event, "UID"), []))
         except (Wrong, ValueError, KeyError, OverflowError):
             left_out += 1
+            continue
+        found += days
+        if days and not days[0]["all_day"]:
+            unknown_zones |= _unknown_zone(event)
         if len(found) > limits.MOST_FROM_OUTSIDE:
             break
-    return found, left_out
+    problems = left_out_in_words(left_out)
+    if unknown_zones:
+        problems.append(f"unknown time zone {line(', '.join(sorted(unknown_zones)), 100)}, so it uses {zone}")
+    return found, problems
+
+
+def left_out_in_words(count):
+    return [f"{count} of its dates cannot be read, or are too long. They are left out"] if count else []
 
 
 def _can_be_between(event, first, last):
@@ -185,6 +201,8 @@ def _can_be_between(event, first, last):
     begins = value_of(event, "DTSTART")[:8]
     ends = value_of(event, "DTEND")[:8]
     has_known_end = ends and "RRULE" not in event
+    if not begins.isdigit():
+        return True  # nobody knows when it is, so it counts as left out
     return begins <= last and not (has_known_end and max(begins, ends) < first)
 
 
@@ -256,6 +274,13 @@ def _zone_of_rule(event, zone):
     if value.endswith("Z") and not ZONE_NAME.search(name):
         return "UTC"
     return named_zone(name) or zone
+
+
+def _unknown_zone(event):
+    """{the name of the zone in the start of an event} when nobody knows this zone."""
+    name, value = event["DTSTART"][0]
+    named = ZONE_NAME.search(name)
+    return {named[1]} if named and not value.endswith("Z") and not named_zone(name) else set()
 
 
 def named_zone(name):

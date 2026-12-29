@@ -68,6 +68,27 @@ class Layers(Case):
         no_day = "Dates: 1 of its dates cannot be read, or are too long. They are left out"
         self.assertEqual(problems, ["bad.json: JSONDecodeError", no_day])
 
+    def test_an_office_calendar_with_odd_names_of_zones(self):
+        folder = self.folder / "layers"
+        folder.mkdir()
+        zones = ('"(UTC-05:00) Eastern Time (US & Canada)"', "Customized Time Zone", '"Europe/Lisbon"', '"Broken')
+        meetings = [(f"DTSTART;TZID={zone}:20261224T100000", f"SUMMARY:Meeting {n}") for n, zone in enumerate(zones)]
+        meetings.append(("DTSTART;TZID=tzone://Microsoft/Custom:20261224T100000", "DTEND:20261224T120000"))
+        (folder / "office.ics").write_text(ics_file(*meetings))
+        found, problems = layers.blocks(self.cal, date(2026, 12, 24), date(2026, 12, 25))
+        self.assertEqual(
+            sorted((block["title"], block["start"][11:]) for block in found),
+            [("Meeting 0", "10:00"), ("Meeting 1", "10:00"), ("Meeting 2", "12:00"), ("Meeting 3", "10:00")],
+        )
+        unknown = "(UTC-05:00) Eastern Time (US & Canada), Broken, Customized Time Zone"
+        self.assertEqual(
+            problems,
+            [
+                "office: 1 of its dates cannot be read, or are too long. They are left out",
+                f"office: unknown time zone {unknown}, so it uses Europe/Athens",
+            ],
+        )
+
     def test_only_web_addresses(self):
         for bad in ("file:///etc/passwd", "ftp://x/y", "https://user:pass@host/x"):
             with self.assertRaises(Wrong):
