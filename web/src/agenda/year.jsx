@@ -14,7 +14,7 @@ export function Year() {
   const box = useRef(null)
   const year = day.slice(0, 4)
   const data = useAnswer(() => get('/year', { year }), year)
-  useDropOfPlace(box, (place, dayOfDrop) => arranging?.beAt(place, { first: dayOfDrop }))
+  useDropOfPlace(box, { onDrop: (place, dayOfDrop) => arranging?.beAt(place, { first: dayOfDrop }) })
   if (!data || String(data.year) !== year) {
     return null
   }

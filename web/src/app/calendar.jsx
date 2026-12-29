@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Agenda } from '../agenda/agenda.jsx'
 import { agentName } from '../agent-name.js'
 import { rpc } from '../door.js'
@@ -17,6 +17,17 @@ import { Year } from '../agenda/year.jsx'
 import { useApp } from './context.js'
 import { blockMover } from './move-block.js'
 import { VIEW_NAMES } from './views.js'
+
+/** The words beside a pull. The library does not say when the hand lets a thing from the panel go where no day is. */
+const useHint = () => {
+  const [hint, setHint] = useState(null)
+  useEffect(() => {
+    const letGo = () => setHint(null)
+    addEventListener('pointerup', letGo)
+    return () => removeEventListener('pointerup', letGo)
+  }, [])
+  return [hint, setHint]
+}
 
 function GridView() {
   const app = useApp()
@@ -40,7 +51,7 @@ function GridView() {
     view,
     where,
   } = app
-  const [hint, setHint] = useState(null)
+  const [hint, setHint] = useHint()
   const ghosts = useMemo(() => ghostsOf(shown, moved, refused, data), [shown, moved, refused, data])
 
   const startLater = (line, to, { revert }) => {

@@ -94,6 +94,33 @@ test.describe('with the mouse', () => {
     expect(await partsOf(server, FRI)).toEqual(['00:00 Home', '11:00 Studio', '15:00 Home'])
   })
 
+  test('pull a place onto the head of a day: all of this day', async ({ calendar, server }) => {
+    await calendar.open()
+    const studio = middle(await calendar.placeToTake('Studio').boundingBox())
+    await calendar.pull(studio, middle(await calendar.dayHead(FRI).boundingBox()), {
+      during: () => expect(calendar.hint).toHaveText('Studio: Fri 25 Dec'),
+    })
+    await calendar.expectMessage('Studio: Fri 25 Dec')
+    await expect(calendar.hint).toHaveCount(0)
+    expect(await partsOf(server, FRI)).toEqual(['00:00 Studio'])
+  })
+
+  test('let a place go where no day is: nothing changes, and the words beside the pull go away', async ({
+    calendar,
+    page,
+    server,
+  }) => {
+    await calendar.open()
+    const studio = middle(await calendar.placeToTake('Studio').boundingBox())
+    await calendar.pull(studio, await calendar.slot(FRI, '11:00'), { letGo: false })
+    await expect(calendar.hint).toContainText('Studio')
+    await page.mouse.move(400, 4, { steps: 8 })
+    await page.mouse.up()
+    await expect(calendar.hint).toHaveCount(0)
+    await expect(calendar.panel.getByRole('heading', { name: 'Coming up' })).toBeVisible()
+    expect(await partsOf(server, FRI)).toEqual(['00:00 Home'])
+  })
+
   test('pull the end of a bar: the trip is longer. Pull its middle: it is later', async ({ calendar, server }) => {
     await calendar.open()
     await openJanuary(calendar)
@@ -286,6 +313,20 @@ test(
     expect(await partsOf(server, `${JAN}05`)).toEqual(['00:00 Porto'])
   },
 )
+
+test('hold a place, then pull it onto a day', { tag: '@phone' }, async ({ calendar, server }) => {
+  const chip = async () => middle(await calendar.placeToTake('Home').boundingBox())
+  await calendar.open()
+  await calendar.openPlaces()
+  await calendar.pull(await chip(), middle(await calendar.dayHead(TODAY).boundingBox()))
+  await calendar.expectMessage('Home: Thu 24 Dec')
+  expect(await partsOf(server, TODAY)).toEqual(['00:00 Home'])
+  await calendar.panel.getByRole('button', { name: 'Close', exact: true }).tap()
+  await calendar.view('Month')
+  await calendar.pull(await chip(), await groundOf(calendar, WED))
+  await calendar.expectMessage('Home: Wed 23 Dec')
+  expect(await partsOf(server, WED)).toEqual(['00:00 Home'])
+})
 
 test('with a finger: only this day, and a day with an hour', { tag: '@phone' }, async ({ calendar, page, server }) => {
   await calendar.open()

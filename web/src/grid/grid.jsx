@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef } from 'react'
 import { useApp } from '../app/context.js'
 import { linesOfAgents } from '../boards/lines.js'
+import { headAt, useDropOfPlace } from '../places/drop.js'
 import { dayShort, timeText } from '../time.js'
 import { makeDaysView } from './days-view.js'
 import { eventsOf } from './events.js'
@@ -67,6 +68,12 @@ export function Grid(props) {
   const heldClass = brush ? `holding c-${places[brush.place]?.color || 'gray'}` : ''
   const modeClass = app.arranging ? `arranging ${heldClass}` : ''
   const isTodayVisible = first <= today && today <= last
+
+  useDropOfPlace(box, {
+    below: headAt,
+    onDrop: (place, day) => app.dropPlace(place, { first: day }),
+    onHover: over => props.onHint(over && `${over.place.name}: ${dayShort(over.day)}`),
+  })
 
   useEffect(() => {
     if (!data) {

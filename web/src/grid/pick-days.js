@@ -16,7 +16,7 @@ export const dayAt = (root, { clientX, clientY }) => {
   return day && isDay(day) ? day : null
 }
 
-const markDays = (root, days) =>
+export const markDays = (root, days) =>
   root
     .querySelectorAll('[data-date]')
     .forEach(cell => cell.classList.toggle('picked', days.includes(cell.dataset.date)))
