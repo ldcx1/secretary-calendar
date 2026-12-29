@@ -50,6 +50,10 @@ def read(cal, text):
         if "RDATE" in event:
             problems.append(f"{title}: the file names more single days for it. They are left out")
         entries.append(entry)
+    tasks = len(re.findall(r"^BEGIN:VTODO\s*$", text, re.M | re.I))
+    if tasks:
+        words = f"From a calendar file this import takes only events. Tasks that are left out: {tasks}"
+        problems.insert(0, words)  # the page shows only the first ones
     return entries, problems
 
 

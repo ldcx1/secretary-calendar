@@ -303,6 +303,14 @@ class OddFiles(Case):
         self.assertEqual((found["count"]["new"], len(found["problems"])), (1, 1))
         self.assertIn("more single days", found["problems"][0])
 
+    def test_a_file_of_tasks_says_why_nothing_comes(self):
+        task = "BEGIN:VTODO\r\nUID:1\r\nSUMMARY:Water the plants\r\nEND:VTODO\r\n"
+        found = importer.look(self.cal, ics_file().replace("END:VCALENDAR", f"{task * 2}END:VCALENDAR"))
+        self.assertEqual(
+            (found["count"]["total"], found["problems"]),
+            (0, ["From a calendar file this import takes only events. Tasks that are left out: 2"]),
+        )
+
     def test_a_time_or_a_zone_that_nobody_knows(self):
         no_time = ("UID:1", "SUMMARY:Party", "DTSTART:soon")
         far_away = ("UID:2", "SUMMARY:Call", "DTSTART;TZID=Mars/Base:20261228T100000", "DURATION:PT1H")
