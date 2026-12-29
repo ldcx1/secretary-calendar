@@ -1,4 +1,5 @@
 import { middle } from '../browser/calendar.js'
+import { dayAfter } from '../browser/server.js'
 import { API, AWAY, expect, PHONE, test } from './fixtures.js'
 
 // The page inside the page of Hermes: the styles of Hermes must not change it, and nothing may lie over it.
@@ -97,6 +98,35 @@ test('pull a task to another hour, and take it back', async ({ backend, calendar
   expect(await start()).toBe(before)
 })
 
+const partsOf = async (backend, day) => {
+  const { places } = await backend.call('GET', `/range?from=${day}&to=${dayAfter(day)}`)
+  return places[day].parts
+}
+
+const idOf = async (backend, name) => {
+  const { places } = await backend.call('GET', '/start')
+  return places.find(place => place.name === name).id
+}
+
+test('pull a place from the side onto a day, and take it back', async ({ backend, calendar, today }) => {
+  const before = await partsOf(backend, today)
+  await calendar.open()
+  const chip = middle(await calendar.placeToTake('Studio').boundingBox())
+  await calendar.pull(chip, middle(await calendar.dayHead(today).boundingBox()))
+  await calendar.expectMessage('Studio: ')
+  expect(await partsOf(backend, today)).toEqual([['00:00', await idOf(backend, 'Studio')]])
+  await calendar.undo()
+  await calendar.expectMessage('Undone')
+  expect(await partsOf(backend, today)).toEqual(before)
+})
+
+test('the feed needs its own server, and the settings say so', async ({ backend, calendar }) => {
+  await calendar.open()
+  await calendar.settings('Feed and layers')
+  await expect(calendar.window).toContainText('In Hermes this needs the small feed server: see docs/settings.md')
+  await backend.call('PUT', '/feed', { on: false })
+})
+
 for (const [why, answer] of Object.entries(AWAY)) {
   test(`${why}: the words of the message are for a person`, async ({ calendar, page, problems }) => {
     await calendar.open()
@@ -169,5 +199,24 @@ test.describe('on a phone', () => {
     await calendar.save()
     await calendar.expectMessage('Saved: Review the contract')
     expect((await backend.task('Review the contract')).start.slice(11)).toBe(seen)
+  })
+
+  test('touch a place, the first day and the last day: a trip', async ({ backend, calendar, page, today }) => {
+    const last = dayAfter(dayAfter(today))
+    const touch = async day => {
+      const { x, y, width, height } = await calendar.cell(day).boundingBox()
+      await page.touchscreen.tap(x + width / 2, y + height - 9)
+    }
+    await calendar.open()
+    await calendar.view('Month')
+    await calendar.openPlaces()
+    await calendar.placeToTake('Studio').tap()
+    await touch(today)
+    await touch(last)
+    await calendar.expectMessage('Studio: ')
+    const { stays } = await backend.call('GET', '/places')
+    const trip = stays.find(stay => stay.first === today && stay.last === last)
+    expect(trip?.place).toBe(await idOf(backend, 'Studio'))
+    await backend.call('POST', `/stay/${trip.id}/remove`)
   })
 })

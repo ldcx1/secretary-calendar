@@ -141,6 +141,21 @@ export class Calendar {
     return this.page.locator('.proposal')
   }
 
+  /** A day of the month, not its head: the free ground below it. */
+  cell(day) {
+    return this.grid.locator(`.cl[data-date="${day}"]`)
+  }
+
+  /** The buttons with the places: in the panel at the side, and in the mode "Places". */
+  placeToTake(name) {
+    return this.panel.getByRole('group', { name: 'Take a place' }).getByRole('button', { name, exact: true })
+  }
+
+  /** What the mode "Places" shows from a day to a day. */
+  bar(name) {
+    return this.seen(this.grid.locator('.ev.stay', { hasText: name }))
+  }
+
   button(name, options) {
     return this.page.getByRole('button', { name, ...options })
   }
@@ -210,6 +225,13 @@ export class Calendar {
     await expect(box).toBeChecked({ checked: !on })
     await box.locator('..').click()
     await expect(box).toBeChecked({ checked: on })
+  }
+
+  /** The mode in which you say where you will be. */
+  async openPlaces() {
+    if (this.phone) await this.menu('Change where you are')
+    else await this.button(/^Places: /).click()
+    await expect(this.panel.getByRole('heading', { name: 'Places' })).toBeVisible()
   }
 
   async closeWindow() {

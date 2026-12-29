@@ -67,27 +67,26 @@ test('after a pull over some days that you leave, one click on the first day ope
   await expect(calendar.window).toContainText('Monday')
 })
 
-test('"Each week from now on" changes the normal week, and the exception of one day stays', async ({
-  calendar,
-  server,
-}) => {
+test('"Each Friday" changes the normal week, and the exception of one day stays', async ({ calendar, server }) => {
   await calendar.open()
   await calendar.dayHead(FRI).click()
-  await calendar.window.getByText('Each week from now on').click()
+  await calendar.window.getByRole('radio', { name: 'Each Friday' }).click()
   await calendar.window.getByRole('radio', { name: 'Studio' }).click()
+  await calendar.save()
   await expect(calendar.dayHead(FRI)).toContainText('Studio')
   expect(await placesOf(server, '2027-01-01')).toEqual(['00:00 Studio'])
   expect(await placesOf(server, TUE)).toEqual(['00:00 Client'])
 })
 
-test('"Each week from now on" for a day to come: the days before it stay', async ({ calendar, page, server }) => {
-  const [before, chosen, after] = [FRI, dayAfter(FRI, 7), dayAfter(FRI, 14)]
+test('"Each Friday" for a day to come: the days before it stay', async ({ calendar, page, server }) => {
+  const [before, chosen, after] = [FRI, dayAfter(FRI, 7), dayAfter(FRI, 49)]
   const placeBefore = await placesOf(server, before)
   await calendar.open()
   await page.keyboard.press('Shift+ArrowRight')
   await calendar.dayHead(chosen).click()
-  await calendar.window.getByText('Each week from now on').click()
+  await calendar.window.getByRole('radio', { name: 'Each Friday' }).click()
   await calendar.window.getByRole('radio', { name: 'Studio' }).click()
+  await calendar.save()
   await expect(calendar.dayHead(chosen)).toContainText('Studio')
   expect(await placesOf(server, after)).toEqual(['00:00 Studio'])
   expect(await placesOf(server, before)).toEqual(placeBefore)
