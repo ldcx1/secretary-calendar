@@ -11,7 +11,7 @@ LISTS = {
     "Travel": {"color": "cyan"},
     "Novel": {"color": "pink"},
 }
-PLACES = {"Home": "green", "Studio": "blue", "Client": "orange"}
+PLACES = {"Home": "green", "Studio": "blue", "Client": "orange", "Porto": "cyan"}
 WEEK_OF_PLACES = (
     {"00:00": "Studio"},
     {"00:00": "Home"},
@@ -83,6 +83,16 @@ class Sample:
         self.cal.set_week([parts(day) for day in WEEK_OF_PLACES], first_week, self.who)
         self.cal.set_places([self.day(1)], parts({"00:00": "Client"}), self.who)
         self.cal.set_places([self.day(9)], parts({"00:00": "Home", "13:00": "Studio"}), self.who)
+        self.add_other_times()
+
+    def add_other_times(self):
+        """A trip, and three weeks that begin later in the studio."""
+        self.be_at("Porto", self.today + timedelta(days=12), 5)
+        self.be_at("Studio", self.monday + timedelta(weeks=4), 19, hours=["11:00", "19:00"], weekdays=[0, 1, 2, 3, 4])
+
+    def be_at(self, place, first, days, **more):
+        last = first + timedelta(days=days - 1)
+        self.cal.be_at({"place": self.places[place], "first": str(first), "last": str(last), **more}, self.who)
 
     def add_lists(self):
         folders = {None: None, "Work": self.add_simple("folder", name="Work")}

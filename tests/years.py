@@ -40,7 +40,7 @@ class Years:
         self.dice = random.Random(7)
         self.today = cal.now().date()
         self.first_day = self.today - timedelta(days=DAYS_BACK)
-        self.rows = {table: [] for table in ("item", "occ", "focus", "place_day", "change")}
+        self.rows = {table: [] for table in ("item", "occ", "focus", "place_day", "stay", "change")}
         self.numbers = 0
         self.lists = []
         self.places = []
@@ -53,6 +53,7 @@ class Years:
         self._add_repeats()
         self._add_things_without_a_day()
         self._add_special_days()
+        self._add_stays()
         self._add_changes()
         self._write()
 
@@ -186,6 +187,20 @@ class Years:
             details["year"] = 1950 + number
             first = day.replace(year=1950 + number, day=min(day.day, 28))
             self._item(f"Person {number + 1}", first, kind="special", special=details, minutes=None)
+
+    def _add_stays(self):
+        """Each three weeks a trip of some days, and in each spring three months with other hours."""
+        trip = [self._parts([["00:00", 2]])] * 7
+        late = [self._parts([["00:00", 0], ["11:00", 1], ["19:00", 0]])] * 5 + [None] * 2
+        first_days = clock.days(self.first_day, self.today + timedelta(days=DAYS_AHEAD))
+        for number, first in enumerate(day for day in first_days if (day - self.first_day).days % 21 == 0):
+            self._add_stay(first, 3 + number % 9, trip)
+            if first.month == 3 and first.day <= 21:
+                self._add_stay(first, 90, late)
+
+    def _add_stay(self, first, days, week):
+        row = {"id": self._new_id(), "name": "", "first": str(first), "last": str(first + timedelta(days=days - 1))}
+        self.rows["stay"].append({**row, "week": json.dumps(week), "ord": len(self.rows["stay"])})
 
     def _add_changes(self):
         """The list of changes is full: each one moved or closed one item."""
