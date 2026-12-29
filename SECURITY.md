@@ -205,7 +205,7 @@ What stands here is also so for each other person who can write into the copy, f
 | An import | 20 MB, 50 000 entries, 5000 of them in one week, 20 000 days that moved or do not take place, 2 seconds to count its repeats |
 | Subtasks | 5 levels, and no circle |
 | Tasks and events | 50 000 |
-| Habits, lists, places | 300, 300, 60 |
+| Habits, lists, places, times at another place | 300, 300, 60, 500 |
 | One look at the calendar | 400 days and 20 000 entries. A repeat without an end stops there. The page says when some are missing |
 | One proposal | 50 changes, 200 000 letters, and 100 subtasks that one "Done" closes too |
 | Changes with an undo | The last 5000 of you, and the last 5000 of all others |
@@ -223,7 +223,8 @@ SQL gets each value as a parameter. The names of tables and columns come from fi
   a terminal of the same agent can. Give the agent that reads your calendar only what it needs.
 - **An administrator** of the machine, or a person with your Hermes login.
 - **Another plugin.** All plugins of Hermes run in one process and in one page. A bad one can read all.
-- **The feed.** Its address is a password. A program that reads it can store or pass on what it gets.
+- **The feed.** Its address is a password. A program that reads it can store or pass on what it gets. It says where you are on the days that
+  differ from your normal week, so also when you are away. **Settings, Feed and layers, Your places in it** switches this off.
 - **The server without Hermes** speaks HTTP and has one password. Put a proxy with HTTPS before it. The 5 tries in a minute
   count for all callers together, so a stranger can keep you from a new sign-in. A browser that is signed in goes on.
   `--no-login` is only for a test: the program then listens only on `127.0.0.1`. Everybody with an account on this computer can use

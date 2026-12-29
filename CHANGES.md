@@ -3,9 +3,23 @@
 One part for each version. A line that begins with **Breaks** can stop a program with a key, a host or an AI program that worked before. It
 says what to do. Without such a line, all of them go on.
 
-## Next version
+## 0.3.0
 
+The API stays the same and gets more. The form of the data is a new one (form 3). The first start changes it by itself and keeps a copy,
+`data-before-3.db`. Version 0.2.0 does not open the new form, and says so: [the way back](docs/data.md).
+
+- **Your places can change for a day, some weeks or a month.** Press "Places" or the key `O`, take a place, and sweep over the days or the hours. On a
+  phone: touch the place, the first day and the last day. Or write `home 3 to 17 January`. A trip is one bar with a name: pull it, make it longer
+  or remove it, and your normal week is there again. [How it works](docs/calendar.md#places).
+- Such a time knows the habits and tasks that need another place, and can skip a habit until you are back.
+- The view of the year has the places too.
+- Agents and programs with a key can propose where you will be. It always waits for your yes.
+- **Your places are in the feed.** The days that differ from your normal week have a line with your places. **Does somebody else read your feed? Then
+  this person sees when you are away.** You can switch it off: Settings, Feed and layers, "Your places in it".
+- With `CALENDAR_FEED_ADDRESS`, the settings show the whole address of the feed: [Settings outside the page](docs/settings.md).
+- In the copy in Google a trip is one long line. A day with two places has the title "Home, from 13:00 Office".
 - When you choose a day, Saturday and Sunday have a soft colour.
+- A long thing that begins before the days on the page has its full height at the top. To pull something in the month makes no error in the browser.
 
 ## 0.2.0
 

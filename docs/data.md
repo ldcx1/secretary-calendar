@@ -23,8 +23,8 @@ open.
   that you removed later works again. Look at **Settings, Programs**.
 - **Upgrade:** Hermes looks one time a day for a new version, and installs it by itself. `hermes plugins update secretary-calendar` does it at once.
   Then start Hermes again, because a part of it can still use the old version. Start each other program with the calendar again too, for
-  example one that uses [MCP](mcp.md). If the form of the data changes, the plugin first makes a copy: `data-before-2.db` is from before
-  form 2.
+  example one that uses [MCP](mcp.md). If the form of the data changes, the plugin first makes a copy: `data-before-3.db` is from before
+  form 3.
 - **Agents (profiles) with a plugin folder of their own:** each one gets the new version alone, maybe hours later. All of them use one calendar.
   So after a change of the form, an agent with the older version cannot open the data, and says so, until it has the new version too.
 - **Back to an older version:** it does not open newer data, and says so. Restore the copy that the upgrade made. What you wrote

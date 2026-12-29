@@ -36,6 +36,7 @@ send data to another server, or bring data in.
 - **`kind`** of an item is `task`, `event`, `note` or `special`.
 - **`color`** is one of `red orange amber green teal cyan blue violet pink gray`.
 - **`rrule`** is a repeat as in RFC 5545: `FREQ=WEEKLY;BYDAY=MO`.
+- **A stay** is a time with other places than in the normal week, from a day to a day: a trip, or three weeks with other hours.
 - **`change`** in an answer is the number of the change in the list "Changes".
 - **The years** go from 1601 to 2199. One entry is at most 60 days long with hours, and 730 days with whole days.
 
@@ -65,7 +66,7 @@ days come first.
 | `GET /week` | read | `?day=2026-12-24` | `days`: the places of the normal week, from Monday |
 | `GET /places` | read | | What differs from the normal week from today on: `stays`, and `days` that differ alone |
 | `GET /places/words` | read | `?text=home 3 to 17 January` | `place`, `first`, `last`, `hours`, `weekdays`, and in `unknown` the words that are left. It changes nothing |
-| `GET /stay/{id}` | read | | `stay`, `days` (the ones in it that differ alone), `on_top` (shorter stays), `elsewhere` (what needs another place) |
+| `GET /stay/{id}` | read | | `stay` (`null` when it is not there any more), `days` (the ones in it that differ alone), `on_top` (shorter stays), `elsewhere` (what needs another place, with its `places`) |
 | `GET /special` | read | | `cards`: the special days that come |
 | `POST /special` | read | The fields of a special day | What it would be: `day`, `years`, `words`. It saves nothing |
 | `GET /quick` | read | `?text=Call Ana tomorrow 15:00 30m` | How the calendar reads this line: `title`, `day`, `time`, `minutes`, `rrule`, `tags` |
@@ -92,6 +93,7 @@ A change is one of these. `why` is optional in each one: a short reason that the
 | Give a time, or another length to a task with an hour | `{"do": "place", "owner": "item:3f2a...", "key": null, "start": "2026-12-24T18:00", "end": "2026-12-24T18:15"}`. Or `minutes` in the place of `end` |
 | Better words | `{"do": "edit", "owner": "item:3f2a...", "set": {"title": "...", "add_to_note": "..."}}`. Also `note` (not together with `add_to_note`), `tags`, `minutes` (only for a task without an hour), `priority`, `steps`, `special` |
 | Done | `{"do": "done", "owner": "item:3f2a...", "key": null}`. The open subtasks are done too, and the person sees their titles |
+| Another place | `{"do": "stay", "place": "Lake house", "first": "2027-01-04", "last": "2027-01-08"}`. `place` is a name, an id or `no place`. For one that is not there yet: `new_place`. Also `hours` (`["11:00", "19:00"]`) and `weekdays` (`[0, 1]` is Monday and Tuesday). With the `id` of a stay it changes that one, and with `"remove": true` it takes it away |
 
 `key` is a day only for a habit or a task that repeats.
 
@@ -156,7 +158,7 @@ answer was lost: it stays one item.
 | `POST /reminders` | person | Send one to try it |
 | `GET /google` | person | The state of the copy in Google |
 | `POST /google` | person | The answer to a question of the copy |
-| `GET /feed` | person | The secret address of the feed |
+| `GET /feed` | person | The secret of the feed, and in `address` the server that `CALENDAR_FEED_ADDRESS` names. `problem` says why it cannot be used |
 | `PUT /feed` | person | Make a new one, or switch it off |
 | `POST /import/look` | person | Look into a file |
 | `POST /import/run` | person | Import it |

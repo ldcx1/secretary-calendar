@@ -2,10 +2,12 @@
 
 ![The week inside Hermes](week.png)
 
-In a chat: "What is on Saturday?", "Find a time for the kitchen lamp", "Move all of Friday to next week". The agent has
+In a chat: "What is on Saturday?", "Find a time for the kitchen lamp", "Move all of Friday to next week", "I am at the lake from 14 to 28
+January". The agent has
 six tools: `calendar_show`, `calendar_tasks`, `calendar_task`, `calendar_plan`, `calendar_change`, `calendar_undo`.
 It proposes, and the proposal waits in the calendar. In the settings of a list you can permit agents to write directly
-into this list. That is off at the start. No tool deletes.
+into this list. That is off at the start. No tool deletes. Where you are has no list, so a change of your places always waits for
+your yes.
 
 ## The boards of the agents
 

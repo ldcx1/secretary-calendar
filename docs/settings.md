@@ -12,6 +12,7 @@ All are optional. They are environment variables of Hermes.
 | `CALENDAR_NTFY_TOKEN` | The same for your ntfy server. Without it: `ntfy-token` beside the data |
 | `CALENDAR_REMINDERS` | `off`: another program sends the reminders |
 | `CALENDAR_GOOGLE_TOKEN` | The file with the key for the copy in Google. Without it: `google-token` beside the data |
+| `CALENDAR_FEED_ADDRESS` | Where the feed server answers, for example `https://calendar.example.org`. The settings then show the whole address of the feed |
 
 **Reminders** come in the page when it is open. For your phone there are two ways, in **Settings, Reminders**. This program
 sends them, not the model. So they come on time when the model is off or slow.
@@ -40,6 +41,12 @@ python3 -m core.serve --feed-only \
 ```
 
 It answers only to `/feed/<secret>.ics` and sends the reminders. Put your proxy with HTTPS before it, and set
-`CALENDAR_REMINDERS=off` for Hermes. The secret is in the settings, below "Feed and layers".
+`CALENDAR_REMINDERS=off` for Hermes. The secret is in the settings, below "Feed and layers". Hermes does not know the name of your proxy. When
+you set `CALENDAR_FEED_ADDRESS=https://calendar.example.org` for it, the settings show the whole address, ready to copy. Without it you put
+your name and the `/feed/<secret>.ics` of the settings together. Give only `http` or `https` and the name, and no password.
+
+**Your places in the feed.** A trip is one long line with its name at the top of its days. A day that differs from your normal week has its places
+there, for example "Office, from 14:00 Home". These lines do not make you busy. The other days have none, so your phone stays quiet. **Settings,
+Feed and layers, Your places in it** changes this to each day, or to no places. Everybody who reads the feed then knows where you are.
 
 **Other programs** come in with a key, but not at the address of Hermes: [A program with a key](keys.md#in-hermes).

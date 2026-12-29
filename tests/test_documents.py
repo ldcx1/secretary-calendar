@@ -11,8 +11,9 @@ import subprocess
 import sys
 import threading
 import unittest
+from datetime import datetime
 
-from core import VERSION, api, propose, serve
+from core import VERSION, api, propose, quick_places, serve
 from core.calendar import Calendar
 from tests import contract
 from tests.base import Case
@@ -196,3 +197,14 @@ class Words(unittest.TestCase):
                 titles = re.findall(r"^#+ (.*)$", other, re.M)
                 anchors = [re.sub(r"[^\w -]", "", title).strip().lower().replace(" ", "-") for title in titles]
                 self.assertIn(anchor, anchors, f"{file.name}: {target}#{anchor}")
+
+    def test_the_words_for_a_place(self):
+        [line] = re.findall(r"^Or write it into the line: (.*?)\. A name", document("docs/calendar.md"), re.S | re.M)
+        places = [{"id": "home", "name": "Home"}, {"id": "office", "name": "Office"}]
+        examples = re.findall(r"`(.*?)`", line)
+        self.assertEqual(len(examples), 3)
+        for example in examples:
+            with self.subTest(example=example):
+                found = quick_places.read(example, datetime(2026, 12, 24, 10, 20), places)
+                self.assertTrue(found["place"] and found["last"])
+                self.assertIsNone(found["unknown"])

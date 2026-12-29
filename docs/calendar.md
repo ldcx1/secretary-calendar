@@ -1,7 +1,8 @@
 # What it does
 
 - **The background of a day is the place where you must be.** Home, office, a client: a soft colour and the name beside
-  the date, in each view. It takes no space from your tasks. You set a normal week and change single days.
+  the date, in each view. It takes no space from your tasks. You set a normal week. For a trip, for some weeks with other
+  hours or for one afternoon you [pull a place onto the calendar](#places).
 - **A new task asks for the time.** Time and length come first, with free hours to tap. "No time" is one key.
 - **A habit has a length and a time.** It is a real block in the day, not a small mark. You can move, shorten or skip
   it on one day. "Other things may be inside" makes it a frame, for example the hours of a job: your tasks and meetings
@@ -34,6 +35,7 @@ a phone view; keys (press `?`).
 | You see | It is |
 |---|---|
 | The colour and the name at the top of a day | The place of the day. Two colours: you change the place at this hour |
+| A thin coloured bar over some days, with a name | You are at another place on these days, or at other hours. Tap it to change it |
 | A block with a ring | A task. Tap the ring when it is done |
 | A block with a bar at its left | An event |
 | A round block with a thick ring | A habit |
@@ -49,6 +51,36 @@ a phone view; keys (press `?`).
 | On a phone: a letter on a day of the month | The place of the day. The names stand below the month |
 
 Is a sign new to you? Point at the block with the mouse, or tap it: the words are there.
+
+## Places
+
+Your normal week says where you are on each day. All that differs from it lies on it, for example two weeks at the sea. When you take that away,
+the normal week is there again.
+
+**Press "Places"** at the top, or the key `O`. On a phone: "Change" below the month, or "Change where you are" in the menu. The tasks get pale
+and stay where they are, and your places stand ready. Then there are four ways, in each view from the day to the year:
+
+| You want | With a mouse or a trackpad | With a finger |
+|---|---|---|
+| Some days at another place | Click the place, then sweep over the days | Touch the place, the first day, the last day |
+| Some hours of one day | Click the place, then sweep over the hours | Touch the place, then the hour. Set the end in the card |
+| Some weeks with other hours | Click the place, sweep from the first hour of the first day to the last hour of the last day. Then choose how many weeks | Touch the place and the days. Set the hours, the days of the week and the weeks |
+| One day, quickly | Pull the place from the list at the side onto the day | Hold the place, then pull it onto the day |
+
+Or write it into the line: `home 3 to 17 January`, `office 11 to 19 Mon to Fri for 3 weeks`, `home Thursday until 14:00`. A name that you do not have
+yet makes a new place. With a keyboard: the fields "First day" and "Last day" do the same as a sweep. You can also ask your agent: it
+proposes, and you say yes.
+
+**You think again.** Each of these times is one bar. Pull it to other days, pull its edge, or tap it: the card has the days, the hours, another
+place, a name and the bin. The list "Planned" shows all of them from today on. Each change has an undo.
+
+**What lies on what.** A longer time lies below a shorter one, and one day lies on top. So it does not matter what you plan first: three
+days in the city stay when you put a month at the sea around them. The card of the longer time names these days, and "Take in" gives them to it.
+
+**What does not fit.** The card names the habits and tasks that need another place on these days. "Skip" leaves a habit out until you are
+back. When the bar goes away, the habit is there again.
+
+**"Always"** makes the hours of a bar your normal week from its first week on. What was before stays as it was.
 
 **Frames.** A click on the free part or on the title opens the frame. Pull over the free part to make a task there (on a phone:
 hold, then pull). When you move the frame of one day, the things inside stay where they are. In the settings of a frame you choose
@@ -66,7 +98,7 @@ you turn the lists with the finger. The calendar goes from the year 1601 to 2199
 **A day** opens its month when you click on it. It begins on your first day of the week. The arrow keys, Home and End go through the days,
 Page Up and Page Down through the months, and with Shift through the years. Enter takes the day. You can also write it: `30`, `30 dec`,
 `Dec 30`, `30.12.`, `30/12/2026`, `2026-12-30`, `friday`, `tomorrow`. The day comes before the month. On a phone the pencil opens the
-keyboard.
+keyboard. Saturday and Sunday have a soft colour.
 
 **What you write is not lost.** A form with words asks before it closes. When the page loads again, when the line is lost or when
 your session ends, the form opens again with your words, for three days. They stay in this browser and go away with "Add",

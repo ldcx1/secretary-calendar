@@ -10,7 +10,7 @@ and you say yes** on the page of the calendar.
 | `calendar_tasks` | Finds tasks | read |
 | `calendar_task` | One task with its note and steps | read |
 | `calendar_plan` | Finds times for habits and tasks, with fixed rules | propose |
-| `calendar_change` | Proposes new or changed tasks and events | propose |
+| `calendar_change` | Proposes new or changed tasks and events, and days at another place | propose |
 | `calendar_undo` | Takes back its own last change | write |
 | `calendar_proposals` | Shows what became of its own proposals | propose |
 
