@@ -42,6 +42,9 @@
   position: relative;
   top: -9px;
 }
+.wd .v-time .sh.midnight > * {
+  top: 0;
+}
 .wd .sh > * > * {
   margin-inline: 0 6px;
 }
@@ -87,6 +90,12 @@
   font-size: 12px;
   font-weight: 600;
   z-index: 3;
+}
+.wd .nt.first {
+  translate: none;
+}
+.wd .nt.last {
+  translate: 0 -100%;
 }
 .wd .hd {
   font-weight: 500;

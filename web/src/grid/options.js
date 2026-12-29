@@ -81,6 +81,14 @@ const optionsOf = (settings, now) => ({
   defaultTimedEventDuration: { minutes: settings.length },
 })
 
+// The time of now is as high as 20 minutes. At the two ends of the day, half of it has no place.
+const edgeOfDay = minute => {
+  if (minute < 10) {
+    return 'first'
+  }
+  return minute > 24 * 60 - 10 ? 'last' : ''
+}
+
 const isFullHour = info => /:00(:|$)/.test(info.timeText ?? '') || !info.date?.getUTCMinutes()
 
 const timeOptions = latest => ({
@@ -88,8 +96,9 @@ const timeOptions = latest => ({
   slotLaneClass: info => (isFullHour(info) ? 'sl hour' : 'sl'),
   now: () => `${latest().now}:00Z`,
   nowIndicatorHeaderContent: () => {
-    const withoutHalf = timeText(latest().now).replace(/ .m$/, '')
-    return { domNodes: [element('span', 'nt', withoutHalf)] }
+    const { now } = latest()
+    const withoutHalf = timeText(now).replace(/ .m$/, '')
+    return { domNodes: [element('span', `nt ${edgeOfDay(minuteOf(now))}`, withoutHalf)] }
   },
   datesSet: info => latest().onRange(toDay(info.start), toDay(info.end)),
   moreLinkContent: info => `+${info.num}`,

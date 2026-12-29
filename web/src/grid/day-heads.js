@@ -76,11 +76,13 @@ const cellHead = (info, { app, data, places, agentBoards }) => {
 const placeClassOf = (info, { app, data, places }) =>
   app.start.settings.show.places ? placeClass(data?.places?.[toDay(info.date)], places) : ''
 
-// The hour gives way when the time of now stands on it.
+// The hour gives way when the time of now stands on it. Midnight stands below its line, because above it the grid ends.
 const HEIGHT_OF_NOW = 23 // minutes
+const MIDDLE_OF_MIDNIGHT = 10 // minutes
 const hourClass = (info, now) => {
   const minute = (info.time?.milliseconds ?? 0) / 60000
-  return Math.abs(minute - minuteOf(now)) < HEIGHT_OF_NOW ? 'sh near' : 'sh'
+  const isNear = Math.abs((minute || MIDDLE_OF_MIDNIGHT) - minuteOf(now)) < HEIGHT_OF_NOW
+  return `sh ${minute ? '' : 'midnight'} ${isNear ? 'near' : ''}`
 }
 
 // The calendar library keeps these functions as long as it lives, so `latest` gives the data of now.
