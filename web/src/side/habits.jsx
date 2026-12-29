@@ -1,6 +1,6 @@
 import { useApp } from '../app/context.js'
 import { goalWords, PARTS } from '../habits/words.js'
-import { dayShort, length } from '../time.js'
+import { addDays, dayShort, length } from '../time.js'
 import { Button } from '../ui/button.jsx'
 
 const nameOfDay = new Intl.DateTimeFormat('en-GB', { weekday: 'long', timeZone: 'UTC' })
@@ -10,6 +10,13 @@ const dayName = (day, today) => (day === today ? 'Today' : nameOfDay.format(new 
 const withoutLaterWeeks = habits => {
   const firstWeekOf = id => habits.find(habit => !habit.key && habit.habit === id)
   return habits.filter(habit => habit.key || habit === firstWeekOf(habit.habit))
+}
+
+// The page has more days than you see: it loads those beside them before you scroll there.
+const isVisible = (habit, first, last) => {
+  const begin = habit.day || habit.week
+  const end = habit.day || addDays(habit.week, 6)
+  return begin <= last && end >= first
 }
 
 const blockOf = (habit, today) => ({
@@ -64,8 +71,8 @@ function HabitToPlace({ habit }) {
 }
 
 export function HabitsToPlace() {
-  const { start, data, setOpen } = useApp()
-  const habits = withoutLaterWeeks(data?.to_place || [])
+  const { start, data, first, last, setOpen } = useApp()
+  const habits = withoutLaterWeeks((data?.to_place || []).filter(habit => isVisible(habit, first, last)))
   return (
     <section>
       <h3>

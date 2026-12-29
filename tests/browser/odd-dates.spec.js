@@ -54,7 +54,7 @@ test.describe('a browser on the other side of the world', () => {
   test('it shows the day and the hour of the calendar, not its own', async ({ calendar, page, server }) => {
     await calendar.open()
     await expect(calendar.dayHead(TODAY).locator('.today')).toBeVisible()
-    await expect(calendar.grid.getByText('10:20')).toBeVisible()
+    await expect(calendar.grid.getByText('10:20', { exact: true })).toBeVisible()
     await calendar.write('Buy stamps today 18:00')
     await page.keyboard.press('Enter')
     await expect(calendar.block('Buy stamps', { day: TODAY })).toContainText('18:00')

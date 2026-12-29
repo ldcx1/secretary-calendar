@@ -84,7 +84,7 @@ test('"Each week from now on" for a day to come: the days before it stay', async
   const [before, chosen, after] = [FRI, dayAfter(FRI, 7), dayAfter(FRI, 14)]
   const placeBefore = await placesOf(server, before)
   await calendar.open()
-  await page.keyboard.press('ArrowRight')
+  await page.keyboard.press('Shift+ArrowRight')
   await calendar.dayHead(chosen).click()
   await calendar.window.getByText('Each week from now on').click()
   await calendar.window.getByRole('radio', { name: 'Studio' }).click()

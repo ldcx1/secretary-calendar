@@ -59,6 +59,12 @@
   user-select: none;
   transition: background var(--fast);
 }
+/* The one that goes with the hand */
+.wd > .thing {
+  background: var(--paper);
+  border-radius: var(--r-box);
+  box-shadow: var(--shadow-3);
+}
 .wd .thing .tt {
   display: block;
   font-size: 14px;

@@ -8,8 +8,8 @@ const longDay = day =>
     new Date(day),
   )
 
-/** Nearer to its edge than this, the grid scrolls by itself while you pull. */
-const SCROLLS = 50
+/** Nearer to its edge than this, the grid scrolls by itself while you pull: grid/edge-scroll.js. */
+const SCROLLS = 40
 
 /** A browser that has just started, on a busy computer, needs some seconds for its first page. */
 const FIRST_DRAWING = 20_000 // milliseconds
@@ -21,6 +21,13 @@ const touches = (one, two) =>
   two.x < one.x + one.width - 1 &&
   one.y < two.y + two.height - 1 &&
   two.y < one.y + one.height - 1
+
+/** Something can lie over a block. Playwright would pull it out also to the side, and then other days come. */
+const pullOutUpOrDown = element => {
+  const { left, top, width, height } = element.getBoundingClientRect()
+  const onTop = document.elementFromPoint(left + width / 2, top + height / 2)
+  if (!element.contains(onTop)) element.scrollIntoView({ block: 'center', inline: 'nearest' })
+}
 
 /** The page, as a person sees it: what stands on it, and what a hand does with it. */
 export class Calendar {
@@ -36,6 +43,11 @@ export class Calendar {
   }
 
   // What stands on the page
+
+  /** The page has some more days on both sides of the ones that you see. Nobody can reach what stands on them. */
+  seen(locator) {
+    return locator.and(this.page.locator(':not([inert], [inert] *)'))
+  }
 
   /** A block by its title: a task, an event, a habit or a special day. */
   block(title, { day } = {}) {
@@ -96,6 +108,15 @@ export class Calendar {
 
   get title() {
     return this.window.getByRole('textbox', { name: 'Title' })
+  }
+
+  get day() {
+    return this.window.getByRole('combobox', { name: 'Day', exact: true })
+  }
+
+  /** The days of a month below the field of a day. */
+  get daysToChoose() {
+    return this.window.getByRole('dialog', { name: /: choose$/ })
   }
 
   get time() {
@@ -235,9 +256,15 @@ export class Calendar {
     }, words)
   }
 
+  async clickTitle(block) {
+    const title = block.locator('.tt')
+    await title.evaluate(pullOutUpOrDown)
+    await title.click()
+  }
+
   /** Open the form or the card of a block with a click on its title. */
   async edit(title, options) {
-    await this.block(title, options).first().locator('.tt').click()
+    await this.clickTitle(this.block(title, options).first())
     await expect(this.window).toBeVisible()
   }
 
@@ -292,8 +319,40 @@ export class Calendar {
   /** Scroll so that this hour is the first one that you see. */
   async scrollTo(time) {
     const [hour, minute] = time.split(':').map(Number)
-    await this.scroller.evaluate((el, part) => (el.scrollTop = el.scrollHeight * part), (hour * 60 + minute) / 1440)
+    await this.scroller.evaluate(
+      (el, part) => (el.scrollTop = el.querySelector('.hours').offsetHeight * part),
+      (hour * 60 + minute) / 1440,
+    )
     await this.settled()
+  }
+
+  /** The part of the grid where you see hours: below the heads, and beside the names of the hours. */
+  async hoursArea() {
+    return this.scroller.evaluate(el => {
+      const { right, bottom } = el.querySelector('.corner').getBoundingClientRect()
+      const { left, top } = el.getBoundingClientRect()
+      return { left: right, right: left + el.clientWidth, top: bottom, bottom: top + el.clientHeight }
+    })
+  }
+
+  /** The days that stand on the page, from left to right. */
+  async days() {
+    return this.grid.locator('.ln:not([inert])').evaluateAll(lanes => lanes.map(lane => lane.dataset.date))
+  }
+
+  /** How many pixels the first day is away from the names of the hours. It is 0 when the days stand still. */
+  async offTheEdge() {
+    return this.scroller.evaluate(el => {
+      const edge = el.querySelector('.rail').getBoundingClientRect().right
+      const places = [...el.querySelectorAll('.ln')].map(lane => Math.abs(lane.getBoundingClientRect().left - edge))
+      return Math.min(...places)
+    })
+  }
+
+  /** The days have stopped, and this one is the first of them. */
+  async expectFirstDay(day) {
+    await expect.poll(async () => (await this.days())[0]).toBe(day)
+    await expect.poll(() => this.offTheEdge()).toBeLessThan(0.5)
   }
 
   /** The point of an hour in the column of a day, a little below its line. It must be on the screen: see `scrollTo`. */
@@ -303,9 +362,9 @@ export class Calendar {
     const column = await this.column(day).boundingBox()
     const row = await this.grid.locator(`[data-time="${line}"]`).first().boundingBox()
     const y = row.y + ((minute % 30) / 30) * row.height + 3
-    const screen = await this.scroller.boundingBox()
-    expect(y, `${time} is above what you see`).toBeGreaterThan(screen.y)
-    expect(y, `${time} is below what you see`).toBeLessThan(screen.y + screen.height)
+    const { top, bottom } = await this.hoursArea()
+    expect(y, `${time} is above what you see`).toBeGreaterThan(top)
+    expect(y, `${time} is below what you see`).toBeLessThan(bottom)
     return { x: column.x + column.width / 2, y }
   }
 
@@ -342,8 +401,9 @@ export class Calendar {
   }
 
   async expectThatNothingScrollsAt({ y }) {
-    const { top, bottom, above, below } = await this.scroller.evaluate(el => ({
-      ...el.getBoundingClientRect().toJSON(),
+    if (!(await this.grid.locator('.hours').count())) return
+    const { top, bottom } = await this.hoursArea()
+    const { above, below } = await this.scroller.evaluate(el => ({
       above: el.scrollTop > 0,
       below: el.scrollTop + el.clientHeight < el.scrollHeight - 1,
     }))

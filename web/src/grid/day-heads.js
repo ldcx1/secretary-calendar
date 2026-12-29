@@ -1,6 +1,6 @@
 import { cardsOfDay, dayWords } from '../boards/lines.js'
 import { initialsOf, placeClass, placesOf, placeText } from '../places/place-of-day.js'
-import { dayLong, dayShort, minuteOf, toDay } from '../time.js'
+import { dayLong, dayShort, toDay } from '../time.js'
 import { button, element, icon } from './draw.js'
 import { pickDays } from './pick-days.js'
 import { isInRows } from './views.js'
@@ -76,15 +76,6 @@ const cellHead = (info, { app, data, places, agentBoards }) => {
 const placeClassOf = (info, { app, data, places }) =>
   app.start.settings.show.places ? placeClass(data?.places?.[toDay(info.date)], places) : ''
 
-// The hour gives way when the time of now stands on it. Midnight stands below its line, because above it the grid ends.
-const HEIGHT_OF_NOW = 23 // minutes
-const MIDDLE_OF_MIDNIGHT = 10 // minutes
-const hourClass = (info, now) => {
-  const minute = (info.time?.milliseconds ?? 0) / 60000
-  const isNear = Math.abs((minute || MIDDLE_OF_MIDNIGHT) - minuteOf(now)) < HEIGHT_OF_NOW
-  return `sh ${minute ? '' : 'midnight'} ${isNear ? 'near' : ''}`
-}
-
 // The calendar library keeps these functions as long as it lives, so `latest` gives the data of now.
 export const dayHeads = (latest, root) => {
   const pickable = head => pickDays(head, root, (days, from) => latest().onDays(days, from))
@@ -95,6 +86,5 @@ export const dayHeads = (latest, root) => {
     dayHeaderClass: info => `hd ${isInRows(info.view.type) ? '' : placeClassOf(info, latest())}`,
     dayHeaderContent: info => ({ domNodes: [headOf(info)] }),
     dayCellTopContent: info => ({ domNodes: [pickable(cellHead(info, latest()))] }),
-    slotHeaderClass: info => hourClass(info, latest().now),
   }
 }

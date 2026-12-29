@@ -10,6 +10,7 @@ import { useChanges } from './changes.js'
 import { useMessages } from './messages.jsx'
 import { useOpenWindow } from './open-window.js'
 import { useKeyboardHeight, usePageSize } from './page-size.js'
+import { useShownDays } from './shown-days.js'
 import { useSidePanel } from './side-panel.js'
 import { useWordsOfBefore } from './unsaved.jsx'
 import { showsManyDays } from './views.js'
@@ -17,7 +18,7 @@ import { showsManyDays } from './views.js'
 export const useAppState = page => {
   const [look, setLook] = useStored(door.storage, 'look', 'site')
   const [tab, setTab] = useState('calendar')
-  const [storedView, setView] = useStored(door.storage, 'view', null)
+  const [storedView, storeView] = useStored(door.storage, 'view', null)
   const [picked, setPicked] = useState(new Map())
   const [isChoosing, setChoosing] = useState(false)
   const [query, setQuery] = useState({ when: 'today' })
@@ -28,6 +29,7 @@ export const useAppState = page => {
 
   const messages = useMessages()
   const calendar = useCalendarData(messages.say)
+  const shownDays = useShownDays({ ...calendar, view, setView: storeView, settings: calendar.start?.settings })
   const changes = useChanges({ ...messages, load: calendar.load })
   const agents = useAgents(calendar)
   const windows = useOpenWindow({ page, act: changes.act, folder: calendar.start?.folder })
@@ -51,11 +53,11 @@ export const useAppState = page => {
   }, [picked])
 
   const goDay = day => {
-    calendar.setDay(day)
-    setTab('calendar')
     if (showsManyDays(view)) {
-      setView('day')
+      shownDays.setView('day')
     }
+    shownDays.setDay(day)
+    setTab('calendar')
   }
   const search = () => {
     setQuery({ text: '' })
@@ -79,7 +81,6 @@ export const useAppState = page => {
     tab,
     setTab,
     view,
-    setView,
     picked,
     setPicked,
     isChoosing,
@@ -92,6 +93,7 @@ export const useAppState = page => {
     ...size,
     ...messages,
     ...calendar,
+    ...shownDays,
     ...changes,
     ...agents,
     ...windows,

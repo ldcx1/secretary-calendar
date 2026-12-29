@@ -11,6 +11,7 @@ export const useDragSource = panel => {
     }
     const source = new Draggable(panel.current, {
       itemSelector: '[data-pull]',
+      appendTo: panel.current.closest('.wd'),
       minDistance: 5,
       longPressDelay: 350,
       eventData: node => {

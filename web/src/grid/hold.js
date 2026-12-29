@@ -2,6 +2,7 @@
 // agent. For the calendar library such a block is a background, and it does not move a background. So a mouse or a
 // finger holds the head here, and the grip at the bottom changes the end.
 import { addMinutes, daysBetween, minuteOf, MINUTES_OF_A_DAY, minutesBetween } from '../time.js'
+import { placeOf, pointOf } from '../ui/box.js'
 
 const STEP = 15 // minutes
 const LONG_PRESS = 350 // milliseconds, as in options.js
@@ -15,31 +16,22 @@ const measure = (grip, part, event) => {
   const element = grip.closest('.fr, .rn')
   const lane = grip.closest('.ln')
   const scroller = grip.closest('.roll')
+  const { x, y } = pointOf(event, scroller)
   return {
     element,
     lane,
     lanes: [...scroller.querySelectorAll('.ln')],
-    laneLeft: lane.getBoundingClientRect().left,
     scroller,
-    pixelsOfAMinute: element.getBoundingClientRect().height / minutesBetween(part.start, part.end),
-    x: event.clientX,
-    y: event.clientY + scroller.scrollTop,
-  }
-}
-
-const scrollAtTheEdge = (scroller, y) => {
-  const { bottom, top } = scroller.getBoundingClientRect()
-  if (y > bottom - 36) {
-    scroller.scrollTop += 10
-  } else if (y < top + 24) {
-    scroller.scrollTop -= 10
+    pixelsOfAMinute: placeOf(element).height / minutesBetween(part.start, part.end),
+    x,
+    y: y + scroller.scrollTop,
   }
 }
 
 const laneAt = ({ lane, lanes }, x) => {
   const isUnder = other => {
-    const { left, right } = other.getBoundingClientRect()
-    return left <= x && x < right
+    const { left, right } = placeOf(other)
+    return !other.inert && left <= x && x < right
   }
   return lanes.find(isUnder) || lane
 }
@@ -55,7 +47,7 @@ const pullBlock = (block, grabbed, { minutes, x }) => {
   const later = clamp(minutes, -first, MINUTES_OF_A_DAY - STEP - first)
   const lane = laneAt(grabbed, x)
   const moved = daysBetween(grabbed.lane.dataset.date, lane.dataset.date) * MINUTES_OF_A_DAY + later
-  const right = lane.getBoundingClientRect().left - grabbed.laneLeft
+  const right = lane.offsetLeft - grabbed.lane.offsetLeft
   grabbed.element.style.translate = `${right}px ${later * grabbed.pixelsOfAMinute}px`
   return { start: addMinutes(block.start, moved), end: addMinutes(block.end, moved) }
 }
@@ -69,6 +61,7 @@ const followPull = (pressed, grabbed, { newTime, onHold, onHint, onEnd }) => {
   const isTouch = pressed.pointerType === 'touch'
   let isHeld = false
   let to = null
+  let last = pressed
 
   const turnHold = on => {
     isHeld = on
@@ -79,8 +72,10 @@ const followPull = (pressed, grabbed, { newTime, onHold, onHint, onEnd }) => {
   const timer = isTouch ? setTimeout(() => turnHold(true), LONG_PRESS) : 0
 
   const move = event => {
-    const down = event.clientY + grabbed.scroller.scrollTop - grabbed.y
-    const distance = Math.hypot(event.clientX - grabbed.x, down)
+    last = event
+    const { x, y } = pointOf(event, grabbed.scroller)
+    const down = y + grabbed.scroller.scrollTop - grabbed.y
+    const distance = Math.hypot(x - grabbed.x, down)
     if (!isHeld && isTouch) {
       if (distance > FINGER_SCROLLS_AFTER) {
         stop()
@@ -93,13 +88,14 @@ const followPull = (pressed, grabbed, { newTime, onHold, onHint, onEnd }) => {
       }
       turnHold(true)
     }
-    scrollAtTheEdge(grabbed.scroller, event.clientY)
     const minutes = Math.round(down / grabbed.pixelsOfAMinute / STEP) * STEP
-    to = newTime({ minutes, x: event.clientX })
+    to = newTime({ minutes, x })
     onHint(to)
   }
+  const goWithTheGrid = () => isHeld && move(last)
   const stop = () => {
     clearTimeout(timer)
+    grabbed.scroller.removeEventListener('scroll', goWithTheGrid)
     removeEventListener('pointermove', move)
     removeEventListener('pointerup', letGo)
     removeEventListener('pointercancel', cancel)
@@ -123,6 +119,7 @@ const followPull = (pressed, grabbed, { newTime, onHold, onHint, onEnd }) => {
       cancel()
     }
   }
+  grabbed.scroller.addEventListener('scroll', goWithTheGrid)
   addEventListener('pointermove', move)
   addEventListener('pointerup', letGo)
   addEventListener('pointercancel', cancel)

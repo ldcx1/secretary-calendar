@@ -3,7 +3,7 @@ import { Icon } from '../ui/icon.jsx'
 import { Menu } from '../ui/menu.jsx'
 import { Heading } from './bar.jsx'
 import { useApp } from './context.js'
-import { turnPage, VIEW_NAMES } from './views.js'
+import { VIEW_NAMES } from './views.js'
 
 const FIRST_VIEWS = [
   ['day', 'Day', '1'],
@@ -14,14 +14,14 @@ const FIRST_VIEWS = [
 const MORE_VIEWS = Object.entries(VIEW_NAMES).filter(([view]) => !FIRST_VIEWS.some(([first]) => first === view))
 
 function StepDays() {
-  const { view, day, setDay, now } = useApp()
+  const { turn, setDay, now } = useApp()
   return (
     <span className="step-days">
-      <Button icon="left" label="Back" onClick={() => setDay(turnPage(view, day, -1))} />
+      <Button icon="left" label="Back" onClick={() => turn(-1)} />
       <Button kind="line" onClick={() => setDay(now.slice(0, 10))}>
         Today
       </Button>
-      <Button icon="right" label="Forward" onClick={() => setDay(turnPage(view, day, 1))} />
+      <Button icon="right" label="Forward" onClick={() => turn(1)} />
     </span>
   )
 }

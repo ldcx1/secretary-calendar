@@ -1,15 +1,15 @@
 import dayGrid from 'fullcalendar/daygrid'
-import interaction from 'fullcalendar/interaction'
 import theme from 'fullcalendar/themes/classic'
 import timeGrid from 'fullcalendar/timegrid'
-import { clockOf, minuteOf, timeText, toDay } from '../time.js'
+import { timeText, toDay } from '../time.js'
 import { agentLine } from './agent-line.js'
 import { blockContent } from './block-content.js'
 import { blockWords, signWords } from './block-words.js'
 import { element } from './draw.js'
 import { hostContent } from './host-content.js'
+import interaction from './interaction.js'
 import { makeHint, pointerOptions } from './pointer.js'
-import { isInRows, OWN_VIEWS, VIEWS } from './views.js'
+import { daysAhead, isInRows, OWN_VIEWS, VIEWS } from './views.js'
 
 const FIXED = {
   plugins: [theme, interaction, timeGrid, dayGrid],
@@ -19,15 +19,13 @@ const FIXED = {
   headerToolbar: false,
   footerToolbar: false,
   height: '100%',
-  expandRows: true,
   allDayText: '',
 
   nowIndicator: true,
-  scrollTimeReset: false,
+  dragScroll: false, // edge-scroll.js
   slotDuration: '00:30:00',
   snapDuration: '00:15:00',
-  slotMinHeight: 28,
-  slotHeaderInterval: '01:00',
+  slotHeaderContent: '', // rail.jsx
   eventTimeFormat: { hour: '2-digit', minute: '2-digit', hour12: false },
 
   editable: true,
@@ -52,15 +50,18 @@ const FIXED = {
 }
 
 const CLASSES = {
+  tableHeaderClass: 'heads',
+  tableBodyClass: 'below',
   allDayDividerClass: 'rule',
   dayHeaderDividerClass: 'rule',
   slotHeaderDividerClass: 'rule',
   nowIndicatorLineClass: 'nl',
   nowIndicatorDotClass: 'nd',
-  nowIndicatorHeaderClass: 'nh',
   eventInnerClass: 'in',
   dayCellTopClass: 'ct',
   dayCellTopInnerClass: 'ct',
+  dayCellInnerClass: 'ci',
+  dayCellBottomClass: 'cb',
   dayHeaderInnerClass: 'hi',
   dayLaneClass: 'ln',
   dayLaneInnerClass: 'lane',
@@ -71,23 +72,10 @@ const CLASSES = {
 // For us Monday is 0, for the library it is 1.
 export const firstDayOf = settings => (settings.first_day + 1) % 7
 
-const HALF_AN_HOUR = 30
-const optionsOf = (settings, now) => ({
+const optionsOf = settings => ({
   firstDay: firstDayOf(settings),
-  // At night the line of now is above the start of your day.
-  scrollTime: `${clockOf(Math.max(0, Math.min(minuteOf(settings.day_start), minuteOf(now)) - HALF_AN_HOUR))}:00`,
-  slotHeaderFormat:
-    settings.clock === 12 ? { hour: 'numeric', hour12: true } : { hour: '2-digit', minute: '2-digit', hour12: false },
   defaultTimedEventDuration: { minutes: settings.length },
 })
-
-// The time of now is as high as 20 minutes. At the two ends of the day, half of it has no place.
-const edgeOfDay = minute => {
-  if (minute < 10) {
-    return 'first'
-  }
-  return minute > 24 * 60 - 10 ? 'last' : ''
-}
 
 const isFullHour = info => /:00(:|$)/.test(info.timeText ?? '') || !info.date?.getUTCMinutes()
 
@@ -95,12 +83,7 @@ const timeOptions = latest => ({
   viewClass: info => (isInRows(info.view.type) ? 'v-rows' : 'v-time'),
   slotLaneClass: info => (isFullHour(info) ? 'sl hour' : 'sl'),
   now: () => `${latest().now}:00Z`,
-  nowIndicatorHeaderContent: () => {
-    const { now } = latest()
-    const withoutHalf = timeText(now).replace(/ .m$/, '')
-    return { domNodes: [element('span', `nt ${edgeOfDay(minuteOf(now))}`, withoutHalf)] }
-  },
-  datesSet: info => latest().onRange(toDay(info.start), toDay(info.end)),
+  datesSet: info => latest().onRange(toDay(info.start), toDay(info.end), { ahead: daysAhead(info.view.type) }),
   moreLinkContent: info => `+${info.num}`,
   moreLinkHint: count => `Show ${count} more`,
 })
@@ -138,7 +121,7 @@ const blockClass = (info, picked) => {
     count === 'today' ? 'now' : '',
     block.conflict ? 'clash' : '',
     lies || '',
-    info.isDragging || info.isResizing ? 'drag' : '',
+    info.isDragging || info.isResizing || info.isMirror ? 'drag' : '',
     picked.has(event.id) ? 'chosen' : '',
   ].join(' ')
 }
@@ -195,17 +178,17 @@ const blockOptions = tools => ({
 })
 
 // The library keeps these functions as long as it lives, so `latest` gives the data and the handlers of now.
-export const makeOptions = ({ view, day, settings, latest, root, fitSoon, heads }) => {
+export const makeOptions = ({ view, day, settings, latest, box, fitSoon, heads }) => {
   const showHint = makeHint(latest)
   return {
     ...FIXED,
     ...CLASSES,
-    ...optionsOf(settings, latest().now),
+    ...optionsOf(settings),
     ...timeOptions(latest),
     ...heads,
     dayHeaderDidMount: showHeadToReaders,
     ...blockOptions({ latest, fitSoon, showHint }),
-    ...pointerOptions(latest, root, showHint),
+    ...pointerOptions(latest, box, showHint),
     initialView: VIEWS[view],
     initialDate: day,
   }

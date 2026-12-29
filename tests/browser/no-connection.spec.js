@@ -1,5 +1,10 @@
 import { expect, test } from './fixtures.js'
 
+/** The page has the days beside the ones that you see already. */
+const goPastTheLoadedDays = async calendar => {
+  for (let week = 0; week < 6; week++) await calendar.button('Forward', { exact: true }).click()
+}
+
 test('the form comes back with all that was written, and the page says why', async ({
   calendar,
   context,
@@ -98,10 +103,10 @@ test('a week that did not load says so, and comes when the line is back', async 
   server,
 }) => {
   problems.expectNoConnection()
-  await server.add('Clean the kitchen', { start: '2026-12-29T18:00' })
+  await server.add('Clean the kitchen', { start: '2027-02-02T18:00' })
   await calendar.open()
   await context.setOffline(true)
-  await calendar.button('Forward').click()
+  await goPastTheLoadedDays(calendar)
   await expect(page.getByRole('status')).toHaveText('No connection')
   await calendar.tab('Tasks')
   await calendar.expectMessage('No connection to the calendar')
@@ -151,7 +156,7 @@ test.describe('the server has a fault of its own, and the line is good', () => {
     await page.clock.install()
     await calendar.open()
     await breakServer(page, '**/api/range*')
-    await calendar.button('Forward', { exact: true }).click()
+    await goPastTheLoadedDays(calendar)
     await calendar.expectMessage(FAULT)
     await expect(page.getByRole('status')).toHaveText('Error of the calendar')
     await expect(page.getByRole('status')).toHaveAttribute('title', FAULT)

@@ -1,111 +1,32 @@
-import { Calendar } from 'fullcalendar'
 import { useEffect, useMemo, useRef } from 'react'
 import { useApp } from '../app/context.js'
 import { linesOfAgents } from '../boards/lines.js'
 import { dayShort, timeText } from '../time.js'
-import { dayHeads } from './day-heads.js'
+import { makeDaysView } from './days-view.js'
 import { eventsOf } from './events.js'
-import { makeFit } from './fit.js'
-import { firstDayOf, makeOptions } from './options.js'
-import { isInRows, mostBeside, mostOfWholeDay, VIEWS } from './views.js'
+import { Rail } from './rail.jsx'
+import { isInRows, VIEWS } from './views.js'
 
-// `hold.js` and the browser tests find the part that scrolls by this class.
-const nameTheScroller = root => {
-  const scrollers = [...root.querySelectorAll('div')].filter(node =>
-    /auto|scroll/.test(getComputedStyle(node).overflowY),
-  )
-  scrollers.forEach(node => node.classList.add('roll'))
-}
-
-// The library measures new blocks one frame after it drew them. Until then the row of the whole days keeps its height, so
-// the hours do not hop.
-const rowOfWholeDays = root => root.querySelector('.roll')?.previousElementSibling?.previousElementSibling
-const holdHeight = root => {
-  const row = rowOfWholeDays(root)
-  if (row) {
-    row.style.minHeight = `${row.offsetHeight}px`
-  }
-}
-const freeHeightAfterDrawing = root => {
-  const free = () => rowOfWholeDays(root)?.style.removeProperty('min-height')
-  requestAnimationFrame(() => requestAnimationFrame(free))
-}
-
-// A new function tells the calendar library that the days look different.
-const paintDays = (calendar, heads) => {
-  for (const [name, option] of Object.entries(heads)) {
-    calendar.setOption(name, info => option(info))
-  }
-}
-
-const limitToRoom = (calendar, root) => {
-  const { type } = calendar.view
-  const limits = {
-    eventMaxStack: mostBeside(type, root.clientWidth),
-    dayMaxEventRows: isInRows(type) || mostOfWholeDay(root.clientHeight),
-  }
-  for (const [name, most] of Object.entries(limits)) {
-    if (calendar.getOption(name) !== most) {
-      calendar.setOption(name, most)
-    }
-  }
-}
-
-const useCalendar = ({ api, day, settings, view }, latest) => {
+const useDaysView = ({ api, day, first, settings, view }, latest) => {
   const box = useRef(null)
-  const calendar = useRef(null)
-  const heads = useRef(null)
+  const scroller = useRef(null)
+  const root = useRef(null)
+  const days = useRef(null)
 
   useEffect(() => {
-    const root = box.current
-    const fit = makeFit(root)
-    heads.current = dayHeads(latest, root)
-    calendar.current = new Calendar(
-      root,
-      makeOptions({ view, day, settings, latest, root, fitSoon: fit.soon, heads: heads.current }),
-    )
-    calendar.current.render()
-    nameTheScroller(root)
-    api.current = calendar.current
-
-    const watch = new ResizeObserver(() => {
-      limitToRoom(calendar.current, root)
-      calendar.current.updateSize?.()
-      fit.soon()
-    })
-    watch.observe(root)
-    return () => {
-      watch.disconnect()
-      fit.cancel()
-      calendar.current.destroy()
-      calendar.current = null
-    }
+    const parts = { box: box.current, scroller: scroller.current, root: root.current }
+    days.current = makeDaysView(parts, latest)
+    api.current = days.current.calendar
+    return () => days.current.destroy()
   }, [])
-
   useEffect(() => {
-    if (calendar.current.view.type === VIEWS[view]) {
-      holdHeight(box.current)
-      calendar.current.gotoDate(day)
-    } else {
-      calendar.current.changeView(VIEWS[view], day)
-      limitToRoom(calendar.current, box.current)
-    }
-  }, [view, day])
+    days.current.show(view, day, first)
+  }, [view, day, first])
   useEffect(() => {
-    calendar.current.setOption('firstDay', firstDayOf(settings))
+    days.current.setFirstDayOfWeek(settings)
   }, [settings.first_day])
 
-  const show = events => {
-    holdHeight(box.current)
-    calendar.current.batchRendering(() => {
-      calendar.current.removeAllEventSources()
-      calendar.current.removeAllEvents()
-      calendar.current.addEventSource(events)
-      paintDays(calendar.current, heads.current)
-    })
-    freeHeightAfterDrawing(box.current)
-  }
-  return { box, show }
+  return { box, scroller, root, draw: events => days.current.draw(events) }
 }
 
 // The end of a run that goes on moves with the time of now.
@@ -127,10 +48,10 @@ const keepFocus = (root, draw) => {
   }
 }
 
-// `props` also has the handlers that the calendar library calls: onDay, onDays, onHint, onLater, onMove, onNew,
-// onOpen, onRange.
+// `first` and `last` are the days at the two sides of the page. `props` also has the handlers that the grid calls:
+// onDay, onDays, onFirst, onHint, onLater, onMove, onNew, onOpen, onRange, onStep.
 export function Grid(props) {
-  const { data, ghosts, places, view } = props
+  const { data, first, ghosts, last, now, places, view } = props
   const app = useApp()
   const { settings } = app.start
   const hosts = useRef([])
@@ -139,8 +60,10 @@ export function Grid(props) {
   const latest = () => ({ ...lastRender.current, hosts: hosts.current })
 
   const lines = useLines(props)
-  const { box, show } = useCalendar({ ...props, settings }, latest)
+  const { box, scroller, root, draw } = useDaysView({ ...props, settings }, latest)
   const hasHours = !isInRows(VIEWS[view])
+  const today = now.slice(0, 10)
+  const isTodayVisible = first <= today && today <= last
 
   useEffect(() => {
     if (!data) {
@@ -156,12 +79,19 @@ export function Grid(props) {
       hasHours,
     })
     hosts.current = found.hosts
-    keepFocus(box.current, () => show(found.events))
+    keepFocus(box.current, () => draw(found.events))
   }, [data, places, ghosts, lines, view, app.picked])
 
   return (
     <>
-      <div className="fcbox" ref={box} />
+      <div className={`fcbox ${hasHours ? 'lanes' : 'rows'}`} ref={box}>
+        <div className="roll" ref={scroller}>
+          <div className="track">
+            {hasHours && <Rail now={isTodayVisible ? now : null} />}
+            <div className="drawn" ref={root} />
+          </div>
+        </div>
+      </div>
       {hasHours && data?.focus.length > 0 && <FocusTimes rounds={data.focus} />}
     </>
   )

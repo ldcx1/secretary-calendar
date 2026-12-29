@@ -10,6 +10,13 @@ export const toDay = date => date.toISOString().slice(0, 10)
 export const toWall = date => date.toISOString().slice(0, 16)
 export const addDays = (day, count) => toDay(new Date(toDate(day).getTime() + count * DAY))
 export const addMinutes = (wall, count) => toWall(new Date(toDate(wall).getTime() + count * MINUTE))
+// The 31st goes to the last day of a shorter month.
+export const addMonths = (day, count) => {
+  const [year, month, date] = day.split('-').map(Number)
+  const lastDay = new Date(Date.UTC(year, month + count, 0))
+  const newDate = Math.min(date, lastDay.getUTCDate())
+  return toDay(lastDay).slice(0, 8) + String(newDate).padStart(2, '0')
+}
 export const minutesBetween = (start, end) => Math.round((toDate(end) - toDate(start)) / MINUTE)
 export const daysBetween = (start, end) => Math.round((toDate(end) - toDate(start)) / DAY)
 
@@ -50,6 +57,7 @@ export const dayLong = format({ weekday: 'long', day: 'numeric', month: 'long' }
 export const dayShort = format({ weekday: 'short', day: 'numeric', month: 'short' })
 export const dayMonth = format({ day: 'numeric', month: 'short' })
 export const monthName = format({ month: 'long' })
+export const monthShort = format({ month: 'short' })
 
 export const usualLength = (settings, list) => settings.lengths?.[list] || settings.length
 

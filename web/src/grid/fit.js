@@ -1,5 +1,7 @@
 // What has room in a block, after the page has drawn it: the name of the task above a subtask stands only where the
 // title still has its room, a block says how many of its steps have none, and a name that is cut has a tooltip.
+import { placeOf, zoomOf } from '../ui/box.js'
+
 const isVisibleIn = (box, line) => {
   const outer = box.getBoundingClientRect()
   const inner = line.getBoundingClientRect()
@@ -40,9 +42,9 @@ const fitSteps = root => {
   measured.forEach(showSteps)
 }
 
-const linesThatFit = name => {
-  const box = name.closest('.in, .fh').getBoundingClientRect()
-  const { top, bottom } = name.getBoundingClientRect()
+const linesThatFit = zoom => name => {
+  const box = placeOf(name.closest('.in, .fh'), zoom)
+  const { top, bottom } = placeOf(name, zoom)
   const heightOfLine = parseFloat(getComputedStyle(name).lineHeight)
   return bottom > box.bottom + 1 ? Math.max(1, Math.floor((box.bottom - top + 1) / heightOfLine)) : ''
 }
@@ -51,7 +53,7 @@ const linesThatFit = name => {
 const fitNames = root => {
   const names = [...root.querySelectorAll('.ev .tt, .fh .tt')]
   names.forEach(name => (name.style.webkitLineClamp = ''))
-  const lines = names.map(linesThatFit)
+  const lines = names.map(linesThatFit(zoomOf(root)))
   names.forEach((name, index) => (name.style.webkitLineClamp = lines[index]))
   const measured = names.map(name => {
     const isWordCut = name.scrollWidth > name.clientWidth + 1

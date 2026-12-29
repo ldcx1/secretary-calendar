@@ -99,3 +99,21 @@ export function windowsStayInside(test) {
     await expectInside(page, 'a new habit, the lists')
   })
 }
+
+/** The menus of the page are at its right side. `scale` is the size of the interface that Hermes sets. */
+export function menusStayInside(test, scale) {
+  test('the menus at the right side stay on the page, below their buttons', async ({ calendar, page }) => {
+    await calendar.open()
+    for (const name of ['More views', 'More']) {
+      const button = calendar.button(name, { exact: true })
+      await button.click()
+      await expectInside(page, `the menu "${name}"`)
+      const [menu, at] = await Promise.all([page.getByRole('menu').boundingBox(), button.boundingBox()])
+      const distance = menu.y - at.y - at.height
+      expect(distance, `the menu "${name}" stands at its button`).toBeGreaterThan(0)
+      expect(distance, `the menu "${name}" stands at its button`).toBeLessThan(16 * scale)
+      expect(Math.abs(menu.x + menu.width - at.x - at.width)).toBeLessThan(16 * scale)
+      await page.keyboard.press('Escape')
+    }
+  })
+}

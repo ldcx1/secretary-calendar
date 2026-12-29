@@ -2,7 +2,7 @@
 // and the proposals.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { get } from '../door.js'
-import { addMinutes } from '../time.js'
+import { addDays, addMinutes } from '../time.js'
 import { sayOtherZone, takeSettingsOfBrowser } from './first-start.js'
 
 const MINUTE = 60_000 // milliseconds
@@ -14,6 +14,7 @@ const isTimeToLoad = () => Math.floor(Date.now() / CLOCK_STEP) % STEPS_TO_A_LOAD
 const isDragging = () => !!document.querySelector('.wd .moving')
 
 export const isSameRange = (a, b) => a.from === b.from && a.to === b.to
+const isInside = (part, whole) => whole.from <= part.from && part.to <= whole.to
 
 // What the settings hide is only not drawn. It stays in "data", so an overlap with it still has a name.
 const withoutHidden = (data, show) => {
@@ -70,6 +71,7 @@ export const useCalendarData = say => {
   const [day, setDay] = useState(null)
   const [tick, setTick] = useState(0) // It counts the loads: a page that reads more reads it again at each one.
   const range = useRef(null)
+  const daysAhead = useRef(0)
   const latestAsked = useRef(0) // On a slow line an old answer can come after a newer one.
   const isKnownToBeCut = useRef(false)
   const timeOfServer = useRef(null)
@@ -106,8 +108,14 @@ export const useCalendarData = say => {
     say(error.message, { isError: true })
   }, [])
 
-  const showRange = (from, to) => {
-    range.current = { from, to }
+  // `ahead` is for days that scroll by: so many more days on both sides are loaded at once, before anybody sees them.
+  const showRange = (from, to, { ahead = 0 } = {}) => {
+    const isLoaded = ahead > 0 && ahead === daysAhead.current && isInside({ from, to }, range.current)
+    if (isLoaded) {
+      return undefined
+    }
+    daysAhead.current = ahead
+    range.current = { from: addDays(from, -ahead), to: addDays(to, ahead) }
     return loadRange().catch(sayNotLoaded)
   }
 

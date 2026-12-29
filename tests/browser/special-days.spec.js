@@ -133,7 +133,7 @@ test(
     await expect(near).toHaveText(/Payday\s*tomorrow/)
     await calendar.button('Forward').click()
     await expect(near).toHaveText(/Mira.*2 days/)
-    await calendar.button('Today').click()
+    await page.getByRole('button', { name: 'Today', exact: true }).click()
     await calendar.view('Agenda')
     await expect(page.locator('.agenda .coming')).toBeVisible()
     await expect(page.locator('.agenda section[aria-label] li').first()).toHaveClass(/k-special/)

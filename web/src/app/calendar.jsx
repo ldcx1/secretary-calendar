@@ -11,7 +11,7 @@ import { FirstSteps } from '../side/first-steps.jsx'
 import { Side } from '../side/side.jsx'
 import { Near } from '../special/coming.jsx'
 import { Talk } from '../talk/talk.jsx'
-import { addDays, dayShort, timeText } from '../time.js'
+import { dayShort, timeText } from '../time.js'
 import { Year } from '../agenda/year.jsx'
 import { useApp } from './context.js'
 import { blockMover } from './move-block.js'
@@ -21,8 +21,11 @@ function GridView() {
   const app = useApp()
   const {
     act,
+    beginWith,
     data,
     day,
+    first,
+    last,
     loadWork,
     moved,
     narrow,
@@ -33,6 +36,7 @@ function GridView() {
     agentBoards,
     setOpen,
     shown,
+    step,
     view,
     where,
   } = app
@@ -59,16 +63,20 @@ function GridView() {
         api={app.grid}
         data={app.drawn}
         day={day}
+        first={first}
         ghosts={ghosts}
+        last={last}
         now={now}
         onDay={(day, element) => setOpen({ is: 'day', day, at: where(element) })}
         onDays={(days, element) => setOpen({ is: 'places', days, at: where(element) })}
+        onFirst={beginWith}
         onHint={(text, bad) => setHint(text && { text, bad })}
         onLater={startLater}
         onMove={blockMover(app)}
         onNew={(draft, _, event) => newTask(draft, null, event)}
         onOpen={app.openBlock}
         onRange={app.showRange}
+        onStep={step}
         places={places}
         agentBoards={agentBoards}
         view={view}
@@ -84,11 +92,11 @@ function GridView() {
 }
 
 function NearSpecialDay() {
-  const { day, narrow, turned, view } = useApp()
+  const { last, narrow, turned, view } = useApp()
   if (!narrow || turned || !['day', 'days3'].includes(view)) {
     return null
   }
-  return <Near last={view === 'day' ? day : addDays(day, 2)} />
+  return <Near last={last} />
 }
 
 const contentOfPanel = ({ shown, talk }) => {

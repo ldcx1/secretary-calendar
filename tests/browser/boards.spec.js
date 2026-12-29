@@ -481,7 +481,7 @@ test.describe('some boards', () => {
     test('holding a planned start pulls it to another hour', async ({ calendar, server }) => {
       await calendar.open()
       await calendar.button('Forward').click()
-      await expect(calendar.dayHead(FRI)).toBeVisible()
+      await calendar.expectFirstDay(FRI)
       await calendar.scrollTo('01:00')
       const from = middle(await lines(calendar, FRI, COPY).boundingBox())
       const down = (await calendar.slot(FRI, '05:00')).y - (await calendar.slot(FRI, '02:00')).y

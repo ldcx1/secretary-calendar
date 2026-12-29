@@ -56,7 +56,7 @@ test('its title opens it with a click and with Enter, and its ring is "done"', a
   await calendar.open()
   await calendar.scrollTo('06:30')
   const novel = calendar.frame('Write the novel', FRI)
-  for (const openIt of [() => novel.locator('.tt').click(), () => novel.locator('.hh').press('Enter')]) {
+  for (const openIt of [() => calendar.clickTitle(novel), () => novel.locator('.hh').press('Enter')]) {
     await openIt()
     await expect(calendar.window.getByRole('heading', { name: 'Write the novel' })).toBeVisible()
     await page.keyboard.press('Escape')
@@ -169,7 +169,7 @@ test('a frame ends in the middle of a task: the task keeps its hours, and both c
   await calendar.edit('Read the contract again')
   await expect(calendar.title).toHaveValue('Read the contract again')
   await calendar.closeWindow()
-  await calendar.frame('Job', WED).locator('.tt').click()
+  await calendar.clickTitle(calendar.frame('Job', WED))
   await expect(calendar.window).toContainText('Job')
 })
 
@@ -321,7 +321,7 @@ test.describe('with a finger', { tag: '@phone' }, () => {
   const wednesday = async calendar => {
     await calendar.open()
     await calendar.button('Back').click()
-    await expect(calendar.dayHead(WED)).toBeVisible()
+    await calendar.expectFirstDay(WED)
     await calendar.scrollTo('08:30')
   }
 

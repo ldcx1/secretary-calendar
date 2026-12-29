@@ -1,5 +1,4 @@
 import { useEffect } from 'react'
-import { turnPage } from './views.js'
 
 const FIELDS = 'input,textarea,select,[contenteditable=true]'
 const VIEW_OF_KEY = {
@@ -32,14 +31,12 @@ const keysOfPage = app => ({
 })
 
 const keysOfCalendar = app => {
-  const back = () => app.setDay(turnPage(app.view, app.day, -1))
-  const forward = () => app.setDay(turnPage(app.view, app.day, 1))
   return {
     t: () => app.setDay(app.now.slice(0, 10)),
-    ArrowLeft: back,
-    k: back,
-    ArrowRight: forward,
-    j: forward,
+    ArrowLeft: isShift => (isShift ? app.turn(-1) : app.step(-1)),
+    ArrowRight: isShift => (isShift ? app.turn(1) : app.step(1)),
+    k: () => app.turn(-1),
+    j: () => app.turn(1),
     l: () => app.setOpen({ is: 'places', days: [app.day], at: app.where(null) }),
     s: () => app.setSide(!app.side),
     p: () => app.setOpen({ is: 'plan' }),
@@ -73,7 +70,7 @@ export const useKeys = app => {
       const action = isUndo ? app.undoLast : !hasModifier && actionOf(e.key, app)
       if (action) {
         e.preventDefault()
-        action()
+        action(e.shiftKey)
       }
     }
     document.addEventListener('keydown', onKey)

@@ -102,7 +102,7 @@ test('"This day and all after it" on the first day removes the task: it is in th
   const { items } = await server.api('GET', '/bin')
   expect(items.map(item => item.title)).toEqual(['Water the seeds'])
   await page.keyboard.press('Control+z')
-  await expect(calendar.block('Water the seeds')).toHaveCount(6)
+  await expect(calendar.seen(calendar.block('Water the seeds'))).toHaveCount(6)
 })
 
 test('a rule of your own: every two weeks on two days, until a day', async ({ calendar, server }) => {

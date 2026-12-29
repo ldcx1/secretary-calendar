@@ -1,6 +1,6 @@
-import { dayAfter, expect, SUN, test, TODAY } from './fixtures.js'
+import { dayAfter, expect, MON, SUN, test, TODAY } from './fixtures.js'
 
-test('the keys 1 to 5 change the view, the arrows go on and back, and T comes back to today', async ({
+test('the keys 1 to 5 change the view, Shift and the arrows go on and back, and T comes back to today', async ({
   calendar,
   page,
 }) => {
@@ -13,17 +13,17 @@ test('the keys 1 to 5 change the view, the arrows go on and back, and T comes ba
   await expect(page.locator('.agenda')).toBeVisible()
   await page.keyboard.press('1')
   await expect(calendar.dayHead(TODAY)).toBeVisible()
-  await expect(calendar.dayHead(SUN)).toHaveCount(0)
+  await expect(calendar.seen(calendar.dayHead(SUN))).toHaveCount(0)
   await page.keyboard.press('2')
-  await expect(calendar.dayHead(SUN)).toBeVisible()
+  await calendar.expectFirstDay(MON)
 
-  await page.keyboard.press('ArrowRight')
-  await expect(calendar.dayHead(dayAfter(SUN, 7))).toBeVisible()
-  await page.keyboard.press('ArrowLeft')
-  await page.keyboard.press('ArrowLeft')
-  await expect(calendar.dayHead(dayAfter(SUN, -7))).toBeVisible()
+  await page.keyboard.press('Shift+ArrowRight')
+  await calendar.expectFirstDay(dayAfter(MON, 7))
+  await page.keyboard.press('Shift+ArrowLeft')
+  await page.keyboard.press('Shift+ArrowLeft')
+  await calendar.expectFirstDay(dayAfter(MON, -7))
   await page.keyboard.press('t')
-  await expect(calendar.dayHead(SUN)).toBeVisible()
+  await calendar.expectFirstDay(MON)
 })
 
 test('the slash opens the search, and Escape closes the form that a click opens', async ({ calendar, page }) => {
@@ -199,7 +199,7 @@ test('the year opens a month, a day of the year opens that day, and a day of the
 
   await calendar.view('Agenda')
   await calendar.button('New task on Saturday 26 December').click()
-  await expect(calendar.window.getByRole('textbox', { name: 'Day' })).toHaveValue('2026-12-26')
+  await expect(calendar.day).toHaveValue('Sat 26 Dec')
 })
 
 test('the question mark shows the keys', async ({ calendar, page }) => {

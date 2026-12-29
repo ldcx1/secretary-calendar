@@ -1,12 +1,14 @@
 import { overlaps, overlapWords } from '../inside.js'
 import { isElsewhere } from '../places/place-of-day.js'
-import { dayShort, length, minutesBetween, timeText, toDay, toWall } from '../time.js'
+import { addDays, dayShort, length, minutesBetween, timeText, toDay, toWall } from '../time.js'
 import { pressedPart } from './pressed.js'
 import { isInRows } from './views.js'
 
 const DAY_LENGTH = 10
 const WALL_LENGTH = 16
 const wall = text => text.slice(0, text.length === DAY_LENGTH ? DAY_LENGTH : WALL_LENGTH)
+// A thing from the panel has a length in minutes, and for the library that is no day at all.
+const wholeDay = event => ({ start: wall(event.startStr), end: addDays(wall(event.startStr), 1), all_day: true })
 const timeOf = event => ({ start: wall(event.startStr), end: wall(event.endStr), all_day: event.allDay })
 
 export const makeHint = latest => (block, to, isItself) => {
@@ -117,7 +119,7 @@ const pulls = (latest, root, showHint, escape = watchEscape(latest)) => ({
   eventResize: ({ event, revert, el }) => latest().onMove(event.extendedProps, timeOf(event), { revert, el }),
   // The library drew the thing from the panel at the side. The page draws it again when the server has it.
   eventReceive: ({ event }) => {
-    const to = timeOf(event)
+    const to = event.allDay ? wholeDay(event) : timeOf(event)
     const thing = event.extendedProps
     event.remove()
     latest().onHint(null)

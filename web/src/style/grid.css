@@ -1,5 +1,5 @@
 /* The grid: no lines but a hairline for each full hour. */
-.wd .fcbox {
+.wd .drawn {
   --fc-classic-background: transparent;
   --fc-classic-foreground: var(--ink);
   --fc-classic-border: transparent;
@@ -22,31 +22,10 @@
 .wd .sl.hour {
   border-top: var(--hair) solid var(--line) !important;
 }
-.wd .sh {
-  color: var(--ink3);
-  border: 0 !important;
-}
-.wd .sh.near {
-  color: transparent;
-}
 .wd .rule {
   border: 0 !important;
   padding: 0 !important;
   height: 0 !important;
-}
-.wd .nh {
-  border: 0 !important;
-  margin: 0;
-}
-.wd .v-time .sh > * {
-  position: relative;
-  top: -9px;
-}
-.wd .v-time .sh.midnight > * {
-  top: 0;
-}
-.wd .sh > * > * {
-  margin-inline: 0 6px;
 }
 /* The library keeps a part of the width free at the right, and in one wide day this is a gap. */
 .wd .ln .lane {
@@ -76,27 +55,6 @@
   box-shadow: 0 0 0 1.5px var(--paper);
   z-index: 4;
 }
-.wd .nt {
-  position: absolute;
-  left: 0;
-  top: 0;
-  translate: 0 -50%;
-  padding: 0 4px;
-  height: 18px;
-  line-height: 18px;
-  border-radius: 99px;
-  background: var(--now);
-  color: light-dark(#fff, #1d0a08);
-  font-size: 12px;
-  font-weight: 600;
-  z-index: 3;
-}
-.wd .nt.first {
-  translate: none;
-}
-.wd .nt.last {
-  translate: 0 -100%;
-}
 .wd .hd {
   font-weight: 500;
   padding: 0;
@@ -112,7 +70,7 @@
   background-clip: padding-box;
 }
 .wd .v-time .hd.pl {
-  border-radius: calc(var(--r-day) + 3px) calc(var(--r-day) + 3px) 0 0;
+  border-radius: calc(var(--r-day) + var(--side)) calc(var(--r-day) + var(--side)) 0 0;
   background-image: linear-gradient(var(--p1), var(--p2));
 }
 .wd .v-time .cl.pl {
@@ -122,7 +80,7 @@
   background-image: linear-gradient(100deg, var(--p2) 34%, var(--q2) 66%);
 }
 .wd .ln .pl {
-  margin-inline: 3px;
+  margin-inline: var(--side);
   background: var(--p3);
 }
 .wd .ln .pl.end {
@@ -138,7 +96,8 @@
   border-inline-width: 2px !important;
   border-radius: calc(var(--r-box) + 2px);
 }
-.wd .v-rows .cl:not(.pl) {
+/* The library adds the border of a day to its width, so a head has the same border as the days below it. */
+.wd .v-rows :is(.hd, .cl:not(.pl)) {
   border-inline: 2px solid transparent !important;
 }
 

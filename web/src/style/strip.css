@@ -1,0 +1,163 @@
+/* The strip of days (grid/strip.js). One element scrolls in both directions. What must stay in sight sticks to its edges:
+   the names of the hours at the left, the heads of the days and the things of a whole day at the top. So a head and its
+   lane are in the same strip and have the same width, with a scroll bar and without one.
+
+   Sizes in pixels, from strip.js and days-view.js:
+   --lane: the width of a day      --rail: the width of the names of the hours
+   --strip: the whole strip        --drawn, --from: the width and the place of the days that are drawn
+   --side: free on each side of a day
+   --head: the heads of the days   --above: the heads and the things of a whole day
+   --hours: the height of a day    --whole-days: the height of the things of a whole day
+   --free: the room for the bar of a phone, below the hours */
+.wd .roll {
+  height: 100%;
+}
+.wd .fcbox.rows :is(.roll, .track, .drawn) {
+  height: 100%;
+}
+.wd .lanes {
+  overflow: hidden;
+}
+.wd .lanes .track {
+  min-height: calc(var(--above) + var(--hours) + var(--free, 0px));
+  padding-bottom: var(--free, 0px);
+}
+/* The bar at the bottom would show a place in a strip without an end. It lies below the edge of the grid. */
+.wd .lanes .roll {
+  overflow: auto;
+  height: calc(100% + var(--bar, 0px));
+  overflow-anchor: none;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--fill-2) transparent;
+  scroll-padding-left: var(--rail);
+}
+/* A finger lets go, and the strip stops at the edge of a day. For a wheel strip.js does it: a wheel has no end. */
+.wd .lanes .roll.by-finger {
+  scroll-snap-type: x mandatory;
+}
+.wd .lanes .ln {
+  scroll-snap-align: start;
+}
+.wd .fcbox .track {
+  display: flex;
+  width: var(--strip);
+}
+.wd .fcbox.rows .track {
+  width: auto;
+}
+.wd .drawn {
+  flex: none;
+  width: 100%;
+}
+.wd .lanes .drawn {
+  width: var(--drawn);
+  margin-left: var(--from);
+}
+
+/* The names of the hours */
+.wd .rail {
+  position: sticky;
+  left: 0;
+  z-index: 3;
+  flex: none;
+  width: var(--rail);
+  background: var(--paper);
+}
+.wd .rail .corner {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  height: var(--above);
+  background: var(--paper);
+}
+.wd .rail .hours {
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  height: var(--hours);
+}
+.wd .sh {
+  position: absolute;
+  right: 6px;
+  color: var(--ink3);
+  font-size: 12px;
+  line-height: 18px;
+  white-space: nowrap;
+  translate: 0 -50%;
+}
+.wd .sh.midnight {
+  translate: 0 2px;
+}
+.wd .sh.near {
+  color: transparent;
+}
+.wd .nt {
+  position: absolute;
+  left: 0;
+  translate: 0 -50%;
+  padding: 0 4px;
+  height: 18px;
+  line-height: 18px;
+  border-radius: 99px;
+  background: var(--now);
+  color: light-dark(#fff, #1d0a08);
+  font-size: 12px;
+  font-weight: 600;
+}
+.wd .nt.first {
+  translate: none;
+}
+.wd .nt.last {
+  translate: 0 -100%;
+}
+
+/* The heads and the things of a whole day */
+.wd .lanes .v-time {
+  border: 0 !important;
+}
+.wd .lanes .heads {
+  position: sticky;
+  top: 0;
+  background: var(--paper);
+}
+.wd .lanes .below > [role='row'] {
+  position: sticky;
+  top: var(--head);
+  height: var(--whole-days, auto);
+  overflow: clip;
+  background: var(--paper);
+}
+/* The names of the hours stand in `.rail`. The library makes its own column for them as wide as its content, and waits
+   until it has a height. */
+.wd .lanes :is([role='rowheader'], [data-time]) > * {
+  width: 0;
+  height: 1px;
+  overflow: hidden;
+}
+/* The library gives a day the width of its content and of its border. Heads, cells and lanes have other borders, and then
+   a head stands beside its lane. */
+.wd .lanes :is(.hd, .cl, .ln) {
+  flex: 0 0 var(--lane) !important;
+  border: 0 !important;
+}
+.wd .lanes .ln > [style*='margin-inline-start'] {
+  margin-inline-start: 0 !important;
+}
+/* The colour of a place leaves a little free on each side of the day. */
+.wd .lanes .hd {
+  padding-inline: var(--side) !important;
+  background-clip: content-box;
+}
+.wd .lanes .cl {
+  background-position: var(--side) 0;
+  background-repeat: no-repeat;
+  background-size: calc(100% - 2 * var(--side)) 100%;
+}
+/* The library makes a thing of some days one pixel longer for each edge that it goes over. This is the pixel. */
+.wd .lanes .cl {
+  padding-inline-start: 1px !important;
+}
+.wd .lanes .cl .ev {
+  margin-inline: 5px 6px;
+}

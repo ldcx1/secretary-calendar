@@ -35,11 +35,9 @@ export function TabsOfPhone() {
 }
 
 export function Heading() {
-  const { tab, view, day, start, narrow } = useApp()
+  const { tab, view, day, first, last, narrow } = useApp()
   const isCalendar = tab === 'calendar'
-  const [title, quietWord] = isCalendar
-    ? titleOf(view, day, start.settings.first_day)
-    : [TABS.find(([key]) => key === tab)[1]]
+  const [title, quietWord] = isCalendar ? titleOf({ view, day, first, last }) : [TABS.find(([key]) => key === tab)[1]]
   const hasRoom = !(narrow && isCalendar && view === 'day')
   return (
     <h1 aria-live="polite">

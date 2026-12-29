@@ -75,8 +75,8 @@
 .wd.phone .stage:not(:has(> .places-key)) .v-rows {
   padding-bottom: 88px;
 }
-.wd.phone .roll {
-  padding-bottom: 92px;
+.wd.phone .fcbox.lanes {
+  --free: 92px;
 }
 .wd.phone .ev.inrow.k-habit {
   border-radius: 8px;
